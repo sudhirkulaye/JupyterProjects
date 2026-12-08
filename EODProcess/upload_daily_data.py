@@ -52,10 +52,18 @@ def main():
 
     proposed = newest_bhav_date()
     log("")
-    ans = prompt(f"Upload data for {proposed}? Enter = yes, or type another date (yyyy-mm-dd), n = stop:")
-    if ans.lower() in ("n", "no"):
-        return
-    trade_date = dt.date.fromisoformat(ans) if ans else proposed
+    while True:
+        ans = prompt(f"Upload data for {proposed}? Enter/y = yes, or type another date (yyyy-mm-dd), n = stop:")
+        if ans.lower() in ("n", "no"):
+            return
+        if ans.lower() in ("", "y", "yes"):
+            trade_date = proposed
+            break
+        try:
+            trade_date = dt.date.fromisoformat(ans)
+            break
+        except ValueError:
+            log(f"  '{ans}' is not y, n or a date like {proposed}")
 
     already = query(conn, "SELECT COUNT(1) FROM nse_price_history WHERE date = %s", (trade_date,))[0][0]
     if already:
