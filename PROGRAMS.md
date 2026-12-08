@@ -8,41 +8,40 @@ Database credentials for every program: `DataBaseAccess\db_config.ini` (see `Dat
 
 | Program | Bats (location) | Notes |
 |---|---|---|
-| `EODProcess/` upload, EOD procs, index processing, `move_eod_data.py` | `03DailyData\1_UploadDailyData.bat`, `2_RunEODProcs.bat`, `3_ProcessIndexData.bat`, `RunMoveEODData.bat` | logs in `C:\temp\EODProcess` |
+| `EODProcess/` upload, EOD procs, index processing, `move_eod_data.py` | `03DailyData\1_UploadDailyData.bat`, `2_RunEODProcs.bat`, `3_ProcessIndexData.bat`, `RunMoveEODData.bat` | logs in `C:\temp\EODProcess`; site admin login asked each run |
 | `EmailAutomation/` transaction and month-end performance Gmail drafts | `06ClientData\PMS\1_TransactionEmailDrafts.bat`, `2_PerformanceReportDrafts.bat` | `config.ini`, `credentials.json`, `token.json`, `transactions.txt` next to the code, not in git |
 | `YahooFinance/` consensus download, ticker change / re-fetch | `05ResearchAndAnalysis\...\ResearchReports\YahooConsensus\1_Download_YahooConsensus.bat`, `2_Ticker_Change_or_Refetch.bat` | then Admin > Process Yahoo Consensus on the site (old bats 3, 4 replaced by Java) |
 | `DataBaseAccess/db_config.py` | - | shared MySQL connection |
 
-## To decide
+## Kept for later: port to Java (not a priority)
 
-| Folder / program | What it does | Suggested | Decision |
-|---|---|---|---|
-| AutoSales `AutoSalesCharts.ipynb` | AutoSales.xlsx -> AutoSalesDBInsert.xlsx + charts | Keep .py + bat (data prep); charts -> Java later? | |
-| Other `FinancialShenanigans.ipynb` | DB checks for accounting red flags | Keep .py or Java | |
-| Other `MaximumDrawdown.ipynb` | Drawdown charts | Java has drawdowns (home, MF types) -> Discard? | |
-| Index&StockReturns `IndexReturns.ipynb` | Index return stats/charts | Java has index stats pages -> Discard? | |
-| Index&StockReturns `StockMonthlyReturnsStats.ipynb`, `StockPriceAnalysis.ipynb` | Stock return stats / price charts | Java (stock page) or Discard | |
-| Index&StockReturns `Forward&TTM_PE.ipynb`, `TTM_Forward_PE_Price_Return_Volume.py` | TTM / forward PE vs price | Java (stock page) or Discard | |
-| Index&StockReturns `StockIndexRelativePerformance.ipynb` | Stock vs index, writes Excel (to old user folder) | Keep .py + bat or Java | |
-| ScreenerExcelsCharts `ChartForSheet&Row.ipynb` | Charts from result Excels, driven by the website's property file | Java or Keep .py + bat | |
-| ScreenerExcelsCharts `CompareResultData`, `CompareSegmentDataForTechnology`, `CompareLoanSegmentForLarge/MidCapBanks`, `StockAnalysis`, `AnalystRecoHistory` | Comparison / history charts from Excels | Java (stock compare/analysis exist) or Discard | |
-| StockValuation `StockValuationHistory.ipynb` | PE/valuation history chart from Excel | Java or Discard | |
-| MFPortfolioTrend `PPFFPortfoloStocks.ipynb` | PMS holdings trend charts (Ambit Coffee Can) | Decide with the MF portfolio revamp below | |
-| PDFSummary `IntelligentReportSummarizer.ipynb` | Llama summary of research PDFs | Decide | |
-| CFAPythonLearning, CFAPythonDataScience&AI | Course notebooks | Leave as is (not required) | Leave |
+| Notebook | Where on the site | Note |
+|---|---|---|
+| AutoSales `AutoSalesCharts.ipynb` | New public page below Sectors in the left menu | Also converts AutoSales.xlsx -> AutoSalesDBInsert.xlsx |
+| Other `MaximumDrawdown.ipynb` | `stockanalysis/<TICKER>` | |
+| Index&StockReturns `IndexReturns.ipynb` | Index page | Add the graphs the index page does not have yet |
+| Index&StockReturns `StockMonthlyReturnsStats.ipynb`, `StockPriceAnalysis.ipynb` | Stock page | Only charts that differ from what the stock page shows |
+| Index&StockReturns `StockIndexRelativePerformance.ipynb` | Stock page | Stock vs index return between quarterly result dates (not on stockcompareplus, which has a continuous return vs NIFTY line) |
+
+## Reference only
+
+| Program | Note |
+|---|---|
+| `TechnicalAnalysis/focus_five_scorer.py` | Focus Five scoring logic (Cowork project, Aug 2026), not run; ideas for a Yahoo consensus ranking. Original still in `CoworkProject\FocusFiveInvestmentIntelligenceSystem` |
+| CFAPythonLearning, CFAPythonDataScience&AI | Course notebooks, leave as is |
 
 ## Outside this repo
 
 | Location / program | What it does | Status |
 |---|---|---|
 | `05ResearchAndAnalysis\MutualFunds\MutualFundPortfolioAnalysis\` (`download_mf_portfolios.py`, `mf_analysis.py`) | Windows task `MF_Portfolio_Downloader`, 10th of each month 09:00: downloads PPFAS + HDFC Flexi Cap portfolios, Excel of weight changes / new stocks | To revamp, then move here |
-| `...\CoworkProject\FocusFiveInvestmentIntelligenceSystem\focus_five_scorer.py` | Cowork project: scores stocks from Yahoo consensus + broker views + qualitative scores, suggests actions (last run Aug 2026) | Decide |
-| `03DailyData\DownloadDailyData.ps1`, `ValidateAndSync.ps1` | Scheduled daily download + copy to other laptop | Leave |
-| `...\CompanyResearchReports\reorganize_reports.py` | One-off PDF folder reorganise | Discard |
+| `03DailyData\DownloadDailyData.ps1`, `ValidateAndSync.ps1` | Daily download + copy to other laptop, used by the scheduled "Download Daily Data" task (`03DailyData\DailyDataTask.md`) | Leave |
 
 ## Discarded (2026-12-08; still in git history)
 
 Result-Excel utilities (DB insert script generator, template copier, GenerateTickerExcel, property-file renumbering,
 ticker-update check), retirement simulators (now Java), Yahoo weekly dashboard + DB load (now Java),
-YahooFinance/Old, PDFSummary/Old, Models, ZScore&HMM, ValuationModel, Untitled, ReportLink, NewsExtraction,
-database_access.ipynb.
+YahooFinance/Old, PDFSummary (all), Models, ZScore&HMM, ValuationModel, Untitled, ReportLink, NewsExtraction,
+database_access.ipynb, FinancialShenanigans, ScreenerExcelsCharts (all), MFPortfolioTrend (Ambit PMS only),
+Forward&TTM_PE + TTM_Forward_PE_Price_Return_Volume.py and StockValuationHistory (covered by stockcompareplus),
+`reorganize_reports.py` (outside the repo).
