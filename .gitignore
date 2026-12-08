@@ -9,6 +9,7 @@
 !*.py
 !*.bat
 !README.md
+!PROGRAMS.md
 !.gitignore
 
 # always ignore notebook temp

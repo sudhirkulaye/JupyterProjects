@@ -1,6 +1,6 @@
 # EOD Process
 
-Three double-click programs, run in order. Each shows the database first and asks before changing anything,
+Three double-click programs, run in order. The bats are in `C:\MyDocuments\03Business\03DailyData`. Each shows the database first and asks before changing anything,
 and writes a log to `C:\temp\EODProcess\` (kept out of 03Business, which is copied between laptops).
 
 | Bat | Does |
@@ -12,6 +12,9 @@ and writes a log to `C:\temp\EODProcess\` (kept out of 03Business, which is copi
 Program 2 talks only to MySQL. Programs 1 and 3 also need the site running on `http://localhost`:
 they log in behind the scenes because the Java code does the file parsing and index maths.
 Needs Python with `pymysql` and `requests`.
+
+Also here: `move_eod_data.py`, run by `03DailyData\RunMoveEODData.bat` - copies EOD files out of the zips in
+that folder into NseData, BseData, MutualFunds, ScreenerDaily, IndexData, MOSLTransactions (never overwrites).
 
 ## Settings
 

@@ -61,6 +61,10 @@ def prompt(question):
 def ask(question, default="y"):
     """Yes/no prompt. Enter = default."""
     hint = "[Y/n]" if default == "y" else "[y/N]"
+    if not sys.stdin.isatty():
+        # Not typed at a keyboard (piped / scheduled): never take "Enter = yes" for a database change.
+        log(f"{question} {hint} -> no (input is not from a keyboard)")
+        return False
     while True:
         ans = prompt(f"{question} {hint}").lower()
         if not ans:

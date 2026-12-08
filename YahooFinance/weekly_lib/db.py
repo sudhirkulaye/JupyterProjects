@@ -9,7 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "DataBaseAccess"))
 import db_config  # noqa: E402  shared MySQL credentials (DataBaseAccess/db_config.ini)
 
 
-def get_engine():
+def get_engine(_old_env_file=None):
+    """Shared credentials; the argument is ignored (old bats still pass the DBConfig.env path)."""
     return db_config.get_engine()
 
 
