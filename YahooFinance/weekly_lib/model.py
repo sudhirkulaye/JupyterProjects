@@ -83,7 +83,7 @@ def load_core(engine, extra_tickers=(), consensus_dir=None):
 
 def build_model(today=None):
     today = pd.Timestamp(today or datetime.now().date())
-    engine = db.get_engine(C.DB_ENV_FILE)
+    engine = db.get_engine()
 
     # ------------------------------------------------ watchlists and Focus Five (from the DB portfolio)
     watch = load.load_watchlists(C.WATCHLISTS_FILE)

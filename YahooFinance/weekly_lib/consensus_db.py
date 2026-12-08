@@ -131,4 +131,4 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--full", action="store_true", help="re-load every week, not only new ones")
     args = ap.parse_args()
-    load(db.get_engine(C.DB_ENV_FILE), C.HISTORY_FILE, full=args.full)
+    load(db.get_engine(), C.HISTORY_FILE, full=args.full)

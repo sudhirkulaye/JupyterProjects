@@ -1,21 +1,16 @@
 """MySQL access (timelineofwealth): prices, index levels, Focus Five holdings and TWRR returns."""
+import sys
+from pathlib import Path
+
 import pandas as pd
-from cryptography.fernet import Fernet
-from dotenv import dotenv_values
-from sqlalchemy import bindparam, create_engine, text
-from sqlalchemy.engine import URL
+from sqlalchemy import bindparam, text
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "DataBaseAccess"))
+import db_config  # noqa: E402  shared MySQL credentials (DataBaseAccess/db_config.ini)
 
 
-def get_engine(env_file):
-    cfg = dotenv_values(env_file)
-    needed = ("DB_HOST", "DB_USER", "DB_NAME", "DB_PASSWORD_ENC", "ENCRYPTION_KEY")
-    missing = [k for k in needed if not cfg.get(k)]
-    if missing:
-        raise RuntimeError(f"{env_file} is missing {missing}")
-    password = Fernet(cfg["ENCRYPTION_KEY"].encode()).decrypt(cfg["DB_PASSWORD_ENC"].encode()).decode()
-    url = URL.create("mysql+pymysql", username=cfg["DB_USER"], password=password,
-                     host=cfg["DB_HOST"], database=cfg["DB_NAME"])
-    return create_engine(url)
+def get_engine():
+    return db_config.get_engine()
 
 
 def read_sql(engine, sql, **params):

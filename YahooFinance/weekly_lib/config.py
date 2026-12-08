@@ -20,7 +20,6 @@ AMBIT_XLSX = STOCK_DIR / "CoworkProject" / "ResearchIntelligence" / "AnalystVeiw
 WATCHLISTS_FILE = Path(r"C:\MyDocuments\03Business\11Property\website\watchlists.properties")   # shared with the website
 if not WATCHLISTS_FILE.exists():                                     # old location
     WATCHLISTS_FILE = STOCK_DIR / "QuarterResultsScreenerExcels" / "watchlists.properties"
-DB_ENV_FILE = Path.home() / "JupyterProjects" / "DataBaseAccess" / "DBConfig.env"   # C:\Users\<user>\... on either laptop
 
 # ---------------------------------------------------------------- download
 NEW_COVERAGE_DAYS = 10            # report PDFs created / changed in the last N days count as new coverage

@@ -7,11 +7,13 @@ import sys
 import traceback
 from pathlib import Path
 
-import pymysql
 import requests
 
 HERE = Path(__file__).resolve().parent
-CONFIG_FILE = HERE / "eod_config.ini"
+sys.path.insert(0, str(HERE.parent / "DataBaseAccess"))
+import db_config  # noqa: E402  shared MySQL credentials (DataBaseAccess/db_config.ini)
+
+CONFIG_FILE = HERE / "eod_config.ini"  # site admin login only
 LOG_DIR = Path(r"C:\temp\EODProcess")  # outside 03Business, which is copied between laptops
 
 DAILY = Path(r"C:\MyDocuments\03Business\03DailyData")
@@ -103,11 +105,8 @@ def load_config():
     return cfg
 
 
-def db_connect(cfg):
-    d = cfg["mysql"]
-    return pymysql.connect(host=d.get("host", "localhost"), port=d.getint("port", 3306),
-                           user=d["user"], password=d["password"], database=d["database"],
-                           autocommit=True)
+def db_connect(cfg=None):
+    return db_config.get_connection(autocommit=True)
 
 
 def query(conn, sql, args=None):

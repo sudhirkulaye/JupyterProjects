@@ -45,7 +45,7 @@ def effective_date(text=None):
 
 
 def update_tickers(log, dry_run):
-    engine = db.get_engine(C.DB_ENV_FILE)
+    engine = db.get_engine()
     known, bse_symbols = db.load_known_tickers(engine), db.load_bse_symbols(engine)
     changes, skipped, result = tickers.update_ticker_list(
         C.TICKERS_FILE, known, bse_symbols, C.REPORTS_DIR, C.NEW_COVERAGE_DAYS, C.NEW_COVERAGE_BROKERS,

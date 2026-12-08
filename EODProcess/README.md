@@ -13,16 +13,12 @@ Program 2 talks only to MySQL. Programs 1 and 3 also need the site running on `h
 they log in behind the scenes because the Java code does the file parsing and index maths.
 Needs Python with `pymysql` and `requests`.
 
-## eod_config.ini (not in git)
+## Settings
+
+- Database: shared `..\DataBaseAccess\db_config.ini` (see `DataBaseAccess\README.md`).
+- `eod_config.ini` (not in git): the site admin login only.
 
 ```ini
-[mysql]
-host = localhost
-port = 3306
-database = timelineofwealth
-user = towdevuser
-password = <db password>
-
 [site]
 url = http://localhost
 username = <admin login, or empty to be asked>
