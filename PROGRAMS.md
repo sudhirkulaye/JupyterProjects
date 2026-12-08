@@ -27,7 +27,7 @@ Database credentials for every program: `DataBaseAccess\db_config.ini` (see `Dat
 
 | Program | Note |
 |---|---|
-| `TechnicalAnalysis/focus_five_scorer.py` | Focus Five scoring logic (Cowork project, Aug 2026), not run; ideas for a Yahoo consensus ranking. Original still in `CoworkProject\FocusFiveInvestmentIntelligenceSystem` |
+| `TechnicalAnalysis/focus_five_scorer.py` | Focus Five scoring logic (Cowork project, Aug 2026), not run; ideas for a Yahoo consensus ranking. Moved from `CoworkProject\FocusFiveInvestmentIntelligenceSystem` (its notes and outputs stay there) |
 | CFAPythonLearning, CFAPythonDataScience&AI | Course notebooks, leave as is |
 
 ## Outside this repo
