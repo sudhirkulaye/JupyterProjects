@@ -1,7 +1,7 @@
 # EOD Process
 
 Three double-click programs, run in order. Each shows the database first and asks before changing anything,
-and writes a log to `logs\`.
+and writes a log to `C:\temp\EODProcess\` (kept out of 03Business, which is copied between laptops).
 
 | Bat | Does |
 |---|---|
