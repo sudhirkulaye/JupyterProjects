@@ -136,6 +136,12 @@ def get_email_body_grouped(config, client_code, client_name, transactions):
     for tx in transactions:
         transaction_lines += f"  • {tx['action'].capitalize()} {tx['quantity']} Shares of {tx['stock']}\n"
 
+    # An old single-trade template ({action} {quantity} {stock}) would show only the first trade:
+    # list them all instead.
+    if '{transactions}' not in template:
+        template = ("Dear {client_names},\n\nPlease approve the following transactions in your account:\n\n"
+                    "{transactions}\nRegards,\nSudhir Kulaye")
+
     return template.format(
         client_code=client_code,
         client_names=client_name,
