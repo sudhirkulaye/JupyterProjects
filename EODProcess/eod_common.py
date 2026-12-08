@@ -12,7 +12,7 @@ import requests
 
 HERE = Path(__file__).resolve().parent
 CONFIG_FILE = HERE / "eod_config.ini"
-LOG_DIR = HERE / "logs"
+LOG_DIR = Path(r"C:\temp\EODProcess")  # outside 03Business, which is copied between laptops
 
 DAILY = Path(r"C:\MyDocuments\03Business\03DailyData")
 NSE_DIR = DAILY / "NseData"
@@ -38,7 +38,7 @@ _log_file = None
 # ----------------------------------------------------------------------------- console + log file
 def start_log(name):
     global _log_file
-    LOG_DIR.mkdir(exist_ok=True)
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
     _log_file = open(LOG_DIR / f"{name}_{dt.datetime.now():%Y%m%d_%H%M%S}.log", "w", encoding="utf-8")
 
 
