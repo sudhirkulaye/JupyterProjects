@@ -7,6 +7,7 @@
 # allow only code/notebooks
 !*.ipynb
 !*.py
+!*.bat
 !README.md
 !.gitignore
 
