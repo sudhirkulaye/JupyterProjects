@@ -199,6 +199,8 @@ def cmd_write(args):
         w = csv.writer(f)
         for i, r in enumerate(rows):
             w.writerow([datetime.now().isoformat(timespec="seconds"), args.run, r["Report File"], a + i, r["Source"]])
+    bak2, moved = excel_writer.sort_sheet()
+    print(f"rows put in report-date order (latest at the bottom): {moved} rows moved")
 
 
 REMAPPED = ("realestate", "finserv", "life", "general")   # sector rules changed on 2026-12-09
@@ -304,8 +306,9 @@ def main():
     x = sub.add_parser("fix"); x.add_argument("--run", required=True); x.add_argument("--apply", action="store_true")
     x.add_argument("--quarters", default="FY27Q2"); x.add_argument("--remapped", action="store_true")
     x.add_argument("--partial", action="store_true", help="held rows: fix only the fields their issues do not touch")
+    sub.add_parser("sort", help="put all rows in report-date order, latest at the bottom")
     a = ap.parse_args()
-    {"extract": cmd_extract, "write": cmd_write, "fix": cmd_fix}[a.cmd](a)
+    {"extract": cmd_extract, "write": cmd_write, "fix": cmd_fix, "sort": lambda _: print("backup %s, %d rows moved" % excel_writer.sort_sheet())}[a.cmd](a)
 
 
 if __name__ == "__main__":

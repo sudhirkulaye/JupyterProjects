@@ -136,3 +136,51 @@ def update_cells(changes, verified_rows, path=TRACKER_XLSX):
             ws.cell(row=r, column=col["Report File"]).value = file
     _save(wb, path)
     return bak, done
+
+
+def _order_key(quarter, date, pos):
+    """Sudhir's order (2026-12-09): every row by report date, oldest first, latest at the bottom.
+    Same date: result update before company update (_CU), then the row's current position."""
+    cu = 1 if str(quarter or "").strip().endswith("_CU") else 0
+    return (date, cu, pos)
+
+
+def sort_rows(ws):
+    """Reorder the data rows of the sheet in place (values, styles, comments, row heights); g% formulas follow."""
+    header = [c.value for c in ws[1]]
+    col = {h: i for i, h in enumerate(header) if h}
+    ncol = len(header)
+    last = ws.max_row
+    while last > 1 and ws.cell(row=last, column=1).value in (None, ""):
+        last -= 1
+    rows, prev = [], datetime(1900, 1, 1)
+    for r in range(2, last + 1):
+        cells = [ws.cell(row=r, column=c) for c in range(1, ncol + 1)]
+        d = cells[col["Date"]].value
+        d = d if isinstance(d, datetime) else prev        # undated rows stay next to their neighbour
+        prev = d
+        rows.append((_order_key(cells[col["Quarter"]].value, d, r), r,
+                     [(c.value, copy.copy(c._style), c.comment) for c in cells], ws.row_dimensions[r].height))
+    rows.sort(key=lambda x: x[0])
+    moved = 0
+    for new, (_, old, cells, height) in enumerate(rows, start=2):
+        if new != old:
+            moved += 1
+        for c, (v, style, comment) in enumerate(cells, start=1):
+            if isinstance(v, str) and v.startswith("=") and new != old:
+                v = re.sub(rf"(?<![A-Z0-9])([A-Z]{{1,3}}){old}(?![0-9])", rf"\g<1>{new}", v)
+            cell = ws.cell(row=new, column=c)
+            cell.value, cell._style = v, style
+            cell.comment = copy.copy(comment) if comment else None
+        ws.row_dimensions[new].height = height
+    return moved
+
+
+def sort_sheet(path=TRACKER_XLSX):
+    if excel_is_open(path):
+        raise RuntimeError(f"{Path(path).name} is open in Excel (lock file found): close it and run again")
+    bak = backup(path)
+    wb = openpyxl.load_workbook(path)
+    moved = sort_rows(wb[RECO_SHEET])
+    _save(wb, path)
+    return bak, moved
