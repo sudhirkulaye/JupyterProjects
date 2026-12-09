@@ -62,17 +62,58 @@ def find_date(text, window=None):
     return None
 
 
+_MON = r"(?:Jan|Feb|Mar(?:ch)?|Apr|May|Jun(?:e)?|Jul|Aug|Sep(?:t)?|Oct|Nov|Dec)\.?(?:['’\-]?\d\dE?)?"
+MULT_RE = re.compile(r"(\d+(?:\.\d+)?\s?x\s+(?:(?:its|our|the|of|on|a|avg\.?|average|core|consol(?:idated)?\.?|standalone|adj\.?|"
+                     r"pre-?Ind[- ]?AS|" + _MON + r"|FY\d\dE?|CY\d\dE?|\d\dE|1[- ]year|one[- ]year|12[- ]?m(?:onth)?|forward|fwd|"
+                     r"rolling|blended|NTM|1-yr|two-year|2-year|H\dFY\d\dE?)\s+){0,6}"
+                     r"(?:P/EV|P/ABV|P/BV|P/B|P/E|PE|EV/EBITDA|EV/Sales|EBITDA|ABV|BVPS|BV|EVPS|IEV|EV|earnings|book|core EPS|EPS|PAT)\b"
+                     r"(?:\s+(?:on\s+)?(?:" + _MON + r"|FY\d\dE?)(?=[\s,.);]|$))?)", re.I)
+TP_RE = re.compile(r"\bTP\b|target price|price target|fair value", re.I)
+BASIS_RE = re.compile(r"based on|premised on|valu(?:e|ing|ed)\b|implies|implying|arriv|assign|\(", re.I)
+SOTP_RE = re.compile(r"\bSOTP\b|sum[- ]of[- ](?:the[- ])?parts", re.I)
+
+
+def _clean(s):
+    return re.sub(r"\s+", " ", s).strip()
+
+
 def valuation_basis(text):
-    """Short valuation basis, e.g. '25x FY28E EPS', 'SoTP', 'DCF'."""
+    """Multiple behind the target price, e.g. '25x FY28E EPS', 'SoTP', 'DCF'.
+
+    Order: the sentence naming the TP and its basis ("TP of INR2,050, based on 16x FY28E EV/EBITDA"),
+    a "we value ... at Nx" sentence, any multiple in a TP sentence, the first multiple anywhere."""
     t = re.sub(r"\s+", " ", text)
     t = re.sub(r"\((?:earlier|vs\.?|from)[^)]{0,30}\)\s*", "", t, flags=re.I)
-    m = re.search(r"(\d+(?:\.\d+)?\s?x\s+(?:(?:its|our|the|of|on|a|avg\.?|average|core|consol(?:idated)?\.?|standalone|adj\.?|"
-                  r"Sep(?:t)?\.?|Sept|Mar(?:ch)?\.?|Dec\.?|Jun(?:e)?\.?|FY\d\dE?|CY\d\dE?|\d\dE|1[- ]year|one[- ]year|"
-                  r"12[- ]?m(?:onth)?|forward|fwd|rolling|blended|NTM|1-yr|two-year|2-year|H\dFY\d\dE?)\s+){0,6}"
-                  r"(?:EPS|P/E|PE|EV/EBITDA|EBITDA|ABV|BV|BVPS|P/B|P/BV|P/ABV|EV|EVPS|IEV|earnings|book|core EPS|PAT))", t, re.I)
+    sents = re.split(r"(?<!\d)\.\s+|;\s+", t)
+    tp_sents = [s for s in sents if TP_RE.search(s)]
+    for s in tp_sents:
+        tp = TP_RE.search(s)
+        after = s[tp.start():]
+        pre = re.search(r"\b(SoTP|SOTP|DCF)[- ]based\s+(?:\w+\s+){0,2}$", s[max(0, tp.start() - 40):tp.start()], re.I)
+        if pre:
+            m = re.search(r"impl\w*\s+(?:a\s+)?(?:target\s+)?(?:[\w’'\-]+\s+){0,4}?" + MULT_RE.pattern, after, re.I)
+            return _clean(m.group(1)) if m else ("SoTP" if pre.group(1).upper() == "SOTP" else "DCF")
+        b = BASIS_RE.search(after)
+        m = MULT_RE.search(after[b.start():]) if b else None
+        if m:
+            return _clean(m.group(1))
+        if SOTP_RE.search(after):
+            return "SoTP"
+        if re.search(r"\bDCF\b", after):
+            return "DCF"
+    for s in sents:
+        if re.search(r"\bwe (?:value|valu(?:e|ing))\b|\bvalu(?:e|ing) (?:the stock|the company|it)\b", s, re.I):
+            m = MULT_RE.search(s)
+            if m:
+                return _clean(m.group(1))
+    for s in tp_sents:
+        m = MULT_RE.search(s)
+        if m:
+            return _clean(m.group(1))
+    m = MULT_RE.search(t)
     if m:
-        return re.sub(r"\s+", " ", m.group(1)).strip()
-    if re.search(r"\bSOTP\b|sum[- ]of[- ](?:the[- ])?parts", t, re.I):
+        return _clean(m.group(1))
+    if SOTP_RE.search(t):
         return "SoTP"
     if re.search(r"\bDCF\b", t):
         return "DCF"
@@ -82,7 +123,7 @@ def valuation_basis(text):
 def _names_before_emails(text, domain):
     """'Name Surname (x@domain)' or 'Name Surname\\n x@domain' -> names in order."""
     names = []
-    for m in re.finditer(rf"([A-Z][A-Za-z\.'’]+(?:[ \t]+[A-Z][A-Za-z\.'’]+){{0,3}}(?:,\s*CFA)?)(?:\s*-\s*(?i:Research analyst)\s*\(|\s*\(|\s+)"
+    for m in re.finditer(rf"([A-Z][A-Za-z\.'’]+(?:[ \t]+[A-Z][A-Za-z\.'’]+){{0,3}}(?:,\s*CFA)?)(?:\s*[-–—]\s*(?i:Research analyst)\s*\(|\s*\(|\s+)"
                          rf"\s*[\w\.\-]+@(?i:{domain})", text):
         n = m.group(1).strip()
         n = re.sub(r"^(Research analyst:?|Research Analysts?|Analyst:?)\s*", "", n, flags=re.I)
@@ -202,7 +243,7 @@ def front_page(broker, pages, window=None):
         for k, v in r2.items():
             if r.get(k) in (None, [], "") and v not in (None, [], ""):
                 r[k] = v
-    r["fwd_multiple"] = valuation_basis("\n".join(pages[:6]))
+    r["fwd_multiple"] = valuation_basis("\n".join(pages[:6] + pages[max(6, len(pages) - 4):]))  # AMBIT puts "Valuation Methodology" at the end
     r["date"] = find_date(pages[0], window) or (find_date(pages[1], window) if len(pages) > 1 else None)
     r["analysts"] = [n for n in (r.get("analysts") or []) if not NOT_NAME.search(n)]
     return r

@@ -56,6 +56,10 @@ def profile(sector: str) -> str:
         return "bank"
     if any(k in s for k in ("nbfc", "mfimicrofinance", "infrastructurefinance", "housingfinance")):
         return "nbfc"
+    if "realestate" in s:
+        return "realestate"
+    if any(k in s for k in ("-amc", "capitalmarkets", "wealthmgmt", "stockbroking", "fintech")):
+        return "finserv"
     return "corporate"
 
 

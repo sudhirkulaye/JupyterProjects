@@ -7,8 +7,10 @@ All three quarters in scope share Y0 = FY26, so a ticker's rows from different q
 """
 import statistics
 
+from report import base_fy
+
 REQUIRED = ["Price", "Target", "Reco", "EPS Y1", "EPS Y2", "Rev. Y1", "Rev. Y2"]
-FIN_PROFILES = ("bank", "nbfc", "life", "general")
+FIN_PROFILES = ("bank", "nbfc", "life", "general", "realestate", "finserv")  # EBIT column holds PAT
 
 
 def _f(v):
@@ -96,6 +98,25 @@ def cross_check(rows):
                 med = statistics.median(others)
                 if med and abs(v / med - 1) > tol and (v > 0) == (med > 0):
                     _add(r, f"{field} {v:,.1f} vs other brokers' median {med:,.1f}")
+        # one broker's actuals for the same year must agree across its reports
+        by_broker = {}
+        for r in rs:
+            q = str(r["row"].get("Quarter") or "")[:6]
+            if q:
+                by_broker.setdefault((r["row"]["Broker"], base_fy(q)), []).append(r)
+        for (broker, fy), grp in by_broker.items():
+            if len(grp) < 2:
+                continue
+            for field, tol in (("Rev Y0", 0.02), ("EBIT Y0", 0.03), ("EPS Y0", 0.03)):
+                vals = [(r, _f(r["row"].get(field))) for r in grp]
+                vals = [(r, v) for r, v in vals if v]
+                if len(vals) < 2:
+                    continue
+                med = statistics.median(v for _, v in vals)
+                for r, v in vals:
+                    if med and abs(v / med - 1) > tol:
+                        others = ", ".join(f"{w:,.1f}" for q, w in vals if q is not r)
+                        _add(r, f"{field} (FY{fy % 100}) {v:,.1f} differs from {broker}'s other reports ({others})")
         shares = [(r, _f(r["row"].get("Mcap (Cr)")) / _f(r["row"].get("Price")))
                   for r in rs if _f(r["row"].get("Mcap (Cr)")) and _f(r["row"].get("Price"))]
         if len(shares) >= 3:

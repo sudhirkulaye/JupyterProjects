@@ -5,7 +5,11 @@ Amounts in INR crore, percentages as fractions. Columns by profile:
              EV/EBIT = EV/EBIT (or EV/EBITDA x EBITDA / EBIT), AUM = AUM (AMCs, brokers)
   bank/nbfc: Rev = NII, EBIT = PAT, EBITDA% = NIM, ROCE% = RoE, EV/EBIT = P/BV, AUM = AUM or loans,
              Cr. Cost%, GNPA%, NNPA%
-  life:      Rev = premium, EBIT = PAT, EBITDA% = VNB margin, ROCE% = RoEV, EV/EBIT = P/EV
+  realestate, finserv (AMC, exchanges, wealth/broking, fintech):
+             Rev = revenue, EBIT = PAT, EBITDA% = PAT / revenue, ROCE% = RoE, EV/EBIT = P/B
+  life:      Rev = gross premium (net premium when gross is not given), EBIT = PAT, EBITDA% = VNB margin,
+             ROCE% = RoEV, EV/EBIT = P/EV
+  (sector conventions agreed with Sudhir on 2026-12-09; IT services stay corporate: EBITDA% = EBITDA margin)
   general:   Rev = premium, EBIT = PAT, EBITDA% = PAT / premium, ROCE% = RoE, EV/EBIT = P/B
 """
 YS = ["Y0", "Y1", "Y2"]
@@ -35,6 +39,10 @@ def series(rec, y):
     elif p in ("bank", "nbfc"):
         out.update(rev=g("nii"), ebit=g("pat"), margin=g("nim"), roce=g("roe"), ev_ebit=g("pb") or g("pabv"),
                    aum=g("aum") or g("loans"), credit_cost=g("credit_cost"), gnpa=g("gnpa"), nnpa=g("nnpa"))
+    elif p in ("realestate", "finserv"):
+        rev, pat = g("revenue"), g("pat")
+        out.update(rev=rev, ebit=pat, margin=(pat / rev if pat is not None and rev else None), roce=g("roe"),
+                   ev_ebit=g("pb"), aum=g("aum"))
     elif p == "life":
         out.update(rev=g("premium"), ebit=g("pat"), margin=g("vnb_margin"), roce=g("roev"), ev_ebit=g("pev"), aum=g("aum"))
     else:

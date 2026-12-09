@@ -14,12 +14,28 @@ from pathlib import Path
 
 import openpyxl
 from openpyxl.styles import PatternFill
+from openpyxl.utils import get_column_letter
 
 from config import BACKUP_DIR, RECO_SHEET, TRACKER_XLSX
 
 YELLOW = PatternFill(fill_type="solid", fgColor="FFFFFF00", bgColor="FFFFFF00")
 Y3_HEADERS = ["Rev. Y3", "EBIT Y3", "EBITDA% Y3", "EPS Y3"]
 SOURCE_HEADERS = ["Source", "Report File"]
+
+
+GROWTH = {  # growth column -> Y0, Y1, Y2, Y3 columns
+    "Rev. g%": ("Rev Y0", "Rev. Y1", "Rev. Y2", "Rev. Y3"),
+    "EBIT g%": ("EBIT Y0", "EBIT Y1", "EBIT Y2", "EBIT Y3"),
+    "EPS g%": ("EPS Y0", "EPS Y1", "EPS Y2", "EPS Y3"),
+}
+
+
+def growth_formula(r, a, b, c, d=None):
+    """CAGR from Y0: over 3 years when Y3 is filled, else over 2 years (the sheet's original formula)."""
+    two = f'IF(AND({a}{r}<>"",{c}{r}<>"",{a}{r}>0,{c}{r}>0),(({b}{r}/{a}{r})*({c}{r}/{b}{r}))^(0.5)-1,0)'
+    if not d:
+        return "=" + two
+    return f'=IF(AND({a}{r}<>"",{d}{r}<>"",{a}{r}>0,{d}{r}>0),({d}{r}/{a}{r})^(1/3)-1,{two})'
 
 
 def excel_is_open(path=TRACKER_XLSX):
@@ -60,7 +76,9 @@ def append_rows(rows, path=TRACKER_XLSX, add_y3=False, add_source=False, mark_ve
             src = ws.cell(row=tmpl, column=c)
             dst = ws.cell(row=r, column=c)
             dst._style = copy.copy(src._style)
-            if h.endswith("g%") and isinstance(src.value, str) and src.value.startswith("="):
+            if h in GROWTH and all(x in col for x in GROWTH[h][:3]):
+                dst.value = growth_formula(r, *[get_column_letter(col[x]) if x in col else None for x in GROWTH[h]])
+            elif h.endswith("g%") and isinstance(src.value, str) and src.value.startswith("="):
                 dst.value = re.sub(rf"(?<![A-Z0-9])([A-Z]{{1,3}}){tmpl}(?![0-9])", rf"\g<1>{r}", src.value)
             elif h in row:
                 dst.value = row[h]
