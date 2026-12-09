@@ -57,7 +57,7 @@ METRICS = {
     "premium": (AMOUNT, [r"^(gross written premium|gwp|gdpi|gross premiums?( written| income)?|gross direct premium( income)?|"
                           r"total gross premium)\b(?!.*(gr|growth|%))",
                           r"^(total premiums?|premium income)\b(?!.*(gr|growth|%))",
-                          r"^net premiums?( earned| written| income)?\b(?!.*(gr|growth|%))"]),
+                          r"^(net premiums?( earned| written| income)?|nep|net earned premiums?)\b(?!.*(gr|growth|%))"]),
     "ape": (AMOUNT, [r"^(ape|annuali[sz]ed premium equivalent)\b(?!.*(gr|growth|%))"]),
     "vnb": (AMOUNT, [r"^(vnb|value of new business)\b(?!.*(margin|%|gr|growth))"]),
     "vnb_margin": (PCT, [r"^(vnb margin|vnb %|new business margin)"]),

@@ -46,7 +46,7 @@ def series(rec, y):
     elif p == "life":
         out.update(rev=g("premium"), ebit=g("pat"), margin=g("vnb_margin"), roce=g("roev"), ev_ebit=g("pev"), aum=g("aum"))
     else:
-        prem, pat = g("premium"), g("pat")
+        prem, pat = g("premium") or g("revenue"), g("pat")
         out.update(rev=prem, ebit=pat, margin=(pat / prem if pat is not None and prem else None), roce=g("roe"),
                    ev_ebit=g("pb"))
     return out

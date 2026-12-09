@@ -153,9 +153,9 @@ def ambit(p1):
     r = {}
     t = re.sub(r"[ \t]+", " ", p1)
     m = re.search(r"CMP\s*(?:\(" + CUR + r"\))?\s*:?\s*" + CUR + r"?\s*" + NUM, t, re.I); r["price"] = num(m.group(1)) if m else None
-    m = re.search(r"\bTP\s*(?:\((?:Rs|INR|₹|12\s*M)[^)]*\))?\s*:?\s*" + CUR + r"?\s*" + NUM, t, re.I)
+    m = re.search(r"\bTP\s*(?:\((?:Rs|INR|₹|12\s*-?\s*M)[^)]*\))?\s*:?\s*" + CUR + r"?\s*" + NUM, t, re.I)
     r["target"] = num(m.group(1)) if m else None
-    m = re.search(r"^\s*" + RATING_ALT + r"\s*$", t, re.I | re.M)
+    m = re.search(r"^\s*" + RATING_ALT + r"\s*$", t, re.I | re.M) or re.search(r"\bRating:\s*" + RATING_ALT + r"\b", t, re.I)
     r["reco"] = norm_rating(m.group(1)) if m else None
     m = re.search(r"Mcap\s*\((?:Rs|INR|₹)?\s*bn[^)]*\)\s*:?\s*" + CUR + r"?\s*" + NUM, t, re.I)
     r["mcap_cr"] = num(m.group(1)) * 100 if m else None
@@ -240,6 +240,15 @@ def front_page(broker, pages, window=None):
     r = PARSERS[broker](pages[0])
     if (r.get("price") is None or r.get("target") is None) and len(pages) > 1:
         r2 = PARSERS[broker](pages[0] + "\n" + pages[1])     # stock box on page 2 in some split reports
+        for k, v in r2.items():
+            if r.get(k) in (None, [], "") and v not in (None, [], ""):
+                r[k] = v
+    for p in pages[2:8]:          # initiations / annual-report notes carry the stock box a few pages in
+        if r.get("price") is not None and r.get("target") is not None and r.get("reco"):
+            break
+        r2 = PARSERS[broker](p)
+        if r2.get("price") is None or r2.get("target") is None:
+            continue
         for k, v in r2.items():
             if r.get(k) in (None, [], "") and v not in (None, [], ""):
                 r[k] = v

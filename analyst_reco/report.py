@@ -116,6 +116,7 @@ def extract(rf: ReportFile) -> Record:
         rec.notes.append("date from file time")
     tbls = tables.parse_tables(pgs)
     infer_units(tbls, rec)
+    tbls = anchor_tables(tbls, rec)
     found = M.collect(tbls)
     kind = M.year_kind(tbls)
     y0 = base_fy(rf.quarter)
@@ -136,6 +137,13 @@ def extract(rf: ReportFile) -> Record:
                     break
         if series:
             rec.years[metric] = series
+    # EPS not printed (one-page notes, some snapshots): PAT / shares, shares = market cap / price
+    f = rec.front
+    pat = rec.years.get("pat")
+    if "eps" not in rec.years and pat and f.get("mcap_cr") and f.get("price"):
+        shares_cr = f["mcap_cr"] / f["price"]
+        rec.years["eps"] = {y: round(v / shares_cr, 1) for y, v in pat.items() if v is not None}
+        rec.notes.append("EPS derived as PAT / (market cap / price)")
     return rec
 
 
@@ -198,6 +206,101 @@ def infer_units(tbls, rec):
     for prev, t in zip(tbls, tbls[1:]):
         if t.unit is None and prev.unit is not None and 0 <= t.page - prev.page <= 1 and t.ncols == prev.ncols:
             t.unit = prev.unit
+
+
+TOPLINE = ("revenue", "nii", "premium")
+
+
+def _topline(t):
+    """{year key: value in crore} of a table's first top-line row (revenue / NII / premium), and the metric."""
+    for row in t.rows:
+        metric, rank = M.classify(row.label)
+        if metric in TOPLINE and rank <= 1 and not row.pct and row.unit is None:
+            unit = t.unit
+            if unit is None:
+                return metric, None
+            out = {}
+            for y, v in zip(t.years, row.values):
+                if v:
+                    out[f"{'CY' if y.cal else 'FY'}{y.fy % 100:02d}"] = v * unit
+            return metric, out
+    return None, None
+
+
+def _rescale(t, f):
+    t.unit = t.unit * f
+    for row in t.rows:
+        if row.unit is not None:
+            row.unit = row.unit * f
+
+
+def _shift(key, n):
+    return f"{key[:2]}{(int(key[2:]) + n) % 100:02d}"
+
+
+def anchor_tables(tbls, rec):
+    """Keep tables consistent with the front-page snapshot (the company's headline numbers).
+
+    A table whose top line is ~1000x the snapshot's had its unit printed wrong (INR b over INR m): rescale it.
+    A table whose top line differs otherwise (segment, subsidiary, peer table) is dropped.
+    """
+    anchor = next((t for t in tbls if t.page <= 1 and _topline(t)[1]), None)
+    if anchor is None:
+        return tbls
+    am, av = _topline(anchor)
+    mcap = rec.front.get("mcap_cr")
+    sane = lambda d: not mcap or all(0.005 <= mcap / abs(v) <= 300 for v in d.values() if v)
+    if not sane(av):
+        others = [_topline(t) for t in tbls if t is not anchor]
+        others = [v for m, v in others if m == am and v]
+
+        def confirmed(f):        # another table agrees with the rescaled snapshot
+            return any(sum(1 for k in v if k in av and av[k] and 0.98 <= v[k] / (av[k] * f) <= 1.02) >= 2 for v in others)
+        for f in (1000, 0.001):
+            if sane({k: v * f for k, v in av.items()}) and confirmed(f):
+                _rescale(anchor, f)
+                rec.notes.append(f"p{anchor.page + 1}: snapshot unit corrected (x{f}) to fit the market cap")
+                am, av = _topline(anchor)
+                break
+        else:
+            return tbls
+
+    def _ratio(vals, shift=0):
+        rs = sorted(vals[k] / av[_shift(k, shift)] for k in vals
+                    if _shift(k, shift) in av and av[_shift(k, shift)] and vals[k])
+        return rs[len(rs) // 2] if rs else None
+
+    keep, dropped_pages, rescaled = [], set(), []
+    for t in tbls:
+        if t is anchor:
+            keep.append(t); continue
+        m, vals = _topline(t)
+        if m != am or not vals:
+            keep.append(t); continue
+        r = _ratio(vals)
+        if r is None:
+            keep.append(t); continue
+        if not 0.95 <= r <= 1.05 and any(x and 0.98 <= x <= 1.02 for x in (_ratio(vals, -1), _ratio(vals, 1))):
+            rec.notes.append(f"p{anchor.page + 1}: snapshot years look shifted; tables kept as they are")
+            return tbls
+        if 0.95 <= r <= 1.05:
+            keep.append(t)
+        elif abs(r / 1000 - 1) < 0.03 or abs(r * 1000 - 1) < 0.03:
+            rescaled.append((t.page, t.unit, 0.001 if r > 1 else 1000))
+            _rescale(t, 0.001 if r > 1 else 1000)
+            rec.notes.append(f"p{t.page + 1}: unit corrected to match the front-page snapshot")
+            keep.append(t)
+        else:
+            rec.notes.append(f"p{t.page + 1}: table dropped, {am} {r:.2f}x the front-page snapshot (segment?)")
+            dropped_pages.add(t.page)
+    # the rest of a mislabelled statement block (ratios, balance sheet, cash flow) carries the same wrong unit
+    for page, unit, f in rescaled:
+        for t in keep:
+            if not _topline(t)[0] and page <= t.page <= page + 2 and t.unit == unit:
+                _rescale(t, f)
+    # ratio / cash-flow tables of a dropped segment sit on its page or the next one
+    return [t for t in keep if t is anchor or _topline(t)[0] or not
+            (t.page in dropped_pages or (t.page - 1) in dropped_pages)]
 
 
 def load_date_fallback(rf: ReportFile):
