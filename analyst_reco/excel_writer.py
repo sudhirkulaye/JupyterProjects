@@ -4,7 +4,7 @@ Each new row copies the number formats and styles of the last data row; the grow
 in 'g%') get that row's formula with the row number changed. The Ticker cell gets the solid yellow fill that
 the consensus loader (YcBrokerViews) reads as 'entered and checked'.
 Optional extra columns at the far right (consumers read the sheet by header name, so these do not move anything):
-  Y3 columns ('Rev. Y3', 'EBIT Y3', 'EBITDA% Y3', 'EPS Y3') and 'Source' (auto / AI) with the file name.
+  Y3 columns ('Rev. Y3', 'EBIT Y3', 'EBITDA% Y3', 'EPS Y3') and 'Report File' with the file name.
 """
 import copy
 import re
@@ -20,7 +20,7 @@ from config import BACKUP_DIR, RECO_SHEET, TRACKER_XLSX
 
 YELLOW = PatternFill(fill_type="solid", fgColor="FFFFFF00", bgColor="FFFFFF00")
 Y3_HEADERS = ["Rev. Y3", "EBIT Y3", "EBITDA% Y3", "EPS Y3"]
-SOURCE_HEADERS = ["Source", "Report File"]
+SOURCE_HEADERS = ["Report File"]   # the Source column was dropped on 2026-12-09 (Sudhir)
 
 
 GROWTH = {  # growth column -> Y0, Y1, Y2, Y3 columns
@@ -103,7 +103,7 @@ def _save(wb, path):
 def update_cells(changes, verified_rows, path=TRACKER_XLSX):
     """Correct existing rows. changes: list of (row, header, new value, source, report file).
 
-    Every row in verified_rows gets the yellow fill and its Source / Report File (columns added if missing).
+    Every row in verified_rows gets the yellow fill and its Report File (columns added if missing).
     Returns the backup path and a list of (row, header, old value, new value) actually changed.
     """
     if excel_is_open(path):
@@ -130,8 +130,6 @@ def update_cells(changes, verified_rows, path=TRACKER_XLSX):
         done.append((r, h, old, v))
     for r, (source, file) in verified_rows.items():
         ws.cell(row=r, column=col["Ticker"]).fill = copy.copy(YELLOW)
-        if ws.cell(row=r, column=col["Source"]).value in (None, ""):
-            ws.cell(row=r, column=col["Source"]).value = source
         if ws.cell(row=r, column=col["Report File"]).value in (None, ""):
             ws.cell(row=r, column=col["Report File"]).value = file
     _save(wb, path)

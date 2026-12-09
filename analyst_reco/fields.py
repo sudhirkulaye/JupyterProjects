@@ -64,9 +64,9 @@ def find_date(text, window=None):
 
 _MON = r"(?:Jan|Feb|Mar(?:ch)?|Apr|May|Jun(?:e)?|Jul|Aug|Sep(?:t)?|Oct|Nov|Dec)\.?(?:['’\-]?\d\dE?)?"
 MULT_RE = re.compile(r"(\d+(?:\.\d+)?\s?x\s+(?:(?:its|our|the|of|on|a|avg\.?|average|core|consol(?:idated)?\.?|standalone|adj\.?|"
-                     r"pre-?Ind[- ]?AS|" + _MON + r"|FY\d\dE?|CY\d\dE?|\d\dE|1[- ]year|one[- ]year|12[- ]?m(?:onth)?|forward|fwd|"
+                     r"pre-?Ind[- ]?AS|IFRS|reported|operating|underlying|normali[sz]ed|diluted|" + _MON + r"|FY\d\dE?|CY\d\dE?|\d\dE|1[- ]year|one[- ]year|12[- ]?m(?:onth)?|forward|fwd|"
                      r"rolling|blended|NTM|1-yr|two-year|2-year|H\dFY\d\dE?)\s+){0,6}"
-                     r"(?:P/EV|P/ABV|P/BV|P/B|P/E|PE|EV/EBITDA|EV/Sales|EBITDA|ABV|BVPS|BV|EVPS|IEV|EV|earnings|book|core EPS|EPS|PAT)\b"
+                     r"(?:P/EV|P/ABV|P/BV|P/B|P/E|PE|EV/EBITDAR|EV/EBITDA|EV/EBIT|EV/Sales|EBITDAR|EBITDA|EBIT|NAV|ABV|BVPS|BV|EVPS|IEV|EV|earnings|book|core EPS|EPS|PAT)\b"
                      r"(?:\s+(?:on\s+)?(?:" + _MON + r"|FY\d\dE?)(?=[\s,.);]|$))?)", re.I)
 TP_RE = re.compile(r"\bTP\b|target price|price target|fair value", re.I)
 BASIS_RE = re.compile(r"based on|premised on|valu(?:e|ing|ed)\b|implies|implying|arriv|assign|\(", re.I)
@@ -75,6 +75,33 @@ SOTP_RE = re.compile(r"\bSOTP\b|sum[- ]of[- ](?:the[- ])?parts", re.I)
 
 def _clean(s):
     return re.sub(r"\s+", " ", s).strip()
+
+
+SECTION_RE = re.compile(r"Valuation and view|Valuation & view|Valuation and recommendation|Where do we go from here\??|"
+                        r"Valuation\s+(?:and|&)\s+key risks|Valuation methodology", re.I)
+IMPLIED_RE = re.compile(r"impl\w*\s+(?:an?\s+)?(?:target\s+)?(?:[\w’'\-/]+\s+){0,4}?" + MULT_RE.pattern, re.I)
+
+
+def fwd_multiple(pages):
+    """Fwd Multiple: the multiple behind the TP, e.g. '20x Sep’28E IFRS PAT'; 'DCF (implies 33x FY28E EPS)'; 'SoTP'.
+
+    Where the brokers say it (Sudhir, 2026-12-09): MOSL in "Valuation and view"; AMBIT in the first summary
+    paragraph, "Where do we go from here?" or the closing "Valuation methodology"; PL/AXIS in the TP sentence.
+    Those sections are read first; then pages 1-6 and the last 4 pages."""
+    head = re.sub(r"\s+", " ", " ".join(pages[:6]))
+    tail = re.sub(r"\s+", " ", " ".join(pages[max(6, len(pages) - 4):]))
+    sections = [t[m.start():m.start() + 2500] for t in (head, tail) for m in SECTION_RE.finditer(t)]
+    first = valuation_basis(re.sub(r"\s+", " ", pages[0]) if pages else "")
+    found = [v for v in [valuation_basis(s) for s in sections] + [first] if v]
+    for v in found:
+        if re.search(r"\d", v):
+            return v
+    basis = found[0] if found else valuation_basis(head + " " + tail)
+    if basis in ("DCF", "SoTP"):
+        for s in re.split(r"(?<!\d)\.\s+", " ".join(sections) + " " + head):
+            if TP_RE.search(s) and (m := IMPLIED_RE.search(s)):
+                return f"{basis} (implies {_clean(m.group(1))})"
+    return basis
 
 
 def valuation_basis(text):
@@ -252,7 +279,7 @@ def front_page(broker, pages, window=None):
         for k, v in r2.items():
             if r.get(k) in (None, [], "") and v not in (None, [], ""):
                 r[k] = v
-    r["fwd_multiple"] = valuation_basis("\n".join(pages[:6] + pages[max(6, len(pages) - 4):]))  # AMBIT puts "Valuation Methodology" at the end
+    r["fwd_multiple"] = fwd_multiple(pages)
     r["date"] = find_date(pages[0], window) or (find_date(pages[1], window) if len(pages) > 1 else None)
     r["analysts"] = [n for n in (r.get("analysts") or []) if not NOT_NAME.search(n)]
     return r

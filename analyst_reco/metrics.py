@@ -38,6 +38,7 @@ METRICS = {
     "roev": (PCT, [r"^ro ?ev\b", r"^operating roev"]),
     "ev_ebitda": (MULT, [r"^ev ?/ ?(adj\.? )?ebitda"]),
     "ev_ebit": (MULT, [r"^ev ?/ ?ebit\b(?!da)"]),
+    "nd_ebitda": (MULT, [r"^net debt ?/ ?(adj\.? )?ebitda"]),
     "pe": (MULT, [r"^(p ?/ ?e|pe|per|p/e ratio)\b(?!.*(band|avg|relative))"]),
     "pb": (MULT, [r"^(adj(usted)?\.? )?(p ?/ ?bv?|price ?/ ?book|p ?/ ?bv)\b"]),
     "pabv": (MULT, [r"^p ?/ ?abv\b"]),

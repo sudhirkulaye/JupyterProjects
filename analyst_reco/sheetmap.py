@@ -35,6 +35,9 @@ def series(rec, y):
         ev_ebit = g("ev_ebit")
         if ev_ebit is None and g("ev_ebitda") is not None and ebitda and ebit:
             ev_ebit = g("ev_ebitda") * ebitda / ebit
+        mcap = (getattr(rec, "front", None) or {}).get("mcap_cr")
+        if ev_ebit is None and g("nd_ebitda") is not None and ebitda and ebit and mcap:
+            ev_ebit = (mcap + g("nd_ebitda") * ebitda) / ebit     # no EV multiple printed: EV = Mcap + net debt
         out.update(rev=rev, ebit=ebit, margin=margin, roce=g("roce"), ev_ebit=ev_ebit, aum=g("aum"))
     elif p in ("bank", "nbfc"):
         out.update(rev=g("nii"), ebit=g("pat"), margin=g("nim"), roce=g("roe"), ev_ebit=g("pb") or g("pabv"),
