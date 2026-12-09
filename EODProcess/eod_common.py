@@ -83,21 +83,28 @@ def heading(text):
 
 
 def run(main, name):
-    """Run a program's main(), keep errors visible and always save the log."""
+    """Run a program's main(), keep errors visible and always save the log.
+    Exits with code 1 when main() failed (sys.exit("message"), an error or Ctrl+C), so a bat can see it."""
     start_log(name)
+    code = 0
     try:
         main()
     except KeyboardInterrupt:
         log("\nStopped.")
+        code = 1
     except SystemExit as e:
         if e.code not in (None, 0):
             log(f"\n{e.code}")
+            code = e.code if isinstance(e.code, int) else 1
     except Exception as e:
         log("\nERROR: " + "".join(traceback.format_exception(type(e), e, e.__traceback__)))
+        code = 1
     finally:
         if _log_file:
             log(f"\nLog saved in {_log_file.name}")
             _log_file.close()
+    if code:
+        sys.exit(code)
 
 
 # ----------------------------------------------------------------------------- config + MySQL
