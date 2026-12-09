@@ -89,8 +89,50 @@ def append_rows(rows, path=TRACKER_XLSX, add_y3=False, add_source=False, mark_ve
                     ws.cell(row=r, column=col[h]).number_format = ws.cell(row=tmpl, column=ref).number_format
         tick = ws.cell(row=r, column=col["Ticker"])
         tick.fill = copy.copy(YELLOW) if mark_verified and row.get("Source") != "UNVERIFIED" else PatternFill(fill_type=None)
+    _save(wb, path)
+    return bak, first_new, first_new + len(rows) - 1
+
+
+def _save(wb, path):
     tmp = Path(path).with_name(Path(path).stem + "_writing.xlsx")
     wb.save(tmp)
     wb.close()
     shutil.move(tmp, path)
-    return bak, first_new, first_new + len(rows) - 1
+
+
+def update_cells(changes, verified_rows, path=TRACKER_XLSX):
+    """Correct existing rows. changes: list of (row, header, new value, source, report file).
+
+    Every row in verified_rows gets the yellow fill and its Source / Report File (columns added if missing).
+    Returns the backup path and a list of (row, header, old value, new value) actually changed.
+    """
+    if excel_is_open(path):
+        raise RuntimeError(f"{Path(path).name} is open in Excel (lock file found): close it and run again")
+    bak = backup(path)
+    wb = openpyxl.load_workbook(path)
+    ws = wb[RECO_SHEET]
+    header = [c.value for c in ws[1]]
+    for h in SOURCE_HEADERS:
+        if h not in header:
+            c = ws.cell(row=1, column=len(header) + 1, value=h)
+            c._style = copy.copy(ws.cell(row=1, column=len(header))._style)
+            header.append(h)
+    col = {h: i + 1 for i, h in enumerate(header) if h}
+    done = []
+    for r, h, v, source, file in changes:
+        if h not in col:
+            continue
+        cell = ws.cell(row=r, column=col[h])
+        old = cell.value
+        if old == v:
+            continue
+        cell.value = v
+        done.append((r, h, old, v))
+    for r, (source, file) in verified_rows.items():
+        ws.cell(row=r, column=col["Ticker"]).fill = copy.copy(YELLOW)
+        if ws.cell(row=r, column=col["Source"]).value in (None, ""):
+            ws.cell(row=r, column=col["Source"]).value = source
+        if ws.cell(row=r, column=col["Report File"]).value in (None, ""):
+            ws.cell(row=r, column=col["Report File"]).value = file
+    _save(wb, path)
+    return bak, done

@@ -10,10 +10,16 @@
         rows of new_rows.csv with status OK (plus rows cleared in work/overrides.csv) -> appended to the sheet.
         Without --apply it only prints what it would write.
 
+    python run.py fix --run <id> [--quarters FY27Q2] [--remapped] [--apply]
+        existing rows of those quarters (and, with --remapped, every row of the re-mapped sectors) whose report
+        passed validation: blanks filled, differing values replaced by the PDF's, row marked yellow with Source.
+        Writes fix_changes.csv (every change) and fix_held.csv (rows left for review).
+
 work/overrides.csv (columns: file, field, value, note) fixes a field of a report before writing;
 field '__status' with value OK clears a flagged report, '__skip' leaves it out. Overridden rows get Source = AI.
 """
 import argparse
+import re
 import csv
 import json
 import sys
@@ -104,6 +110,11 @@ def cmd_extract(args):
                     continue
                 n_diff += 1
                 w.writerow([r["name"], s.row, s.verified, fld, _fmt(a), _fmt(b), r["status"], " | ".join(r["issues"])])
+    with open(out / "matched.json", "w", encoding="utf-8") as f:   # input of `fix`
+        json.dump([{"file": r["name"], "path": r["path"], "row": r["sheet"].row, "status": r["status"],
+                    "issues": r["issues"], "profile": r["profile"], "verified": r["sheet"].verified,
+                    "pdf": {k: _fmt(r["row"].get(k)) for k in ROW_FIELDS},
+                    "sheet": {k: _fmt(r["sheet"].values.get(k)) for k in ROW_FIELDS}} for r in have], f)
     with open(out / "all_years.csv", "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f); w.writerow(["file", "ticker", "quarter", "broker", "metric", "Y0", "Y1", "Y2", "Y3", "y1_source"])
         for r in records:
@@ -139,7 +150,10 @@ def _cast(field, v):
     if v in ("", None):
         return None
     if field == "Date":
-        return datetime.strptime(v[:10], "%Y-%m-%d")
+        try:
+            return datetime.strptime(str(v)[:10], "%Y-%m-%d")
+        except ValueError:
+            return None                      # a typo in the sheet ('20261-10-1'): treated as blank
     if field in ("Ticker", "Quarter", "Broker", "Reco", "Analysts Name", "Fwd Multiple", "Source", "Report File"):
         return v
     try:
@@ -187,6 +201,99 @@ def cmd_write(args):
             w.writerow([datetime.now().isoformat(timespec="seconds"), args.run, r["Report File"], a + i, r["Source"]])
 
 
+REMAPPED = ("realestate", "finserv", "life", "general")   # sector rules changed on 2026-12-09
+FILL_ONLY = ("AUM", "GNPA", "NNPA", "Cr. Cost", "Analysts Name", "Fwd Multiple")   # definitions vary: never overwrite
+NO_TOUCH = ("Ticker", "Quarter", "Broker")
+
+
+FRONT = ("Date", "Price", "Reco", "Target", "Analysts Name", "Fwd Multiple")
+
+
+def _implicated(issues):
+    """Field prefixes a held report's issues cast doubt on; () means 'only the front-page fields are safe'."""
+    text = " ".join(issues)
+    if re.search(r"unit|Mcap|-page report|no text", text, re.I):
+        return ()
+    out = set()
+    for name, prefixes in (("Rev", ("Rev",)), ("EBIT", ("EBIT", "EV/EBIT")), ("EPS", ("EPS",)),
+                           ("PAT", ("EBIT", "EBITDA%")), ("EBITDA%", ("EBITDA%",)), ("ROCE", ("ROCE",)),
+                           ("Price", ("Price",)), ("Target", ("Target",)), ("Reco", ("Reco",)),
+                           ("upside", ("Reco", "Target")), ("date", ("Date",))):
+        if name.lower() in text.lower():
+            out.update(prefixes)
+    if "Rev" in out:                     # margins are per unit of revenue
+        out.update(("EBITDA%",))
+    return tuple(out) or ("__none__",)
+
+
+def cmd_fix(args):
+    """Correct existing rows from their PDFs: fill blanks, replace values that differ, mark the row verified."""
+    out = RUNS_DIR / args.run
+    ov = _load_overrides()
+    quarters = tuple(args.quarters.split(","))
+    recs = json.load(open(out / "matched.json", encoding="utf-8"))
+    changes, verified, held, log = [], {}, [], []
+    for r in recs:
+        q = r["sheet"]["Quarter"] or ""
+        in_scope = q.startswith(quarters) or (args.remapped and r["profile"] in REMAPPED)
+        if not in_scope:
+            continue
+        fixes = ov.get(r["file"], [])
+        if any(x["field"] == "__skip" for x in fixes):
+            continue
+        cleared = any(x["field"] == "__status" and x["value"].upper() == "OK" for x in fixes)
+        partial = None
+        if r["status"] != "OK" and not cleared:
+            held.append(r)
+            if not args.partial:
+                continue
+            partial = _implicated(r["issues"])
+        pdf = dict(r["pdf"])
+        for x in fixes:
+            if not x["field"].startswith("__"):
+                pdf[x["field"]] = x["value"]
+        n = 0
+        for fld in ROW_FIELDS:
+            if fld in NO_TOUCH or fld in Y3_COLS.values():
+                continue
+            if partial is not None and (fld.startswith(partial) if partial else fld not in FRONT):
+                continue
+            a, b = pdf.get(fld), r["sheet"].get(fld)
+            if a in ("", None):
+                continue
+            av, bv = _cast(fld, a), _cast(fld, b) if b not in ("", None) else None
+            mcap = _num(r["sheet"].get("Mcap (Cr)"))
+            if fld.startswith("AUM") and r["profile"] == "finserv" and mcap and _num(av) and _num(av) < mcap:
+                continue                         # an AMC's AUM is far above its market cap; this is another figure
+            if bv is None:
+                kind = "fill"
+            elif fld.startswith(FILL_ONLY) or _same(fld, av, bv):
+                continue
+            else:
+                kind = "fix"
+            changes.append((r["row"], fld, av, "", r["file"]))
+            log.append([r["file"], r["row"], r["sheet"]["Ticker"], q, r["sheet"]["Broker"], fld, b, a, kind])
+            n += 1
+        if partial is None:
+            verified[r["row"]] = ("AI-fix" if fixes else ("auto-fix" if n else "auto-check"), r["file"])
+    with open(out / "fix_changes.csv", "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.writer(f)
+        w.writerow(["file", "sheet_row", "ticker", "quarter", "broker", "field", "old", "new", "kind"])
+        w.writerows(log)
+    with open(out / "fix_held.csv", "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.writer(f); w.writerow(["file", "sheet_row", "status", "issues", "path"])
+        for r in held:
+            w.writerow([r["file"], r["row"], r["status"], " | ".join(r["issues"]), r["path"]])
+    kinds = {k: sum(1 for x in log if x[-1] == k) for k in ("fix", "fill")}
+    print(f"{len(verified)} rows checked: {kinds['fix']} values corrected, {kinds['fill']} blanks filled "
+          f"in {len({x[1] for x in log})} rows; {len(held)} rows held for review (fix_held.csv)")
+    if not args.apply:
+        print("dry run: nothing written (add --apply); see fix_changes.csv")
+        return
+    bak, done = excel_writer.update_cells(changes, verified)
+    print(f"backup: {bak}\n{len(done)} cells written; {len(verified)} rows marked verified")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -194,8 +301,11 @@ def main():
     w = sub.add_parser("write"); w.add_argument("--run", required=True); w.add_argument("--apply", action="store_true")
     w.add_argument("--y3", action="store_true"); w.add_argument("--source", action="store_true")
     w.add_argument("--include-flagged", action="store_true")
+    x = sub.add_parser("fix"); x.add_argument("--run", required=True); x.add_argument("--apply", action="store_true")
+    x.add_argument("--quarters", default="FY27Q2"); x.add_argument("--remapped", action="store_true")
+    x.add_argument("--partial", action="store_true", help="held rows: fix only the fields their issues do not touch")
     a = ap.parse_args()
-    {"extract": cmd_extract, "write": cmd_write}[a.cmd](a)
+    {"extract": cmd_extract, "write": cmd_write, "fix": cmd_fix}[a.cmd](a)
 
 
 if __name__ == "__main__":

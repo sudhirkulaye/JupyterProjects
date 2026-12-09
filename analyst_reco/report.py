@@ -278,8 +278,14 @@ def anchor_tables(tbls, rec):
         if m != am or not vals:
             keep.append(t); continue
         r = _ratio(vals)
-        if r is None:
-            keep.append(t); continue
+        if r is None:            # no common year: compare the table's last year with the snapshot's first
+            last, first = vals[max(vals)], av[min(av)]
+            if first and last and not 0.33 <= last / first <= 3:
+                rec.notes.append(f"p{t.page + 1}: table dropped, {am} far from the front-page snapshot (segment?)")
+                dropped_pages.add(t.page)
+            else:
+                keep.append(t)
+            continue
         if not 0.95 <= r <= 1.05 and any(x and 0.98 <= x <= 1.02 for x in (_ratio(vals, -1), _ratio(vals, 1))):
             rec.notes.append(f"p{anchor.page + 1}: snapshot years look shifted; tables kept as they are")
             return tbls

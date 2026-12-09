@@ -15,14 +15,14 @@ METRICS = {
     "revenue": (AMOUNT, [
         r"^(net |total |consolidated |adj\.? )?(sales|revenues?|revenue from operations?|income from operations?|"
         r"op(erating)?\.? (income|revenues?)|net op(erating)?\.? (income|revenues?)|net revenues? from op(eration)?s|"
-        r"net sales|gross sales|total operating income|total income from operations?)\b(?!.*( to |/|%|margin|mix|share|per ))",
+        r"net sales|gross sales|total operating income|total income from operations?|rev\.? from op(eration)?s?)\b(?!.*( to |/|%|margin|mix|share|per ))",
         r"^(total income|net income)$",
     ]),
     "ebitda": (AMOUNT, [r"^(adj(usted)?\.? |reported |consolidated )?e ?b ?i ?t ?d ?a\b(?!.*(margin|%|gr|growth|/))"]),
     "dep": (AMOUNT, [r"^(add\.? )?(dep(reciation|n|\.)?|d ?& ?a|da|dda|d,d&a)\b(?!.*%)"]),
     "ebit": (AMOUNT, [r"^(adj(usted)?\.? |reported )?ebit\b(?!da)(?!.*(margin|%|gr|growth|incl))", r"^ebit \(incl"]),
     "pat": (AMOUNT, [
-        r"^(pat|net profit|profit after tax|consol(idated)?\.? pat|reported pat|net income)\b(?!.*(margin|%|gr|growth|before|/))",
+        r"^(pat|net profit|profit after tax|consol(idated)?\.? pat|reported pat|net income)\b(?!.*(margin|%|gr|growth|before|/|bps))",
         r"^(adj(usted)?\.? ?|core |normali[sz]ed |recurring )(pat|net (profit|income)|profit after tax|earnings)\b(?!.*(margin|%|gr|growth))",
     ]),
     "eps": (PER_SHARE, [
@@ -49,12 +49,12 @@ METRICS = {
     "ppop": (AMOUNT, [r"^(ppop|pre[- ]provision (operating )?profits?|operating profits?)\b(?!.*(margin|%|gr|growth|/))"]),
     "nim": (PCT, [r"^(nim|nims|net interest margin)s?\b(?!.*(gr|growth))"]),
     "loans": (AMOUNT, [r"^(gross |net )?(loans|advances|loan book|loan assets)( \(.*\))?$", r"^(net |gross )?advances\b(?!.*(gr|growth|%))"]),
-    "aum": (AMOUNT, [r"^(total |closing |average |avg\.? |qaa)?aum\b(?!.*(gr|growth|%|yield|/))", r"^assets under management"]),
+    "aum": (AMOUNT, [r"^(total |closing |average |avg\.? |qaa|qa|a)?aum\b(?!.*(gr|growth|%|yield|/))", r"^assets under management"]),
     "credit_cost": (PCT, [r"^(calc\.? )?credit costs?\b"]),
     "gnpa": (PCT, [r"^(gnpa|gross npa|gross stage ?3|gs3|gross npl)s?\b"]),
     "nnpa": (PCT, [r"^(nnpa|net npa|net stage ?3|ns3|net npl)s?\b"]),
     # insurance
-    "premium": (AMOUNT, [r"^(gross written premium|gwp|gdpi|gross premiums?( written| income)?|gross direct premium( income)?|"
+    "premium": (AMOUNT, [r"^(gross written premiums?|gwp|gdpi|gross premiums?( written| income)?|gross direct premium( income)?|"
                           r"total gross premium)\b(?!.*(gr|growth|%))",
                           r"^(total premiums?|premium income)\b(?!.*(gr|growth|%))",
                           r"^(net premiums?( earned| written| income)?|nep|net earned premiums?)\b(?!.*(gr|growth|%))"]),
@@ -133,9 +133,13 @@ def collect(tables: list[Table], default_unit=None):
             prev = metric
             kind = METRICS[metric][0]
             if kind == PCT and (row.unit is not None or re.search(r"\((rs|inr|₹)", row.label, re.I)
-                                or any(v is not None and abs(v) > 150 for v in row.values)):
+                                or any(v is not None and abs(v) > 150 for v in row.values)
+                                or (metric in ("gnpa", "nnpa", "credit_cost")
+                                    and any(v is not None and abs(v) > 25 for v in row.values))):
                 prev = None
                 continue                                   # an amount row (GNPA in Rs bn), not a ratio
+            if metric in ("roce", "roe", "roev") and all(v is None or abs(v) < 1 for v in row.values):
+                continue                                   # a returns row printed as 0.1, 0.1, ... (lost digits)
             if kind == MULT and any(v is not None and abs(v) > 500 for v in row.values):
                 continue                                   # EV/EBITDA printed in units, not a multiple
             unit = row.unit or t.unit or default_unit
