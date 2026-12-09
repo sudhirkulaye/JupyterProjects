@@ -12,6 +12,7 @@ Database credentials for every program: `DataBaseAccess\db_config.ini` (see `Dat
 | `EmailAutomation/` transaction and month-end performance Gmail drafts | `06ClientData\PMS\1_TransactionEmailDrafts.bat`, `2_PerformanceReportDrafts.bat` | `config.ini`, `credentials.json`, `token.json`, `transactions.txt` next to the code, not in git |
 | `YahooFinance/` consensus download, ticker change / re-fetch | `05ResearchAndAnalysis\...\ResearchReports\YahooConsensus\1_Download_YahooConsensus.bat`, `2_Ticker_Change_or_Refetch.bat` | then Admin > Process Yahoo Consensus on the site (old bats 3, 4 replaced by Java) |
 | `DataBaseAccess/db_config.py` | - | shared MySQL connection |
+| `analyst_reco/` broker report PDFs -> `AnalystViewTracker.xlsx` [AnalystsReco] | none yet: run by Claude (`python run.py extract`, then `python run.py write --run <id> --apply`) | replaces AnalystRecoExtractor + ReportDataExtractConfig2.0 (years read from the report headers); outputs, text cache and overrides in `analyst_reco\work\` (not in git); workbook backed up to `DBInsert\Backup_AnalystViewTracker\` before every write |
 
 ## Kept for later: port to Java (not a priority)
 
