@@ -1,10 +1,13 @@
 """
 3. Index processing for NIFTY, BSE MidCap, BSE SmallCap:
    checks index data is at the EOD date (offers to re-download/re-upload what is missing),
-   then computes index statistics and updates ResultTracker.xlsx (same as /admin/computeindexstat).
+   then computes index statistics and updates ResultTracker.xlsx (same as /admin/computeindexstat),
+   and finally tells the site to drop its in-memory copies (/admin/clearcaches) so it shows this EOD.
 """
 import datetime as dt
 import os
+
+import requests
 
 from eod_common import (INDEX_DIR, RESULT_TRACKER, Site, ask, db_connect, eod_date, heading, index_dates,
                         load_config, log, mark, prompt, query, run)
@@ -82,7 +85,21 @@ def main():
         ok = False
         log("  ResultTracker.xlsx was NOT updated (was it open? check the site log).")
     log("\nIndex processing completed." if ok else "\n*** Something did not update - see above. ***")
+    refresh_site(site)
     conn.close()
+
+
+def refresh_site(site):
+    """Make the site drop what it keeps in memory (stock list 1D/1W/... returns, MF stats, index returns),
+    so it shows this EOD without a restart."""
+    try:
+        log(f"\nSite memory refreshed: {site.post('/admin/clearcaches', timeout=60)}")
+    except requests.HTTPError as e:
+        if e.response is not None and e.response.status_code == 404:
+            log("\nThis site version cannot refresh its memory yet (needs the jar from 20261210 or later): "
+                "restart the site to see the new EOD on the stock list, MF and index return pages.")
+        else:
+            log(f"\nCould not refresh the site's memory ({e}): restart the site to see the new EOD everywhere.")
 
 
 if __name__ == "__main__":

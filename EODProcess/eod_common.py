@@ -204,5 +204,7 @@ class Site:
         parts.update(files or {})
         r = self.http.post(self.base + path, files=parts, timeout=timeout)
         r.raise_for_status()
+        if r.headers.get("Content-Type", "").startswith("text/plain"):
+            return r.text.strip()
         msgs = re.findall(r"<h4[^>]*>(.*?)</h4>", r.text, re.S)
         return " | ".join(m.strip() for m in msgs if m.strip()) or f"(HTTP {r.status_code}, no message)"
