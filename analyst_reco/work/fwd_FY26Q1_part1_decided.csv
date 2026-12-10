@@ -1,0 +1,79 @@
+row,file,value,evidence
+171,FY26Q1_CIEINDIA_AXIS.pdf,SoTP (22x 1-year fwd P/E Indian business),1-year forward 22xPE on Indian and 8x PE on European CY26 EPS; SOTP-based target price
+144,FY26Q1_HAVELLS_AMBIT.pdf,55x FY27 EPS,"Our revised TP of Rs1,703 implies 55x FY27 EPS (a second bullet says 57x)"
+183,FY26Q1_DIXON_AMBIT.pdf,46x FY27EPS,no valuation basis in snippet; sheet value kept
+161,FY26Q1_DIXON_MOSL.pdf,DCF,"revised DCF-based TP of INR22,100 (earlier INR20,500)"
+236,FY26Q1_SYRMA_PL.pdf,,no valuation basis in snippet
+12,FY26Q1_DMART_AMBIT.pdf,DCF,"DCF roll-forward leads to revised DCF-based TP of Rs3,375"
+316,FY26Q1_DMART_PL.pdf,78.7xJune27 EPS,no valuation basis in snippet; sheet value kept
+142,FY26Q1_ETERNAL_AMBIT.pdf,DCF,no valuation basis in snippet; sheet value kept
+230,FY26Q1_SAPPHIRE_AMBIT.pdf,DCF,"DCF roll-forward offsets the impact, leading to revised TP of Rs381"
+266,FY26Q1_WESTLIFE_AXIS.pdf,27xMar'27EV/EBITDA,no valuation basis in snippet (no-stance note); sheet value kept
+208,FY26Q1_WESTLIFE_PL.pdf,DCF,We assign DCF based target price of Rs745
+212,FY26Q1_UBL_AMBIT.pdf,DCF,no valuation basis in snippet; sheet value kept
+158,FY26Q1_COLPAL_PL.pdf,44x March 27 EPS,no valuation basis in snippet; sheet value kept
+255,FY26Q1_NESTLEIND_PL.pdf,,no valuation basis in snippet
+206,FY26Q1_TATACONSUM_MOSL.pdf,SoTP,"We reiterate BUY with an SoTP-based TP of INR1,270"
+242,FY26Q1_ACC_MOSL.pdf,8x Jun'27E EV/EBITDA,"value it at 8x Jun'27E EV/EBITDA to arrive at our TP of INR2,040"
+181,FY26Q1_DALBHARAT_PL.pdf,11x EV of Mar'27E EBITDA,valuing at 11x EV of Mar'27E EBITDA
+127,FY26Q1_INDIACEM_MOSL.pdf,,no valuation basis in snippet
+129,FY26Q1_JKCEMENT_AXIS.pdf,16.5x FY27 EV/EBITDA,Current Valuation: 16.5xFY27 EV/EBITDA (Earlier Valuation: 15x FY27 EV/EBITDA)
+95,FY26Q1_NUVOCO_PL.pdf,9x EV of Mar'27E EBITDA,valuing at 9x EV of Mar'27E EBITDA
+154,FY26Q1_ULTRACEMCO_PL.pdf,18x EV of Mar'27E EBITDA,valuing at 18x EV of Mar'27E EBITDA
+193,FY26Q1_MGL_MOSL.pdf,15x FY27E EPS,"We value it at 15x FY27E EPS to arrive at our TP of INR1,700"
+194,FY26Q1_MGL_PL.pdf,,no valuation basis in snippet
+90,FY26Q1_HINDZINC_MOSL.pdf,8.5x FY27E EV/EBITDA,TP of INR465 (premised on 8.5x EV/EBITDA on FY27 estimates)
+93,FY26Q1_JSWSTEEL_MOSL.pdf,8.5x FY27E EV/EBITDA,"TP of INR1,200 (premised on 8.5x EV/EBITDA on FY27 estimate)"
+268,FY26Q1_APLAPOLLO_AMBIT.pdf,DCF (implies 25x FY27E P/E),"Our TP of Rs1,210 is arrived through DCF method; implying 25x FY27 P/E"
+98,FY26Q1_RELIANCE_PL.pdf,,no valuation basis in snippet
+265,FY26Q1_SRF_AMBIT.pdf,39x/32x FY27/28E P/E,no valuation basis in snippet; sheet value kept
+232,FY26Q1_SRF_MOSL.pdf,SoTP,"We value the stock on an SoTP basis to arrive at our TP of INR3,650"
+233,FY26Q1_SRF_PL.pdf,SoTP (49x FY27E P/E),"At a valuation of 49x FY27 EPS, we maintain Hold... based on a sum-of-the-parts (SOTP) valuation approach"
+63,FY26Q1_HDFCAMC_PL.pdf,35x EPS,no valuation basis in snippet; sheet value kept
+58,FY26Q1_AXISBANK_PL.pdf,,no valuation basis in snippet
+125,FY26Q1_HDFCBANK_AMBIT.pdf,2.5x/17.8x FY27E standalone BVPS/EPS,"Maintain BUY with TP of Rs2,200 (~2.5x/17.8x FY27E standalone BVPS/EPS)"
+146,FY26Q1_HDFCBANK_AXIS.pdf,2.6x FY27E ABV,We value the core book at 2.6x FY27E ABV
+102,FY26Q1_HDFCBANK_PL.pdf,SoTP (2.4x FY27E core ABV),"We maintain multiple of 2.4x on core FY27ABV but raise SOTP based TP to Rs2,150"
+126,FY26Q1_ICICIBANK_AMBIT.pdf,2.7x/18.5x FY27E standalone BVPS/EPS,"We maintain BUY with TP of Rs1,600 (2.7x/18.5x FY27E standalone BVPS/EPS)"
+105,FY26Q1_ICICIBANK_PL.pdf,SoTP (2.9x Mar'27 core ABV),"we maintain multiple at 2.9x on Mar'27 core ABV, but our SOTP based TP increases"
+131,FY26Q1_RBLBANK_AMBIT.pdf,0.5x/6.2x FY27 BVPS/EPS,Maintain SELL with TP Rs140 (~0.5x/6.2x FY27 BVPS/EPS)
+284,FY26Q1_UJJIVANSFB_AXIS.pdf,1.4x FY27E ABV,"we value the stock at 1.4x FY27E, to arrive at a target price of Rs 53/share"
+139,FY26Q1_CANFINHOME_AXIS.pdf,1.8x FY27E BV,we value the stock at 1.8x FY27E BV to arrive at a target price of Rs 925/share
+271,FY26Q1_BAJFINANCE_AXIS.pdf,5.1x FY27E ABV,"we value the stock at 5.1x FY27E ABV to arrive at a target price of Rs 1,100/share"
+272,FY26Q1_BAJFINANCE_PL.pdf,,no valuation basis in snippet
+48,FY26Q1_360ONE_MOSL.pdf,SoTP,no multiple in snippet (truncated); sheet value SoTP kept
+135,FY26Q1_AARTIDRUGS_AXIS.pdf,PE 24x fo FY27E earnings,no valuation basis in snippet (no-stance note); sheet value kept
+295,FY26Q1_CIPLA_AMBIT.pdf,DCF,no valuation basis in snippet; sheet value kept
+310,FY26Q1_CIPLA_AXIS.pdf,,no valuation basis in snippet
+217,FY26Q1_DRREDDY_AMBIT.pdf,DCF,"added NPV of free cash flows till FY50E with the terminal value to arrive at our target price of Rs1,480"
+218,FY26Q1_DRREDDY_AXIS.pdf,PE of 18.5x for FY27E,no valuation basis in snippet (no-stance note); sheet value kept
+304,FY26Q1_GRINDWELL_PL.pdf,,no valuation basis in snippet
+211,FY26Q1_KIRLPNU_PL.pdf,PE of 35x,no valuation basis in snippet; sheet value kept
+280,FY26Q1_PHOENIXLTD_MOSL.pdf,SoTP (21x EV/EBITDA retail assets),valuing the retail business at a blended EV/EBITDA of 21x (20x for mature malls and 25x for new malls)
+305,FY26Q1_ANANTRAJ_MOSL.pdf,SoTP,reiterate our BUY rating on the stock with the revised TP of INR807 based on our SoTP valuation
+150,FY26Q1_OBEROIRLTY_AMBIT.pdf,SoTP (3.4x 1-year fwd P/B),"1-yr SOTP-based TP of Rs2,100 values OBER at 3.4x 1-year fwd P/B"
+173,FY26Q1_OBEROIRLTY_AXIS.pdf,DCF,"We continue to value the company using a DCF-based valuation and arrive at a TP of Rs 1,860/share"
+149,FY26Q1_OBEROIRLTY_MOSL.pdf,DCF,We value OBER on a DCF-based approach: Utilizing a DCF methodology with a WACC of 11.5%
+76,FY26Q1_SUNTECK_MOSL.pdf,SoTP,We value its residential segment based on the NPV of existing projects; commercial at 8% cap rate; NAV INR79b
+111,FY26Q1_SUNTECK_PL.pdf,,no valuation basis in snippet
+73,FY26Q1_POLYCAB_PL.pdf,SoTP (40x FY27E P/E),"We assign SOTP-based target price of Rs8,091 (Rs 7,510 earlier), implying PE of 40x FY27E"
+184,FY26Q1_JSWINFRA_PL.pdf,21x EV of Sep'27E EBITDA,Maintain 'Accumulate' with TP of Rs344 valuing at 21x EV of Sep'27E EBITDA
+172,FY26Q1_MAHLOG_PL.pdf,,no valuation basis in snippet
+83,FY26Q1_INDIAMART_MOSL.pdf,DCF,"We value INMART on a DCF basis to arrive at our TP of INR3,050, assuming 11.5% WACC and 6% terminal growth"
+19,FY26Q1_HCLTECH_AMBIT.pdf,20.5x 1yr fwd EPS,no valuation basis in snippet; sheet value kept
+21,FY26Q1_HCLTECH_PL.pdf,21x to FY27E earnings,no valuation basis in snippet; sheet value kept
+222,FY26Q1_INFY_PL.pdf,P/E of 23x to FY27E,no valuation basis in snippet; sheet value kept
+7,FY26Q1_TCS_PL.pdf,25x to FY27EPS,no valuation basis in snippet; sheet value kept
+45,FY26Q1_TECHM_AMBIT.pdf,20.5x 1yr fwd Jun-27 EPS,no valuation basis in snippet; sheet value kept
+47,FY26Q1_TECHM_PL.pdf,20x to its FY27E EPS,no valuation basis in snippet; sheet value kept
+80,FY26Q1_WIPRO_PL.pdf,P/E multiple of 19x,"The stock is currently trading at 19x FY27E earnings (trading multiple, not target); sheet value kept"
+216,FY26Q1_COFORGE_MOSL.pdf,38x FY7 EPS,no valuation basis in snippet; sheet value kept (sheet text has FY7 typo)
+226,FY26Q1_PERSISTENT_AMBIT.pdf,28x Jun'27E P/E,"Our TP of Rs3,675 implies 28.0x 1-year fwd PE upto Jun-27E"
+228,FY26Q1_PERSISTENT_PL.pdf,P/E of 43x to FY27E,no valuation basis in snippet; sheet value kept
+273,FY26Q1_CYIENT_AMBIT.pdf,SoTP,"we ... SOTP-based TP of Rs1,730 (Rs1845 earlier)"
+249,FY26Q1_CYIENT_MOSL.pdf,SoTP (17x FY27E P/E DET),"In our P/E-based valuation, we value the DET business at 17x FY27E EPS"
+44,FY26Q1_LTTS_PL.pdf,29x FY27E P/E,"We are assigning 29x PE to FY27E EPS, translating a TP of 4,250"
+86,FY26Q1_TATACOMM_MOSL.pdf,SoTP (9.5x Sep'27E EV/EBITDA data business),We value TCOM's data business at 9.5x Sep'27 EV/EBITDA and the voice and other businesses at 5x EV/EBITDA
+168,FY26Q1_ZEEL_MOSL.pdf,12x Sep'27E P/E,"We reiterate our Neutral rating with a TP of INR135 (earlier INR150), premised on ~12x Sep'27 P/E"
+67,FY26Q1_INDHOTEL_AXIS.pdf,EV/EBITDA 31x for FY27E earnings,no valuation basis in snippet (no-stance note); sheet value kept
+65,FY26Q1_INDHOTEL_MOSL.pdf,SoTP,reiterate BUY with our SoTP-based TP of INR900

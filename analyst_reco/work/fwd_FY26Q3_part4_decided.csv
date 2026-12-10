@@ -1,0 +1,90 @@
+row,file,value,evidence
+1696,FY26Q3_KPIL_PL.pdf,SoTP (18x Sep'27E P/E),valuing the core business at a PE of 18x Sep'27E
+1407,FY26Q3_LT_MOSL.pdf,SoTP (27x two-year forward P/E core business),based on 27x two-year forward earnings for core business
+1448,FY26Q3_LT_PL.pdf,SoTP,No valuation text in snippets; sheet value kept
+1832,FY26Q3_PNCINFRA_PL.pdf,SoTP,We and BUY rating with an SOTP-based TP of Rs291
+1767,FY26Q3_RVNL_PL.pdf,SoTP,We have a SELL rating with an SOTP-based target price of Rs 183 per share
+1746,FY26Q3_THERMAX_PL.pdf,SoTP (37x Sep'27E P/E),at a PE of 37x Sep'27E (38x Sep'27E earlier) accounting for pressurized industrial products margins
+1676,FY26Q3_ASTRAL_MOSL.pdf,SoTP (52x FY28E P/E),"SoTP-based TP of INR1,850 (premised on 52x FY28E EPS)"
+1733,FY26Q3_ASTRAL_PL.pdf,DCF,"Maintain BUY rating with revised DCF-based TP of Rs1,794"
+1643,FY26Q3_ANUP_AMBIT.pdf,DCF,No valuation sentence in snippets; sheet value kept
+1484,FY26Q3_CARBORUNIV_PL.pdf,SoTP (30x Sep'27E Abrasives),SoTP-based revised TP of Rs825 valuing Abrasives/Ceramics/Electrominerals at 30x/34x/15x Sep'27E
+1671,FY26Q3_CUMMINSIND_MOSL.pdf,42x Mar'28E P/E,"reiterate BUY on the stock with an unchanged TP of INR4,950 based on 42x Mar'28E earnings"
+1738,FY26Q3_CUMMINSIND_PL.pdf,43x Sep'27E P/E,No valuation text in snippets; sheet value PE of 43x Sep'27E kept
+1899,FY26Q3_ELGIEQUIP_PL.pdf,35x Sep'27E P/E,No valuation text in snippets; sheet value PE of 35x Sep'27E kept
+1739,FY26Q3_GRINDWELL_PL.pdf,38x Sep'27E P/E,No valuation text in snippets; sheet value PE of 38x Sep'27E kept
+1925,FY26Q3_INGERRAND_PL.pdf,42x Sep'27E P/E,No valuation text in snippets; sheet value PE of 42x Sep'27E kept
+1884,FY26Q3_KIRLOSENG_MOSL.pdf,SoTP (28x Mar'28E P/E core business),We increase our core business multiple for KOEL from 25x to 28x
+1324,FY26Q3_KIRLPNU_PL.pdf,32x Sep'27E P/E,No valuation text in snippets; sheet value PE of 32x Sep'27E kept
+1965,FY26Q3_PRAJIND_AXIS.pdf,20x Sept'27E,"UNDER REVIEW; NO STANCE: no valuation basis in snippets, sheet value kept"
+1928,FY26Q3_PRAJIND_PL.pdf,26x Sep'27E P/E,No valuation text in snippets; sheet value PE of 26x Sep'27E kept
+1656,FY26Q3_TRITURBINE_PL.pdf,37x Sep'27E P/E,No valuation text in snippets; sheet value PE of 37x Sep'27E kept
+1530,FY26Q3_BIRET_AMBIT.pdf,SoTP,SOTP-based fair valuation at Rs375 (earlier Rs370)
+1799,FY26Q3_EMBASSY_AMBIT.pdf,SoTP,1-year SOTP-based TP is Rs485 (Rs480 previously)
+1406,FY26Q3_MINDSPACE_AMBIT.pdf,SoTP,1-yr SOTP-based TP to Rs515 (Rs500 earlier)
+1431,FY26Q3_PHOENIXLTD_MOSL.pdf,SoTP (21x EV/EBITDA retail malls),we value the retail business at a blended EV/EBITDA of 21x
+1421,FY26Q3_ABREL_AMBIT.pdf,SoTP (7.4x 1-year fwd P/B),"1-year SOTP-based TP stands reduced to Rs2,600, implying 7.4x 1- year fwd P/B"
+1437,FY26Q3_ABREL_MOSL.pdf,DCF,We value its residential segment based on the DCF of existing pipelines
+1288,FY26Q3_ANANTRAJ_MOSL.pdf,SoTP,We reiterate our BUY rating with a revised TP of INR663 based on our SoTP valuation
+1567,FY26Q3_BRIGADE_MOSL.pdf,DCF,We value BRGD based on our DCF approach
+1354,FY26Q3_DLF_AMBIT.pdf,5.0x 1yr fwd P/B,No valuation sentence in snippets; sheet value kept
+1314,FY26Q3_DLF_MOSL.pdf,SoTP,We value DLF using an SoTP-based approach
+1675,FY26Q3_GODREJPROP_MOSL.pdf,SoTP,We value GPL on an SoTP basis
+1667,FY26Q3_KOLTEPATIL_MOSL.pdf,SoTP,We value KPDL based on the net present value of the following
+1427,FY26Q3_LODHA_MOSL.pdf,SoTP,We value LODHA based on SoTP: 1) The residential segment is valued using the DCF
+1787,FY26Q3_LOTUSDEV_MOSL.pdf,SoTP,The above approach cumulatively values LOTUSDEV at a gross asset value of INR108b
+1570,FY26Q3_MAHLIFE_MOSL.pdf,SoTP,We value MLDL on an SoTP basis
+1253,FY26Q3_OBEROIRLTY_AMBIT.pdf,2.9x 1-yr fwd P/B,No valuation text in snippets; sheet value kept
+1241,FY26Q3_OBEROIRLTY_MOSL.pdf,DCF,We value OBER on a DCF-based approach
+1538,FY26Q3_PRESTIGE_AXIS.pdf,DCF,"continue to value the company using a DCF-based valuation to arrive at a TP of Rs 1,900/share"
+1472,FY26Q3_PRESTIGE_MOSL.pdf,DCF,We value PEPL using the DCF approach
+1664,FY26Q3_SIGNATURE_AXIS.pdf,3.5x FY28E Pre-sales/EBITDA,"UNDER REVIEW; NO STANCE boilerplate only, sheet value kept"
+1631,FY26Q3_SIGNATURE_MOSL.pdf,DCF,We value SIGNATUR using the DCF approach
+1194,FY26Q3_SOBHA_MOSL.pdf,SoTP,We value SOBHA based on our SoTP approach
+1404,FY26Q3_SUNTECK_MOSL.pdf,DCF,We value SRIN on a DCF-based approach
+1451,FY26Q3_SUNTECK_PL.pdf,,"No valuation text in snippets; sheet blank, left blank"
+1683,FY26Q3_CENTURYPLY_MOSL.pdf,36x Sep'27 P/E,"We reiterate a BUY rating and a TP of INR927, based on 36x Sep'27 P/E"
+1735,FY26Q3_CENTURYPLY_PL.pdf,40x Mar'28E,No valuation text in snippets; sheet value kept
+1688,FY26Q3_CERA_MOSL.pdf,25x Sep'27 P/E,"retain our NEUTRAL rating on CRS with a TP of INR5,607, based on 25x Sep'27 P/E"
+1443,FY26Q3_APARINDS_PL.pdf,SoTP (34x Sep'27E P/E),We value the Conductors/Cables/Specialty Oils segment at a PE of 34x/34x/12x Sep'27E
+1292,FY26Q3_KEI_AMBIT.pdf,DCF (implies 37x FY28E P/E),"Our TP of Rs4,740 implies 37x FY28 EPS"
+1186,FY26Q3_POLYCAB_MOSL.pdf,40x FY28E P/E,No valuation text in snippets (truncated); sheet value kept
+1197,FY26Q3_POLYCAB_PL.pdf,SoTP (implies 40x FY28E P/E),"We assign SOTP-based target price of Rs9,744, implying PE of 40x FY28E"
+1482,FY26Q3_SIS_MOSL.pdf,SoTP (7x forward EV/EBITDA international business),assigning a 7x forward EV/EBITDA multiple to its international business and DCF to its Indian business
+1722,FY26Q3_UDS_MOSL.pdf,,"No valuation basis in snippets; sheet blank, left blank"
+1645,FY26Q3_ADANIPORTS_PL.pdf,18x Sep'27E EV/EBITDA,"Maintain Buy with revised TP of Rs1,900 valuing at same 18x EV of Sep'27E EBITDA"
+1474,FY26Q3_CONCOR_MOSL.pdf,14x FY28E EV/EBITDA,revised TP of INR580 (based on 14x EV/EBITDA on FY28E)
+1504,FY26Q3_DELHIVERY_MOSL.pdf,DCF,Reiterate BUY with a TP of INR570 (based on DCF valuation)
+1546,FY26Q3_DELHIVERY_PL.pdf,,"No valuation basis in snippets; sheet blank, left blank"
+1247,FY26Q3_JSWINFRA_PL.pdf,21x Sep'27E EV/EBITDA,Maintain BUY with revised TP of Rs339 (Rs324 earlier) valuing at 21x EV of Sep'27E EBITDA
+1252,FY26Q3_INDIAMART_AMBIT.pdf,25x FY27E core P/E,We value the stock at 25x FY27 P/E (core)
+1243,FY26Q3_INDIAMART_MOSL.pdf,DCF,"We value INMART on a DCF basis to arrive at our TP of INR2,750"
+1983,FY26Q3_MAPMYINDIA_AMBIT.pdf,DCF,No valuation text in snippets; sheet value kept
+1936,FY26Q3_NAUKRI_MOSL.pdf,SoTP,"Our SoTP-based valuation indicates a TP of INR1,250"
+2011,FY26Q3_URBANCO_MOSL.pdf,SoTP (50x EV/EBITDA India Consumer business),"For the India Consumer business, we ascribe a 50x EV/EBITDA multiple"
+1200,FY26Q3_TECHM_PL.pdf,21x FY28E P/E,No valuation text in snippets; sheet value P/E of 21x to FY28E kept
+1208,FY26Q3_WIPRO_AMBIT.pdf,17.5x Dec'27E P/E,Our TP of Rs227 implies ~17.5x 1-year forward PE upto Dec-27E EPS
+1201,FY26Q3_WIPRO_PL.pdf,17x FY28E P/E,No valuation text in snippets; sheet value 17x to FY28 EPS kept
+1321,FY26Q3_COFORGE_PL.pdf,32x FY28E P/E,No valuation text in snippets; sheet value 32x to FY28E EPS kept
+1610,FY26Q3_LATENTVIEW_PL.pdf,40x FY28E P/E,we are assigning P/E of 40x to FY28E earnings and arrive at a target price
+1306,FY26Q3_MPHASIS_AMBIT.pdf,22x Dec'27E P/E,No valuation text in snippets; sheet value 22x 1-year forward upto Dec27E EPS kept
+1325,FY26Q3_MPHASIS_PL.pdf,26x FY28E P/E,No valuation text in snippets; sheet value 26x to FY28E EPS kept
+1270,FY26Q3_PERSISTENT_PL.pdf,40x FY28E P/E,No valuation text in snippets; sheet value 40x to FY28E EPS kept
+1307,FY26Q3_CYIENT_AMBIT.pdf,SoTP (2.5x FY27E EV/Sales semiconductor),We value the semiconductor business at ~2.5x EV/FY27 Sales
+1290,FY26Q3_CYIENT_MOSL.pdf,SoTP (17x FY28E P/E DET),"In our P/E-based valuation, we value the DET business at 17x FY28E EPS (earlier 16x)"
+1199,FY26Q3_TATATECH_PL.pdf,27x FY28E P/E,No valuation text in snippets; sheet value 27x to FY28E EPS kept
+1771,FY26Q3_BHARTIARTL_AMBIT.pdf,SoTP (13.4x FY27E Pre-Ind-AS EV/EBITDA),"we expect it to re-rate to 13.4x, supported by 15% FY26-28E EBITDA CAGR"
+1775,FY26Q3_BHARTIARTL_AXIS.pdf,SoTP,"Based on the SOTP valuation, we arrive at a TP of Rs 2,530/share"
+1748,FY26Q3_BHARTIARTL_MOSL.pdf,SoTP (13x Mar'28E EV/EBITDA India wireless),We value the India wireless and homes business on DCF (implies ~13x Mar'28E EV/EBITDA)
+1770,FY26Q3_BHARTIHEXA_AMBIT.pdf,39x FY27E P/E,We value Hexacom at 39x FY27E PE vs 34x for Bharti Airtel
+1751,FY26Q3_BHARTIHEXA_MOSL.pdf,DCF,No valuation multiple in snippets; sheet value DCF kept
+1598,FY26Q3_INDUSTOWER_AMBIT.pdf,9.7x FY27E Pre Ind-AS EV/EBITDA,No target-multiple sentence in snippets; sheet value kept
+1591,FY26Q3_INDUSTOWER_MOSL.pdf,DCF (implies 6.5x FY28E pre-Ind-AS EV/EBITDA),"We reiterate our Neutral rating with a revised DCF-based TP of INR425, premised on 6.5x FY28E pre-IND AS EBITDA"
+1652,FY26Q3_NAZARA_PL.pdf,SoTP,We retain HOLD with a SoTP-based TP of Rs276
+2165,FY26Q3_PVRINOX_AMBIT.pdf,DCF (implies 16x FY27E FCFF pre-Ind-AS),Our DCF TP values PVRI at 16x FY27E FCFF (Pre Ind-AS)
+1686,FY26Q3_PVRINOX_MOSL.pdf,,"No valuation basis in snippets; sheet blank, left blank"
+1328,FY26Q3_ZEEL_PL.pdf,P/E multiple to 12x,No valuation text in snippets; sheet value kept
+1910,FY26Q3_INDHOTEL_AXIS.pdf,EV/EBITDA 28x for Dec'FY28E,"UNDER REVIEW; NO STANCE boilerplate only, sheet value kept"
+1879,FY26Q3_INDHOTEL_MOSL.pdf,SoTP,reiterate BUY with our SoTP-based TP of INR900
+1821,FY26Q3_LEMONTREE_MOSL.pdf,SoTP,reiterate our BUY rating on the stock with our SoTP-based TP of INR200 for FY28
+1865,FY26Q3_LEMONTREE_PL.pdf,SoTP (25x FY28E EBITDA),We value Lemon Tree (fee income business) at 25x-FY28E EBITDA (earlier 30x)

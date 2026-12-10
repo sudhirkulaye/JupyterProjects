@@ -1,0 +1,91 @@
+row,file,value,evidence
+1303,FY26Q3_GODIGIT_AMBIT.pdf,DCF,No multiple in snippet; DCF basis kept from sheet
+1171,FY26Q3_ICICIGI_AMBIT.pdf,DCF,"At 28x/26x FY27/28E EPS, market appears too optimistic is a trading multiple; DCF kept"
+1708,FY26Q3_LICI_AMBIT.pdf,,No valuation basis in snippet
+1574,FY26Q3_CHOLAFIN_AMBIT.pdf,,No valuation basis in snippet
+1577,FY26Q3_CHOLAFIN_PL.pdf,,No snippet text
+1449,FY26Q3_M&MFIN_PL.pdf,SoTP (1.6x Dec'27E P/ABV standalone),We value the standalone business of MMFS at 1.6x Dec-27E P/ABV
+1331,FY26Q3_SHRIRAMFIN_AMBIT.pdf,,No valuation basis in snippet
+1367,FY26Q3_SHRIRAMFIN_AXIS.pdf,2.5x Sep'27E BV,Current Valuation: 2.5x Sep'27E BV; Earlier Valuation: 2.4x Sep'27E BV
+1230,FY26Q3_TATACAP_AMBIT.pdf,SoTP,No multiple in snippet; SoTP basis kept from sheet
+1993,FY26Q3_SBICARD_AMBIT.pdf,3.4x FY27E P/B,TP of ₹650 implies 3.4x/21.3x FY27E BVPS/EPS
+1684,FY26Q3_AAVAS_MOSL.pdf,1.8x Dec'27E BVPS,"Reiterate Neutral with a TP of INR1,500 (based on 1.8x Dec'27E BVPS)"
+1732,FY26Q3_AAVAS_PL.pdf,,No snippet text
+1231,FY26Q3_CANFINHOME_AXIS.pdf,2.0x Sep'27E BV,"we value the stock at 2x Sep'27E BV to arrive at a target price of Rs 1,125/share"
+1330,FY26Q3_HOMEFIRST_AMBIT.pdf,,No valuation basis in snippet
+1798,FY26Q3_INDIASHLTR_AMBIT.pdf,,No valuation basis in snippet
+1575,FY26Q3_LICHSGFIN_AMBIT.pdf,,No valuation basis in snippet
+1579,FY26Q3_LICHSGFIN_PL.pdf,P/ABV to 0.7x,No valuation text in snippet; sheet value kept
+2133,FY26Q3_PIRAMALFIN_MOSL.pdf,SoTP,"TP of INR2,040 (based on Dec'27E SoTP)"
+1646,FY26Q3_BAJFINANCE_PL.pdf,,No snippet text
+1423,FY26Q3_FIVESTAR_AMBIT.pdf,8.5x/1.3x FY28E EPS/BV,No explicit TP basis; sheet value kept
+1285,FY26Q3_IIFL_MOSL.pdf,SoTP,TP INR720 (based on SoTP valuation; refer to the table below)
+2007,FY26Q3_JIOFIN_MOSL.pdf,SoTP,TP of INR320 (based on Mar'28E SOTP)
+1356,FY26Q3_SBFC_AMBIT.pdf,,No valuation basis in snippet
+1179,FY26Q3_360ONE_MOSL.pdf,SoTP (38x FY28E PAT ARR),valuing ARR at 38x FY28E PAT and TBR/other income at 20x FY28E PAT
+1377,FY26Q3_NUVAMA_MOSL.pdf,SoTP (21x FY28E P/E),"TP of INR1,750 (based on SOTP valuations), implying FY28E P/E of 21x"
+1403,FY26Q3_PRUDENT_MOSL.pdf,32x FY28E P/E,"TP of INR2,550 (based on 32x EPS FY28E)"
+1690,FY26Q3_METROPOLIS_AMBIT.pdf,DCF,No multiple in snippet; DCF basis kept from sheet
+1875,FY26Q3_APOLLOHOSP_AMBIT.pdf,DCF,No multiple in snippet; DCF basis kept from sheet
+1852,FY26Q3_APOLLOHOSP_MOSL.pdf,SoTP (30x EV/EBITDA hospitals),30x EV/EBITDA for the hospital business
+1977,FY26Q3_FORTIS_AMBIT.pdf,DCF,The stock trades at 26x FY27E EBITDA is a trading multiple; DCF kept
+1984,FY26Q3_FORTIS_AXIS.pdf,EV/EBITDA 27x for Dec'FY28E,based on a 27x EV/EBITDA multiple for Dec'FY28E
+2121,FY26Q3_FORTIS_MOSL.pdf,SoTP (30x 12M fwd EV/EBITDA hospitals),valuing the hospital business at 30x 12M fwd EV/EBITDA
+1987,FY26Q3_FORTIS_PL.pdf,27x FY28E EV/EBITDA,valuing at 27x EV/EBIDTA on FY28E
+1796,FY26Q3_HCG_AMBIT.pdf,DCF,No multiple in snippet; DCF basis kept from sheet
+1797,FY26Q3_KIMS_AMBIT.pdf,DCF,No multiple in snippet; DCF basis kept from sheet
+1721,FY26Q3_MAXHEALTH_AMBIT.pdf,DCF,premium multiples of ~33x FY28E EBITDA is a trading multiple; DCF kept
+1781,FY26Q3_MAXHEALTH_AXIS.pdf,EV/EBITDA 26x for FY28E,based on a 26x EV/EBITDA multiple for FY28E
+1711,FY26Q3_MEDANTA_AXIS.pdf,EV/EBITDA 25x for FY28E EBITDA,based on a 25x EV/EBITDA multiple for FY28E
+1697,FY26Q3_MEDANTA_PL.pdf,27x FY28E EV/EBITDA,valuing at 27x EV/EBITDA on FY28E
+1986,FY26Q3_NH_AMBIT.pdf,DCF,No multiple in snippet; DCF basis kept from sheet
+1459,FY26Q3_RAINBOW_AXIS.pdf,23x H1FY28E EV/EBITDA,We value the stock on a 23x EV/EBITDA H1FY28E
+1663,FY26Q3_AARTIDRUGS_AXIS.pdf,PE 19x for H1FY28E Earnings,No target basis in snippet; sheet value kept
+1976,FY26Q3_AKUMS_AMBIT.pdf,DCF,No multiple in snippet; DCF basis kept from sheet
+1685,FY26Q3_APLLTD_MOSL.pdf,,No snippet text
+1842,FY26Q3_AUROPHARMA_AXIS.pdf,PE 17x for Dec'FY27E Earnings,No target basis in snippet; sheet value kept
+1862,FY26Q3_AUROPHARMA_PL.pdf,16x FY28E EPS,valuing at 16x FY28E EPS
+1913,FY26Q3_BIOCON_MOSL.pdf,SoTP (22x 12M fwd EV/EBITDA Biologics),22x 12M forward EV/EBITDA for the Biologics business
+1329,FY26Q3_CIPLA_AMBIT.pdf,DCF,No multiple in snippet; DCF basis kept from sheet
+1382,FY26Q3_CIPLA_PL.pdf,23x on Dec 2027E EPS,"At CMP, stock is trading 23x FY27E EPS; no TP basis, sheet value kept"
+1276,FY26Q3_DRREDDY_AMBIT.pdf,DCF,No multiple in snippet; DCF basis kept from sheet
+1295,FY26Q3_DRREDDY_PL.pdf,23x Sept 2027E EPS,"At CMP, DRRD is trading at 21.5x P/E on FY27E; no TP basis, sheet value kept"
+1956,FY26Q3_ERIS_AMBIT.pdf,DCF,No multiple in snippet; DCF basis kept from sheet
+1979,FY26Q3_ERIS_PL.pdf,17x FY28E EV/EBITDA,valuing at 17x EV/EBITDA on FY28E
+1414,FY26Q3_GLAND_AMBIT.pdf,DCF,No multiple in snippet; DCF basis kept from sheet
+1419,FY26Q3_GLAND_AXIS.pdf,PE 27x for Dec'28E Earnings,No target basis in snippet; sheet value kept
+1988,FY26Q3_IPCALAB_PL.pdf,17x FY28E EV/EBITDA,valuing at 17x EV/EBITDA on FY28E
+1957,FY26Q3_LUPIN_AMBIT.pdf,DCF,No multiple in snippet; DCF basis kept from sheet
+1599,FY26Q3_MANKIND_AMBIT.pdf,DCF,No multiple in snippet; DCF basis kept from sheet
+1891,FY26Q3_NATCOPHARM_AMBIT.pdf,DCF,No multiple in snippet; DCF basis kept from sheet
+1250,FY26Q3_SENORES_AMBIT.pdf,DCF,"roll forward our DCF to Mar'27, leading to a revised TP of Rs1,200"
+1527,FY26Q3_SUNPHARMA_AMBIT.pdf,DCF,No multiple in snippet; DCF basis kept from sheet
+1551,FY26Q3_SUNPHARMA_PL.pdf,30x Dec 2027E EPS,No target basis in snippet; sheet value kept
+1931,FY26Q3_TORNTPHARM_AMBIT.pdf,DCF,No multiple in snippet; DCF basis kept from sheet
+1934,FY26Q3_TORNTPHARM_MOSL.pdf,24x 12M forward EB/EBITDA,No target basis in snippet; sheet value kept
+1952,FY26Q3_TORNTPHARM_PL.pdf,25x FY28E EV/EBITDA,valuing at 25x EV/EBITDA on FY28E for combined entity
+1444,FY26Q3_BEL_PL.pdf,PE of 40x Sep'27E,No target basis in snippet; sheet value kept
+1923,FY26Q3_HAL_PL.pdf,PE of 35x Mar'28E,No target basis in snippet; sheet value kept
+1569,FY26Q3_ZENTEC_MOSL.pdf,30x Mar'28E P/E,"Reiterate Neutral with a TP of INR1,400 (based on 30x Mar'28E earnings)"
+1998,FY26Q3_ABB_AMBIT.pdf,CY26/27 P/E of ~73x/~60x,No target basis in snippet; sheet value kept
+1379,FY26Q3_ABB_PL.pdf,56x Sep'27E,No target basis in snippet (2.2x EV is a deal multiple); sheet value kept
+1388,FY26Q3_CGPOWER_AMBIT.pdf,DCF,Our DCF-derived TP reduces to Rs500
+1953,FY26Q3_ENRIN_AMBIT.pdf,DCF,No multiple in snippet; DCF basis kept from sheet
+1996,FY26Q3_ENRIN_PL.pdf,PE of 55x Mar'28E,No target basis in snippet; sheet value kept
+2001,FY26Q3_GVT&D_AMBIT.pdf,83x/61x FY27/28E P/E,Our TP implies 83x/61x P/E; sheet value kept
+1446,FY26Q3_GVT&D_PL.pdf,PE of 65x Sep'27E,No target basis in snippet; sheet value kept
+1955,FY26Q3_INOXINDIA_AMBIT.pdf,P/E for FY27/28 is 46x/38x,No target basis in snippet; sheet value kept
+2002,FY26Q3_POWERINDIA_AMBIT.pdf,94x/64x FY27/28E P/E,No target basis in snippet; sheet value kept
+1744,FY26Q3_SIEMENS_PL.pdf,,No snippet text
+1747,FY26Q3_VOLTAMP_PL.pdf,P/E of 26x Sep'27E,No target basis in snippet; sheet value kept
+1919,FY26Q3_BEML_PL.pdf,PE of 27xSep'27E,No target basis in snippet; sheet value kept
+1225,FY26Q3_BHEL_PL.pdf,PE of 22x Sep'27E,No target basis in snippet; sheet value kept
+1921,FY26Q3_ENGINERSIN_PL.pdf,SoTP (22x Sep'27E P/E consultancy),valuing the Consultancy/Turnkey segments at a PE of 22x/10x Sep'27E
+1823,FY26Q3_GRINFRA_MOSL.pdf,SoTP,"We reiterate our BUY rating with a revised SoTP-based TP of INR1,250"
+1971,FY26Q3_IRB_MOSL.pdf,SoTP,No multiple in snippet; SoTP basis kept from sheet
+1947,FY26Q3_IRCON_PL.pdf,SoTP,We value IRCON on an SOTP basis with a target price of Rs 153/share
+1507,FY26Q3_KEC_MOSL.pdf,20x Dec'27E P/E,We maintain BUY with a revised TP of INR890 (from INR920 earlier) based on 20x Dec'27E EPS
+1522,FY26Q3_KEC_PL.pdf,PE of 15.5x,No target basis in snippet; sheet value kept
+1731,FY26Q3_KNRCON_MOSL.pdf,SoTP (9x FY28E P/E EPC),value KNRC's EPC business at a P/E of 9x on FY28E EPS
+1803,FY26Q3_KNRCON_PL.pdf,SoTP,We have HOLD rating with SoTP-based TP of Rs148 per share
+1682,FY26Q3_KPIL_MOSL.pdf,SoTP (18x Mar'28E P/E core business),based on 18x Mar'28E EPS for the core business

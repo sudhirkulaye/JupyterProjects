@@ -121,9 +121,11 @@ def extract(rf: ReportFile) -> Record:
     kind = M.year_kind(tbls)
     y0 = base_fy(rf.quarter)
     keys = {}
+    # Q3 reports (Jan-Feb) come after the calendar year closes: CY Y0 is the year just ended, one later than the FY rule gives
+    cy_shift = 1 if rf.quarter.endswith("Q3") and kind != "FY" else 0
     for i in range(4):
         fy = y0 + i
-        keys[f"Y{i}"] = [f"FY{fy % 100:02d}", f"CY{(fy - 1) % 100:02d}"] if kind == "FY" else [f"CY{(fy - 1) % 100:02d}", f"FY{fy % 100:02d}"]
+        keys[f"Y{i}"] = [f"FY{fy % 100:02d}", f"CY{(fy - 1) % 100:02d}"] if kind == "FY" else [f"CY{(fy - 1 + cy_shift) % 100:02d}", f"FY{(fy + cy_shift) % 100:02d}"]
     rec.year_labels = sorted({y.label for t in tbls for y in t.years})
     for metric in found:
         series = {}

@@ -1,0 +1,91 @@
+row,file,value,evidence
+1228,FY26Q3_JKCEMENT_PL.pdf,15x EV of Mar'28E EBITDA,valuing at 15x EV of Mar'28E EBITDA
+1650,FY26Q3_JKLAKSHMI_PL.pdf,10x EV of Mar'28E EBITDA,valuing at 10x EV of Mar'28E EBITDA
+1666,FY26Q3_JSWCEMENT_MOSL.pdf,12x FY28E EV/EBITDA,We value JSWC at 12x FY28E EV/EBITDA to arrive at our TP of INR140
+1694,FY26Q3_JSWCEMENT_PL.pdf,13x EV of Mar'28E EBITDA,valuing at 13x EV of Mar'28E EBITDA
+1196,FY26Q3_NUVOCO_PL.pdf,9x EV of Sep'27E EBITDA,valuing at 9x EV of Sep'27E EBITDA
+1772,FY26Q3_SHREECEM_AMBIT.pdf,DCF (implies 14.5x FY27E EBITDA),"Our DCF-based TP of Rs21,000 (down from Rs23,000) for Shree Cement implies 14.5x on FY27 EBITDA"
+1351,FY26Q3_ULTRACEMCO_PL.pdf,18x EV of Sep'27E EBITDA,valuing at same 18x EV of Sep'27E EBITDA
+1589,FY26Q3_ELLEN_MOSL.pdf,,No valuation multiple in snippets
+1566,FY26Q3_TATACHEM_MOSL.pdf,SoTP,We reiterate our Neutral rating with an SoTP-based TP of INR760
+1903,FY26Q3_COALINDIA_MOSL.pdf,5.5x Sep'27E EV/EBITDA,We reiterate our BUY rating with a TP of INR500 (premised on 5.5x EV/EBITDA on Sep'27 estimate)
+2539,FY26Q3_MIDWESTLTD_MOSL.pdf,12x FY28E EV/EBITDA,valuing the stock at 12x EV/EBITDA on FY28 estimates
+1289,FY26Q3_GSPL_MOSL.pdf,,No valuation multiple in snippets
+1951,FY26Q3_IGL_MOSL.pdf,15x Dec'27E SA P/E,We value IGL at 15x Dec'27E SA P/E and add INR43/sh as the value of JVs
+2004,FY26Q3_MGL_AMBIT.pdf,14x FY28E P/E,No valuation text in snippets; sheet value kept
+2005,FY26Q3_PETRONET_AMBIT.pdf,,Only 11x FY28E EPS (trading multiple) and 0.5x P/B for petchem capex; no target basis in snippets
+1937,FY26Q3_PETRONET_MOSL.pdf,DCF,"Our DCF-based TP of INR365 (WACC: 10.5%, TG = 2%) assumes a 10% tariff cut in FY28"
+1911,FY26Q3_HINDALCO_AXIS.pdf,SoTP (7.0x Dec'27E EV/EBITDA Indian Aluminium),SoTP with a 12MF EV/EBITDA target of 7.0x (from 6.0x)/6.0x/6.0x on Dec'27 EBITDA
+1904,FY26Q3_HINDALCO_MOSL.pdf,SoTP,No SoTP segment multiple in snippets; sheet value kept (snippet shows only trading 7.4x EV/EBITDA)
+1224,FY26Q3_HINDZINC_MOSL.pdf,10.5x Sep'27E EV/EBITDA,We reiterate our Neutral rating with a TP of INR720 (premised on 10.5x EV/EBITDA on Sep'27E)
+2006,FY26Q3_JAINREC_MOSL.pdf,21x FY28E P/E,No valuation multiple in snippets; sheet value kept
+1544,FY26Q3_NATIONALUM_AXIS.pdf,7.0x Dec'27E EV/EBITDA,Current Valuation: 7.0x EV/EBITDA (Unchanged) on Dec'27E EBITDA
+1471,FY26Q3_NATIONALUM_MOSL.pdf,7x Sep'27E EV/EBITDA,valuing the stock at 7x EV/EBITDA on Sep'27 estimates
+1425,FY26Q3_VEDL_MOSL.pdf,SoTP,We reiterate our Neutral rating on the stock with a SoTP-based TP of INR810
+1548,FY26Q3_JINDALSTEL_PL.pdf,7x EV of Mar'28E EBITDA,value it at same 7x EV of Mar'28E EBITDA
+1304,FY26Q3_JSL_AMBIT.pdf,18.5x FY27E P/E,Our Rs770 TP implies 18.5x FY27 EPS and 11x FY27 EBITDA
+1281,FY26Q3_JSL_MOSL.pdf,12x Sep'27E EV/EBITDA,We reiterate our BUY rating with a TP of INR990 (premised on 12x EV/EBITDA on Sep'27 estimate)
+1323,FY26Q3_JSL_PL.pdf,9x EV of Sep'27E EBITDA,valuing at 9x EV of Sep'27E EBITDA
+1361,FY26Q3_JSWSTEEL_AMBIT.pdf,9.5x FY28E EBITDA,"Our Rs1,020 TP (down from Rs1,080) implies 9.5x FY28 EBITDA and 1.9x FY28 BVPS"
+1593,FY26Q3_NMDC_MOSL.pdf,6.5x Sep'27E EV/EBITDA,We reiterate our BUY rating on NMDC with a TP of INR100 (based on 6.5x EV/EBITDA on Sep'27 estimate)
+1653,FY26Q3_NMDC_PL.pdf,5x EV of Sep'27E EBITDA,valuing it at multiple of 5x EV of Sep'27E EBITDA
+1602,FY26Q3_SAIL_AXIS.pdf,7.0x Dec'27E EV/EBITDA,Current Valuation: 7.0x EV/EBITDA (Unchanged) on Dec'27E EBITDA (Roll forward from Sep'27E)
+1773,FY26Q3_TATASTEEL_AMBIT.pdf,7x FY27E EBITDA,Our Rs170 (up from Rs160) implies 7x FY27 EBITDA and 1.9x FY27 BVPS (18% RoE)
+1784,FY26Q3_TATASTEEL_AXIS.pdf,SoTP (7.5x Dec'27E EV/EBITDA India),"SoTP using 1Y Fwd EV/EBITDA for India, Europe, and Others at 7.5x, 6.0x (from 4.0x), 5.0x on Dec'27 EBITDA"
+1752,FY26Q3_TATASTEEL_MOSL.pdf,SoTP,We reiterate our BUY rating with a revised SoTP-based TP of INR240 on Sep'27E
+1309,FY26Q3_APLAPOLLO_AMBIT.pdf,27x FY27E P/E,"We raise our PAT estimates ... and revise TP to Rs1,400 (earlier Rs1,320), implying 27x FY27 P/E"
+1640,FY26Q3_CASTROLIND_MOSL.pdf,24x Dec'27E P/E,We value the stock at 24x Dec'27E EPS to arrive at our TP of INR250
+1280,FY26Q3_HINDPETRO_MOSL.pdf,SoTP,We value the stock at our SoTP-based TP of INR600. Reiterate BUY
+1229,FY26Q3_MRPL_PL.pdf,6.0x Dec FY27E EV/EBITDA,No valuation text in snippets; sheet value kept
+1853,FY26Q3_OIL_MOSL.pdf,SoTP,we arrive at our SoTP-based TP of INR430
+1933,FY26Q3_ONGC_MOSL.pdf,SoTP,We arrive at our SoTP-based TP of INR245
+1198,FY26Q3_RELIANCE_PL.pdf,SoTP (38x Dec'27E EV/EBITDA Reliance Retail),Reliance Retail equity valuation 721 38x Dec'27 EV/EBITDA
+1749,FY26Q3_GMMPFAUDLR_AMBIT.pdf,DCF,No valuation multiple in snippets; sheet value kept
+1674,FY26Q3_SUZLON_MOSL.pdf,30x FY28E P/E,We arrive at our TP of INR74 by applying a target P/E of 30x to FY28E EPS
+1182,FY26Q3_EMMVEE_AMBIT.pdf,DCF (implies 15x FY28E P/E),DCF-based TP of ₹310 implies 15x FY28E P/E
+1861,FY26Q3_PREMIERENE_MOSL.pdf,SoTP (13x FY28E EBITDA domestic module),The domestic module business is valued at 13x FY28E EBITDA
+1326,FY26Q3_PREMIERENE_PL.pdf,10x EV of Mar'28E EBITDA,valuing at 10x EV of Mar'28E EBITDA with an implying PE of 18x FY28E
+1267,FY26Q3_VIKRAMSOLR_PL.pdf,5.5x EV of Mar'28E EBITDA,valuing at 5.5x EV of Mar'28E EBITDA
+1327,FY26Q3_WAAREEENER_PL.pdf,12x EV of Mar'28E EBITDA,valuing at 12x EV of Mar'28E EBITDA with an implying PE of 21x FY28E
+1695,FY26Q3_JUBLINGREA_PL.pdf,27x Dec'27E P/E,"At an implied valuation of 27x Dec'27 EPS, we maintain 'HOLD', with TP of Rs657, based on the SOTP valuation approach"
+1239,FY26Q3_SRF_MOSL.pdf,SoTP,"We reiterate our BUY rating with an SoTP-based TP of INR3,660"
+1272,FY26Q3_SRF_PL.pdf,SoTP,"We remain cautious on the stock, maintaining a 'HOLD' rating with an SOTP-based TP of Rs2,994"
+1584,FY26Q3_POWERGRID_MOSL.pdf,2.5x Dec'27E P/B,We derive our TP of INR302 for PWGR based on Dec'27 BVPS and a P/B multiple of 2.5x (unchanged)
+1553,FY26Q3_NTPCGREEN_AMBIT.pdf,DCF (implies 10x FY30E run-rate EBITDA),Our DCF-based TP of Rs75 implies 10x FY30 run-rate EBITDA multiple (discounted back at 12%)
+1765,FY26Q3_CESC_PL.pdf,SoTP (12x FY28E EV/EBITDA renewables),The renewables platform is a key growth driver and is valued at 12x FY28E EV/EBITDA
+1442,FY26Q3_JSWENERGY_AMBIT.pdf,2.5x FY28E P/B,Turn BUYers; our ₹525 TP (₹540 earlier) implies 2.5x FY28E BPVS and 24x FY28E EPS
+1365,FY26Q3_JSWENERGY_AXIS.pdf,SoTP (11x Dec'27E EV/EBITDA generation),We value the generation business at a target multiple of 11x EV/EBITDA (Previously 12x) on our Dec'27E EBITDA
+1859,FY26Q3_NLCINDIA_AXIS.pdf,SoTP (7.9x Dec'27E EV/EBITDA RE business),RE business at EV/EBITDA of 7.9x on Dec'27E EBITDA (roll forward from Sep'27E)
+1524,FY26Q3_NTPC_AMBIT.pdf,DCF,No valuation multiple in snippets; sheet value kept
+1496,FY26Q3_NTPC_MOSL.pdf,SoTP (2x Dec'27E P/B standalone),"Our TP is based on a valuation of INR213 for the standalone, coal, and other businesses at Dec'27E P/B of 2x"
+1550,FY26Q3_NTPC_PL.pdf,SoTP,"We have 'BUY' rating with FY28E TP of Rs423/share, based on SoTP valuation (Exhibit 4)"
+1745,FY26Q3_TATAPOWER_PL.pdf,SoTP,We have 'HOLD' rating with an SoTP-based TP of Rs359/share
+1489,FY26Q3_NAM-INDIA_PL.pdf,EPS to 35x,No valuation text in snippets; sheet value kept
+1381,FY26Q3_AXISBANK_PL.pdf,SoTP (1.7x Sep'27E core ABV),"We keep multiple at 1.7x on Sep'27 core ABV and increase SOTP based TP to Rs1,500"
+1209,FY26Q3_HDFCBANK_AMBIT.pdf,2.7x FY27E standalone P/B,"Maintain BUY, with TP of Rs1,150, ~2.7x/~18.3x FY27E standalone BVPS/EPS"
+1205,FY26Q3_HDFCBANK_PL.pdf,SoTP (2.5x Sep'27E core ABV),"We keep multiple at 2.5x on Sep'27 core ABV and maintain SOTP based TP at Rs1,150"
+1210,FY26Q3_ICICIBANK_AMBIT.pdf,2.8x FY27E standalone P/B,"Maintain BUY with TP of Rs1,650, implying ~2.8x/19.2x FY27E standalone BVPS/EPS"
+1217,FY26Q3_ICICIBANK_AXIS.pdf,SoTP (2.7x Sep'27E core ABV),"We reiterate our BUY recommendation, valuing the core book at 2.7x Sep'27E ABV"
+1206,FY26Q3_ICICIBANK_PL.pdf,SoTP,No valuation text in snippets; sheet value kept
+1348,FY26Q3_INDUSINDBK_PL.pdf,,No valuation text in snippets
+1353,FY26Q3_KOTAKBANK_AMBIT.pdf,2x FY27E standalone P/B,"Maintain SELL, with TP of Rs390 (~2x/17.3x of FY27E BVPS/EPS) for the standalone bank"
+1371,FY26Q3_KOTAKBANK_AXIS.pdf,2.5x Sep'27E core ABV,We value the bank's core book at 2.5x Sep'27E ABV (vs current valuation of 2.8x Sep'27E ABV on core book)
+1256,FY26Q3_AUBANK_AMBIT.pdf,3.0x FY27E P/B,"maintain SELL, with TP of Rs900 (3.0x FY27E BVPS)"
+1311,FY26Q3_BANDHANBNK_AXIS.pdf,0.9x Sep'27E ABV,We value the stock at 0.9x Sep'27E ABV to arrive at a target price of Rs 160/share
+1587,FY26Q3_CUB_AXIS.pdf,2.2x Sep'27E ABV,we value the stock at 2.2x Sep'27E ABV to arrive at a target price of Rs 360/share
+1606,FY26Q3_CUB_PL.pdf,,No valuation text in snippets
+1372,FY26Q3_DCBBANK_AXIS.pdf,1.0x Sep'27E ABV,we value the stock at 1.0x Sep'27E ABV and arrive at a target price of Rs 225/share
+1195,FY26Q3_FEDERALBNK_PL.pdf,,No valuation text in snippets
+1537,FY26Q3_IDFCFIRSTB_AXIS.pdf,1.6x Sep'27E ABV,"we value the stock at 1.6x Sep'27E ABV, to arrive at a target price of Rs 101/share"
+1332,FY26Q3_KARURVYSYA_AMBIT.pdf,1.9x FY27E P/B,"Revise TP to Rs320 (Rs270 earlier), implying 1.9x/10.7x FY27E BV/EPS"
+1517,FY26Q3_BANKBARODA_AMBIT.pdf,1.1x FY27E standalone P/B,"Maintain BUY with revised TP of Rs330 (Rs310 earlier), valuing at ~1.1x/9.0x FY27E standalone BVPS/EPS"
+1533,FY26Q3_BANKBARODA_AXIS.pdf,1.1x Sep'27E ABV,We value the stock at 1.1x Sep'27E ABV to arrive at a target price of Rs 360/share
+1521,FY26Q3_BANKBARODA_PL.pdf,,No valuation text in snippets
+1769,FY26Q3_SBIN_AMBIT.pdf,1.5x FY27E standalone P/B,"We maintain BUY, revise TP to Rs1,200 (vs Rs1,100 previously), implying ~1.5x/10.1x FY27E standalone BVPS/EPS"
+1777,FY26Q3_SBIN_AXIS.pdf,SoTP (1.5x Sep'27E core ABV),"We maintain our BUY rating on the stock with an SOTP-based target price of Rs 1,280/share (Valuing the core book at 1.5x Sep'27E ABV"
+1768,FY26Q3_SBIN_PL.pdf,SoTP (1.4x Sep'27E core ABV),"We increase multiple to 1.4x from 1.3x on sep'27 core ABV and raise SOTP-based TP to Rs1,200 from Rs1,100"
+1692,FY26Q3_BAJAJFINSV_AMBIT.pdf,SoTP (2x FY26E EV BALIC),We have valued BALIC at 2x FY26 EV and BAGIC at 20x FY26 EPS
+2013,FY26Q3_BAJAJFINSV_MOSL.pdf,SoTP (implies 22x FY28E P/E),"Based on SoTP, we arrive at a TP of INR1,900, implying FY28E P/E of 22x"
+1501,FY26Q3_PAYTM_MOSL.pdf,22x FY30E EBITDA,"We value PAYTM at INR1,275, based on 22x FY30E EBITDA discounted to FY27E, translating into 8.0x FY27E sales"
+1560,FY26Q3_POLICYBZR_MOSL.pdf,DCF (implies 47x FY28E EV/EBITDA),"we have revised our TP to INR1,750 (based on DCF valuation), implying FY28E EV/EBITDA of 47x"
+1812,FY26Q3_PFC_MOSL.pdf,SoTP (1x Dec'27E P/B standalone),We reiterate our BUY rating with an SoTP (Dec'27E)-based TP of INR500 (premised on a 1x target multiple for the PFC standalone business

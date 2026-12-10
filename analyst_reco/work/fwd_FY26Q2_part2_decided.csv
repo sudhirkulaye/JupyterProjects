@@ -1,0 +1,168 @@
+row,file,value,evidence
+793,FY26Q2_SBIN_AXIS.pdf,1.4x FY27E ABV,Valuing the core book at 1.4x FY27E ABV
+739,FY26Q2_SBIN_PL.pdf,SoTP (1.3x Sep'27E core ABV),"We keep multiple at 1.3x but increase SOTP-based TP to Rs1,100"
+656,FY26Q2_UNIONBANK_PL.pdf,,No valuation basis in snippet
+956,FY26Q2_BSE_MOSL.pdf,40x Sep'FY27E EPS,Snippet cut before valuation basis; sheet value kept
+609,FY26Q2_ABCAPITAL_MOSL.pdf,SoTP,Snippet cut before valuation basis; sheet value kept
+983,FY26Q2_BAJAJFINSV_AMBIT.pdf,SoTP,"SOTP-based target price of Rs1,450 includes a holdco discount of 20%"
+570,FY26Q2_POLICYBZR_AMBIT.pdf,DCF,"DCF-based TP reduces slightly to Rs2,210"
+1152,FY26Q2_POLICYBZR_MOSL.pdf,DCF (implies 54x Sep'27E EV/EBITDA),DCF-based valuation (implying Sep'27E EV/EBITDA multiple of 54x)
+891,FY26Q2_PFC_MOSL.pdf,SoTP (1x Sep'27E P/B standalone),1x target multiple for the PFC standalone business
+542,FY26Q2_GODIGIT_AMBIT.pdf,DCF,Snippet cut before valuation basis; sheet value kept
+373,FY26Q2_HDFCLIFE_AMBIT.pdf,,No valuation basis in snippet
+837,FY26Q2_LICI_AMBIT.pdf,,No valuation basis in snippet
+684,FY26Q2_EQUITASBNK_AXIS.pdf,1.2x FY27E ABV,We value EQSFB at 1.2x FY27E ABV
+862,FY26Q2_CHOLAFIN_PL.pdf,,No valuation basis in snippet
+543,FY26Q2_M&MFIN_AMBIT.pdf,,No valuation basis in snippet
+562,FY26Q2_M&MFIN_PL.pdf,SoTP (1.3x Sep'27E P/ABV standalone),We value the standalone business of MMFS at 1.3x Sep-27E P/ABV
+688,FY26Q2_SHRIRAMFIN_AXIS.pdf,2.5x FY27E ABV,We value SFL at 2.5x FY27E ABV
+982,FY26Q2_AAVAS_AMBIT.pdf,,No valuation basis in snippet
+1020,FY26Q2_AAVAS_PL.pdf,,No valuation basis in snippet
+685,FY26Q2_APTUS_AXIS.pdf,3.6x FY27E ABV,we value Aptus at 3.6x FY27E ABV
+481,FY26Q2_CANFINHOME_AXIS.pdf,1.9x FY27E BV,we value the stock at 1.9x FY27E BV
+465,FY26Q2_CANFINHOME_PL.pdf,,No valuation basis in snippet
+387,FY26Q2_DHFL_MOSL.pdf,SoTP,"revised TP of INR1,460 (based on Sep'27E SOTP)"
+763,FY26Q2_INDIASHLTR_AMBIT.pdf,,No valuation basis in snippet
+651,FY26Q2_LICHSGFIN_PL.pdf,,No valuation basis in snippet
+559,FY26Q2_FIVESTAR_AMBIT.pdf,,No valuation basis in snippet
+664,FY26Q2_IIFL_MOSL.pdf,SoTP,based on SoTP valuation; refer to the table below
+380,FY26Q2_360ONE_MOSL.pdf,SoTP (45x Sep'27E ARR),We adopt an SOTP approach valuing ARR at 45x Sep'27
+754,FY26Q2_NUVAMA_MOSL.pdf,SoTP,based on SOTP valuations
+810,FY26Q2_PRUDENT_MOSL.pdf,35x Sep'FY27E EPS,based on 35x EPS Sep'FY27E
+658,FY26Q2_LALPATHLAB_AMBIT.pdf,DCF,We have used a WACC of 14% and a terminal growth rate of 5%
+815,FY26Q2_METROPOLIS_AMBIT.pdf,DCF,Snippet cut before valuation basis; sheet value kept
+848,FY26Q2_APOLLOHOSP_AMBIT.pdf,DCF,Snippet cut before valuation basis; sheet value kept
+1079,FY26Q2_FORTIS_AXIS.pdf,28x H1FY28E EV/EBITDA,based on a 28x EV/EBITDA multiple for H1FY28E
+1035,FY26Q2_HCG_AMBIT.pdf,DCF,We value HCG using DCF value methodology
+927,FY26Q2_KIMS_AMBIT.pdf,DCF,Snippet cut before valuation basis; sheet value kept
+937,FY26Q2_KIMS_PL.pdf,30x Sep2027E EV/EBITDA,Snippet empty; sheet value kept
+1138,FY26Q2_MAXHEALTH_AMBIT.pdf,DCF,Snippet cut before valuation basis; sheet value kept
+1139,FY26Q2_NH_AMBIT.pdf,DCF,Snippet cut before valuation basis; sheet value kept
+988,FY26Q2_AARTIDRUGS_AXIS.pdf,PE 24x,Disclaimer only; sheet value kept
+1095,FY26Q2_AKUMS_AMBIT.pdf,DCF,Snippet cut before valuation basis; sheet value kept
+1062,FY26Q2_ALKEM_AMBIT.pdf,DCF,Snippet cut before valuation basis; sheet value kept
+840,FY26Q2_AUROPHARMA_AXIS.pdf,PE 17x,Disclaimer only; sheet value kept
+859,FY26Q2_AUROPHARMA_PL.pdf,17x Sept2027E EPS,Snippet gives only trading multiples; sheet value kept
+1040,FY26Q2_BIOCON_AXIS.pdf,SoTP,Disclaimer only; sheet basis kept
+595,FY26Q2_CIPLA_AMBIT.pdf,DCF,Snippet cut before valuation basis; sheet value kept
+626,FY26Q2_CIPLA_AXIS.pdf,PE 23x,Disclaimer only; sheet value kept
+932,FY26Q2_DIVISLAB_PL.pdf,55x Sept 2027E EPS,Snippet empty; sheet value kept
+510,FY26Q2_DRREDDY_AMBIT.pdf,DCF,We have used a WACC of 12% and a terminal growth rate of 4%
+508,FY26Q2_DRREDDY_AXIS.pdf,PE of 19x,Disclaimer only; sheet value kept
+1034,FY26Q2_ERIS_AMBIT.pdf,DCF,Snippet cut before valuation basis; sheet value kept
+713,FY26Q2_GLAND_AMBIT.pdf,DCF,We value Gland Pharma using the DCF value methodology
+719,FY26Q2_GLAND_AXIS.pdf,PE 27x,Disclaimer only; sheet value kept
+1146,FY26Q2_GLENMARK_MOSL.pdf,,No valuation basis in snippet
+1113,FY26Q2_IPCALAB_PL.pdf,18x Sep'27E EV/EBITDA,valuing at 18x EV/EBITDA on Sept 2027E
+1026,FY26Q2_JBCHEPHARM_PL.pdf,30x Sept 2027E EPS,Snippet gives only trading multiples; sheet value kept
+938,FY26Q2_LUPIN_PL.pdf,24x Sept 2027E EPS,Snippet empty; sheet value kept
+838,FY26Q2_MANKIND_AMBIT.pdf,DCF,Snippet cut before valuation basis; sheet value kept
+1096,FY26Q2_NATCOPHARM_AMBIT.pdf,DCF,Snippet cut before valuation basis; sheet value kept
+827,FY26Q2_SENORES_AMBIT.pdf,DCF,Snippet cut before valuation basis; sheet value kept
+784,FY26Q2_SUNPHARMA_AMBIT.pdf,DCF,primarily due to DCF roll-over to Dec'26
+769,FY26Q2_SUNPHARMA_PL.pdf,30x Sept 2027E EPS,Snippet empty; sheet value kept
+884,FY26Q2_TORNTPHARM_AMBIT.pdf,DCF,Snippet cut before valuation basis; sheet value kept
+866,FY26Q2_ZYDUSLIFE_PL.pdf,23x Sept 2027E EPS,Snippet empty; sheet value kept
+646,FY26Q2_BEL_PL.pdf,PE of 40x Sep'27E,Snippet empty; sheet value kept
+1009,FY26Q2_HAL_MOSL.pdf,DCF (32x Sep'27E P/E),average of DCF and 32x Sep'27E earnings
+1025,FY26Q2_HAL_PL.pdf,PE of 38x Sep'27E,Snippet empty; sheet value kept
+896,FY26Q2_ABB_AMBIT.pdf,DCF,Snippet cut before valuation basis; sheet value kept
+857,FY26Q2_ABB_PL.pdf,PE of 56x Sep'27E,Snippet empty; sheet value kept
+568,FY26Q2_CGPOWER_AMBIT.pdf,DCF,Snippet cut before valuation basis; sheet value kept
+1154,FY26Q2_ENRIN_MOSL.pdf,60x two-year forward P/E,based on 60x two year forward earnings
+733,FY26Q2_GVT&D_PL.pdf,,No valuation basis in snippet
+1126,FY26Q2_SIEMENS_PL.pdf,,No valuation basis in snippet
+941,FY26Q2_VOLTAMP_PL.pdf,PE of 26x Sep'27E,Snippet empty; sheet value kept
+818,FY26Q2_BEML_PL.pdf,PE of 27x Sep'27E,Snippet empty; sheet value kept
+598,FY26Q2_BHEL_PL.pdf,PE of 22x Sep'27E,Snippet empty; sheet value kept
+1124,FY26Q2_ENGINERSIN_PL.pdf,SoTP (22x Sep'27E P/E consultancy),valuing the Consultancy/Turnkey segments at a PE of 22x/10x Sep'27E
+957,FY26Q2_GRINFRA_MOSL.pdf,SoTP,We reiterate our BUY rating with a revised SoTP-based TP
+1104,FY26Q2_IRB_MOSL.pdf,SoTP,We upgrade our rating to BUY with an SoTP-based target price of INR52
+976,FY26Q2_KEC_PL.pdf,PE of 17x,Snippet empty; sheet value kept
+1052,FY26Q2_KNRCON_MOSL.pdf,SoTP (10x FY28E P/E EPC),We value its EPC business at a P/E of 10x on FY28E EPS
+637,FY26Q2_KPIL_MOSL.pdf,SoTP (18x Dec'27E P/E core business),valued at 18x P/E on Dec'27 estimates for the core business
+650,FY26Q2_KPIL_PL.pdf,SoTP (18x Sep'27E P/E core business),We value the core business at a PE of 18x on Sep'27E
+554,FY26Q2_LT_MOSL.pdf,SoTP (28x two-year forward P/E core business),28x P/E two-year forward earnings for core business
+603,FY26Q2_LT_PL.pdf,PE of 22x Sep'27E,Snippet empty; sheet value kept
+1029,FY26Q2_THERMAX_PL.pdf,SoTP (38x Sep'27E P/E),at a PE of 38x Sep'27E
+796,FY26Q2_ASTRAL_MOSL.pdf,SoTP (58x Sep'27E P/E),premised on 58x Sep'27E EPS
+817,FY26Q2_ASTRAL_PL.pdf,DCF,Maintain BUY rating with revised DCF-based TP
+647,FY26Q2_CARBORUNIV_PL.pdf,SoTP (30x Sep'27E Abrasives),valuing Abrasives/Ceramics/Electrominerals at 30x/35x/15x Sep'27E
+864,FY26Q2_CUMMINSIND_PL.pdf,PE of 43x Sep'27E,Snippet empty; sheet value kept
+1067,FY26Q2_ELGIEQUIP_PL.pdf,PE of 35x Sep'27E,Snippet empty; sheet value kept
+600,FY26Q2_GRINDWELL_PL.pdf,PE of 38x Sep'27E,Snippet empty; sheet value kept
+1112,FY26Q2_INGERRAND_PL.pdf,PE of 42x,Snippet empty; sheet value kept
+1011,FY26Q2_KIRLOSENG_MOSL.pdf,SoTP,based on SoTP methodology
+532,FY26Q2_KIRLPNU_PL.pdf,PE of 33x,Snippet empty; sheet value kept
+844,FY26Q2_PRAJIND_AXIS.pdf,,Disclaimer only; no valuation basis
+823,FY26Q2_PRAJIND_PL.pdf,PE of 26x Sep'27E,Snippet empty; sheet value kept
+1030,FY26Q2_TRITURBINE_PL.pdf,PE of 38x Sep'27E,Snippet empty; sheet value kept
+774,FY26Q2_BIRET_AMBIT.pdf,SoTP,SOTP-based fair valuation at Rs355
+777,FY26Q2_EMBASSY_AMBIT.pdf,SoTP,1-yr SOTP-based TP is Rs460
+826,FY26Q2_MINDSPACE_AMBIT.pdf,SoTP,1-yr SOTP-based TP of Rs470
+643,FY26Q2_PHOENIXLTD_MOSL.pdf,SoTP (21x EV/EBITDA retail),retail at a blended EV/EBITDA of 21x
+999,FY26Q2_ANANTRAJ_MOSL.pdf,SoTP,based on our SoTP valuation
+594,FY26Q2_BRIGADE_AMBIT.pdf,SoTP (3.5x 1-year fwd P/B),implies 3.5x 1- year fwd P/B
+587,FY26Q2_BRIGADE_MOSL.pdf,DCF,We value BRGD based on our DCF approach
+677,FY26Q2_DLF_AMBIT.pdf,5.2x 1yr fwd P/B,Snippet has no target basis; sheet value kept
+634,FY26Q2_DLF_MOSL.pdf,SoTP,We value DLF using an SoTP-based approach
+836,FY26Q2_GODREJPROP_AMBIT.pdf,SoTP (3.1x 1-year fwd P/B),values GPL at 3.1x 1-year fwd P/B
+804,FY26Q2_GODREJPROP_MOSL.pdf,SoTP,We value GPL on an SoTP basis
+996,FY26Q2_KOLTEPATIL_MOSL.pdf,DCF,We value KPDL based on the net present value of the following
+638,FY26Q2_LODHA_MOSL.pdf,SoTP,We value LODHA based on SoTP
+969,FY26Q2_LOTUSDEV_MOSL.pdf,SoTP,cumulatively values LOTUSDEV at a gross asset value of INR108b
+694,FY26Q2_MAHLIFE_MOSL.pdf,SoTP,We value MLDL on an SoTP basis
+459,FY26Q2_OBEROIRLTY_AMBIT.pdf,SoTP (3.2x 1-year fwd P/B),values OBER at 3.2x 1-year fwd P/B
+492,FY26Q2_OBEROIRLTY_AXIS.pdf,DCF,We continue to value the company using a DCF-based valuation
+399,FY26Q2_OBEROIRLTY_MOSL.pdf,DCF,We value OBER on a DCF-based approach
+1084,FY26Q2_PRESTIGE_AXIS.pdf,DCF,We continue to value the company using a DCF-based valuation
+1058,FY26Q2_PRESTIGE_MOSL.pdf,DCF,We value PEPL using the DCF approach
+2,FY26Q2_SIGNATURE_AXIS.pdf,3.8x FY27E Pre-sales/EBITDA,Disclaimer only; sheet value kept
+925,FY26Q2_SIGNATURE_MOSL.pdf,DCF,We value SIGNATUR using the DCF approach
+425,FY26Q2_SOBHA_MOSL.pdf,SoTP,We value SOBHA based on our SoTP approach
+463,FY26Q2_SUNTECK_MOSL.pdf,DCF,We value SRIN on a DCF-based approach
+479,FY26Q2_SUNTECK_PL.pdf,,No valuation basis in snippet
+1065,FY26Q2_CENTURYPLY_PL.pdf,,No valuation basis in snippet
+1069,FY26Q2_GREENPANEL_PL.pdf,,No valuation basis in snippet
+597,FY26Q2_APARINDS_PL.pdf,SoTP (34x Sep'27E P/E conductors),PE of 34x/34x/12x Sep'27E
+363,FY26Q2_KEI_AMBIT.pdf,DCF (implies 37x 1-year target P/E),Our DCF-based 12M TP implies 37x 1-year target EPS
+421,FY26Q2_POLYCAB_AMBIT.pdf,41x FY27E P/E,implies 41x FY27E EPS
+432,FY26Q2_POLYCAB_PL.pdf,SoTP (40x FY28E P/E),implying PE of 40x FY28E
+701,FY26Q2_RRKABEL_AMBIT.pdf,DCF (implies 34x 1yr fwd P/E),"Our DCF-based 24M TP of Rs1,986 implies 34x 1yr fwd EPS"
+811,FY26Q2_SIS_MOSL.pdf,SoTP (7x forward EV/EBITDA international),assigning a 7x forward EV/EBITDA multiple to its international business
+766,FY26Q2_ADANIPORTS_PL.pdf,18x Sep'27E EV/EBITDA,valuing at 18x EV of Sep'27E EBITDA
+846,FY26Q2_BLUEDART_AMBIT.pdf,34x 1yr fwd P/E,Snippet empty; sheet value kept
+748,FY26Q2_DELHIVERY_MOSL.pdf,DCF,reiterate our BUY rating with a revised DCF-based TP of INR570
+821,FY26Q2_DELHIVERY_PL.pdf,38x SepFY27E EBITDA,Snippet empty; sheet value kept
+945,FY26Q2_GESHIP_AMBIT.pdf,,No valuation basis in snippet
+402,FY26Q2_JSWINFRA_PL.pdf,21x Sep'27E EV/EBITDA,valuing at 21x EV of Sep'27E EBITDA
+490,FY26Q2_INDIAMART_AXIS.pdf,21x FY27E P/E,We value the stock at 21x P/E multiple to its FY27E earnings
+390,FY26Q2_INDIAMART_MOSL.pdf,DCF,We value INMART on a DCF basis
+1037,FY26Q2_NAUKRI_AMBIT.pdf,SoTP (60x FY27E P/E recruitment),value at 60x FY27E P/E as we regard IT sector headwinds as transient
+1013,FY26Q2_NAUKRI_MOSL.pdf,SoTP,Our SoTP-based valuation indicates a TP of
+337,FY26Q2_HCLTECH_AMBIT.pdf,20.0x 1yr fwd EPS,Snippet empty; sheet value kept
+339,FY26Q2_HCLTECH_PL.pdf,EPS and assign 22x,Snippet empty; sheet value kept
+392,FY26Q2_INFY_AMBIT.pdf,20x Sep'26E P/E,TP implies 20.0x Sep-26 EPS of Rs75
+401,FY26Q2_INFY_PL.pdf,P/E of 22x,Snippet empty; sheet value kept
+325,FY26Q2_TCS_PL.pdf,23x to Sep'27 EPS,Snippet empty; sheet value kept
+355,FY26Q2_TECHM_PL.pdf,26x/20x FY26E/FY27E EPS,Snippet empty; sheet value kept
+370,FY26Q2_WIPRO_AXIS.pdf,18x FY27E P/E,value the company at 18x P/E multiple to its FY27E earnings
+407,FY26Q2_WIPRO_PL.pdf,18x to Sep'27 EPS,Snippet empty; sheet value kept
+516,FY26Q2_LATENTVIEW_PL.pdf,40x Sep'27E P/E,we are assigning P/E of 40x to Sep
+679,FY26Q2_MPHASIS_AMBIT.pdf,22x 1-year forward upto Sep-27E EPS,Snippet empty; sheet value kept
+354,FY26Q2_PERSISTENT_PL.pdf,P/E of 40x,Snippet empty; sheet value kept
+383,FY26Q2_CYIENT_AMBIT.pdf,SoTP,"we value DLM at a 20% discount to CMP, resulting in an SOTP-based TP"
+385,FY26Q2_CYIENT_MOSL.pdf,SoTP (17x Jun'27E P/E DET),we value the DET business at 17x Jun'27E EPS
+788,FY26Q2_BHARTIARTL_AXIS.pdf,SoTP,"Based on the SOTP valuation, we arrive at a TP of Rs 2,530/share"
+746,FY26Q2_BHARTIARTL_MOSL.pdf,SoTP (13x Dec'27E EV/EBITDA India wireless),India wireless and homes business on DCF (implies ~13x Dec'27E EV/EBITDA)
+525,FY26Q2_INDUSTOWER_MOSL.pdf,DCF (implies 7.5x Dec'27E EV/EBITDA),premised on DCF-based 7.5x Dec'27 EV/EBITDA
+344,FY26Q2_TATACOMM_MOSL.pdf,SoTP (9.5x Dec'27E EV/EBITDA data business),We value TCOM's data business at 9.5x Dec'27E EV/EBITDA
+894,FY26Q2_WONDERLA_AMBIT.pdf,13x 1-year forward EV/EBITDA,Snippet empty; sheet value kept
+1117,FY26Q2_NAZARA_PL.pdf,SoTP,We retain HOLD with a SoTP-based TP of Rs253
+442,FY26Q2_PVRINOX_MOSL.pdf,12x pre-Ind-AS Dec'27E EBITDA,Snippet cut before valuation basis; sheet value kept
+789,FY26Q2_CHALET_AXIS.pdf,20x H1FY28E EV/EBITDA,We value the stock at a EV/EBITDA of 20x on H1FY28E earnings
+762,FY26Q2_INDHOTEL_AMBIT.pdf,31x 1-year fwd EV/EBITDA,1-year TP of Rs900 implies 31x 1-yr fwd EV/EBITDA
+791,FY26Q2_INDHOTEL_AXIS.pdf,EV/EBITDA 30x,Snippet empty; sheet value kept
+727,FY26Q2_INDHOTEL_MOSL.pdf,SoTP,reiterate BUY with our SoTP-based TP of INR880
+991,FY26Q2_JUNIPER_AXIS.pdf,15x FY27E EV/EBITDA,We value the company at 15x FY27E EV/EBITDA
+1053,FY26Q2_LEMONTREE_MOSL.pdf,SoTP,with our SoTP-based TP of INR200 for FY28
