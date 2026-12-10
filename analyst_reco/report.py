@@ -42,7 +42,7 @@ def scan(quarters=QUARTERS, skip_folders=("Temp",)):
             m = FILE_RE.match(p.name)
             if not m or m.group(1).upper() != q or m.group(3).upper() not in BROKERS:
                 skipped.append(p); continue
-            out.append(ReportFile(p, q, m.group(2).upper(), m.group(3).upper(), int(m.group(4) or 0), rel.parts[0]))
+            out.append(ReportFile(p, q, m.group(2).strip().upper(), m.group(3).strip().upper(), int(m.group(4) or 0), rel.parts[0]))
     return out, skipped
 
 
