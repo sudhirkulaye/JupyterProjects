@@ -1,15 +1,17 @@
 """Revision column (header 'Reco | TP | Revenue | Margin | EPS'): each row against the same broker's previous report on the stock.
 
-Format, e.g.  "Reco Hold>Buy | TP +12% | FY28 Rev +3% Mgn +40bp EPS -8%"
+Format, e.g.  "Reco Hold>Buy | TP +12% | FY27 Rev +1% Mgn +20bp EPS -3% | FY28 Rev +3% Mgn +40bp EPS -8%"
   Reco   =          same rating;  Hold>Buy / Buy>Hold  rating changed (direction from the order below)
   TP     +12%       change in target price
-  FYxx              the fiscal year compared: the row's Y2 year if the previous report has it, else Y1
+  FYxx              one block per forward year (Y1, Y2, Y3) that both reports have, matched by fiscal year
   Rev/EPS +3%       % change of the estimate; 'neg>pos' / 'pos>neg' when the sign flips
   Mgn +40bp         change in EBITDA margin, basis points
+  Split x0.2        stock split/bonus between the reports: previous TP and EPS scaled before comparing
+  Rev ? / Mgn ? / EPS ? / TP ?   move too big to be a revision (basis or unit differs between the two reports)
 An item is left out when either report lacks the figure. Blank for FY26Q1 rows and for a broker's first report on a stock.
 """
+import math
 import re
-from datetime import datetime
 
 HEADER_PREFIX = "Reco |"
 RANK = {"Sell": 0, "Reduce": 1, "Underperform": 1, "Hold": 2, "Neutral": 2, "Add": 3, "Accumulate": 3,
@@ -42,18 +44,63 @@ def _pct(new, old):
     return f"{p:+.0f}%" if round(p) != 0 else "0%"
 
 
+CLEAN = (1 / 10, 1 / 5, 1 / 4, 1 / 3, 1 / 2, 2, 3, 4, 5, 10)
+
+
+def split_factor(cur, prev):
+    """Clean split/bonus factor when price and TP both moved by about the same clean ratio, else 1."""
+    p, q, t, u = (_num(cur.get("Price")), _num(prev.get("Price")), _num(cur.get("Target")), _num(prev.get("Target")))
+    if not all(x and x > 0 for x in (p, q, t, u)):
+        return 1
+    rp, rt = p / q, t / u
+    if 0.6 < rp < 1.7:
+        return 1
+    k = min(CLEAN, key=lambda c: abs(math.log(rt / c)))
+    if abs(math.log(rt / k)) >= math.log(1.35) or abs(math.log(rp / k)) >= math.log(1.6):
+        return 1
+    bc, bp = base_fy(cur.get("Quarter")), base_fy(prev.get("Quarter"))
+    if bc and bp:                                  # EPS must have moved by the same factor
+        for i in range(4):
+            j = bc + i - bp
+            if 0 <= j <= 3:
+                n, o = _num(cur.get(SERIES["EPS"][i])), _num(prev.get(SERIES["EPS"][j]))
+                if n and o and n * o > 0:
+                    return k if abs(math.log(n / o / k)) < math.log(1.5) else 1
+    return k
+
+
+def _odd(name, n, o):
+    """True when a change is too big to be a revision (basis or unit mismatch between the reports)."""
+    if name == "Mgn":
+        return abs(n - o) >= 0.15
+    if not o or (n < 0) != (o < 0) or n == 0:
+        return False
+    r = n / o
+    if name == "Rev":
+        return r >= 2 or r <= 0.5
+    if name == "TP":
+        return r >= 1.8 or r <= 0.55
+    return min(abs(n), abs(o)) >= 2 and (r >= 4 or r <= 0.25)
+
+
 def describe(cur, prev):
     """cur, prev: dicts header -> value. Returns the indicator text, or None."""
     parts = []
+    k_split = split_factor(cur, prev)
     a, b = prev.get("Reco"), cur.get("Reco")
     if a and b:
         parts.append("Reco =" if a == b else f"Reco {a}>{b}")
-    t = _pct(_num(cur.get("Target")), _num(prev.get("Target")))
-    if t:
-        parts.append(f"TP {t}")
+    if k_split != 1:
+        parts.append(f"Split x{k_split:g}" if k_split >= 1 else f"Split x{k_split:.2g}")
+    n, o = _num(cur.get("Target")), _num(prev.get("Target"))
+    o = o * k_split if o is not None else None
+    if n is not None and o is not None:
+        t = "?" if _odd("TP", n, o) else _pct(n, o)
+        if t:
+            parts.append(f"TP {t}")
     bc, bp = base_fy(cur.get("Quarter")), base_fy(prev.get("Quarter"))
     if bc and bp:
-        for k in (2, 1):
+        for k in (1, 2, 3):                       # every forward year of this row
             j = bc + k - bp                       # same fiscal year in the previous report
             if not 0 <= j <= 3:
                 continue
@@ -62,9 +109,13 @@ def describe(cur, prev):
                 n, o = _num(cur.get(cols[k])), _num(prev.get(cols[j]))
                 if n is None or o is None:
                     continue
-                if name == "Mgn":
-                    if abs(n) > 1.5 or abs(o) > 1.5:  # not a fraction: skip
-                        continue
+                if name == "EPS":
+                    o = o * k_split
+                if name == "Mgn" and (abs(n) > 1.5 or abs(o) > 1.5):  # not a fraction: skip
+                    continue
+                if _odd(name, n, o):
+                    items.append(f"{name} ?")
+                elif name == "Mgn":
                     items.append(f"Mgn {(n - o) * 10000:+.0f}bp")
                 else:
                     p = _pct(n, o)
@@ -72,7 +123,6 @@ def describe(cur, prev):
                         items.append(f"{name} {p}")
             if items:
                 parts.append(f"FY{(bc + k) % 100:02d} " + " ".join(items))
-                break
     return " | ".join(parts) or None
 
 
