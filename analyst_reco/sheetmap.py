@@ -84,7 +84,7 @@ def to_row(rec, with_y3=False):
         "Mcap (Cr)": _r(f.get("mcap_cr"), 0), "Price": f.get("price"), "Broker": rec.rf.broker,
         "Reco": f.get("reco"), "Target": f.get("target"),
         "Analysts Name": "; ".join(f.get("analysts") or []) or None,
-        "Fwd Multiple": f.get("fwd_multiple"),
+        "Fwd Multiple": f.get("fwd_multiple") or "Not available",   # Sudhir 2026-12-10: method if no multiple, else "Not available"
     }
     for i, y in enumerate(YS):
         s = series(rec, y)

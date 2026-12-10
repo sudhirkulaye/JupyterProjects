@@ -659,7 +659,6 @@ FY26Q3_INDUSTOWER_MOSL.pdf,__status,OK,"AI-checked 2026-12-10: sheet agrees with
 FY26Q3_INTERARCH_AMBIT.pdf,__status,OK,"AI-checked 2026-12-10: sheet agrees with PDF, or PDF figure right"
 FY26Q3_ITC_AXIS.pdf,__status,OK,"AI-checked 2026-12-10: sheet agrees with PDF, or PDF figure right"
 FY26Q3_JAINREC_MOSL.pdf,__status,OK,"AI-checked 2026-12-10: sheet agrees with PDF, or PDF figure right"
-FY26Q3_JIOFIN_MOSL.pdf,__skip,,AI-checked 2026-12-10: revenue basis unclear; sheet left as entered
 FY26Q3_JSWSTEEL_PL.pdf,__status,OK,"AI-checked 2026-12-10: sheet agrees with PDF, or PDF figure right"
 FY26Q3_JUBLFOOD_MOSL.pdf,__status,OK,"AI-checked 2026-12-10: sheet agrees with PDF, or PDF figure right"
 FY26Q3_KOLTEPATIL_MOSL.pdf,__status,OK,"AI-checked 2026-12-10: sheet agrees with PDF, or PDF figure right"
@@ -722,7 +721,6 @@ FY26Q3_SHRIRAMFIN_PL.pdf,Rev. Y2,30733.6,sheet kept 2026-12-10: PDF value misrea
 FY26Q3_SIEMENS_AMBIT.pdf,__status,OK,"AI-checked 2026-12-10: sheet agrees with PDF, or PDF figure right"
 FY26Q3_SIEMENS_MOSL.pdf,__status,OK,"AI-checked 2026-12-10: sheet agrees with PDF, or PDF figure right"
 FY26Q3_SIGNATURE_MOSL.pdf,__status,OK,"AI-checked 2026-12-10: sheet agrees with PDF, or PDF figure right"
-FY26Q3_SPANDANA_MOSL.pdf,__skip,,AI-checked 2026-12-10: revenue basis unclear; sheet left as entered
 FY26Q3_STARHEALTH_MOSL.pdf,__status,OK,"AI-checked 2026-12-10: sheet agrees with PDF, or PDF figure right"
 FY26Q3_SUNDARMFIN_PL.pdf,__status,OK,"AI-checked 2026-12-10: sheet agrees with PDF, or PDF figure right"
 FY26Q3_SUNTECK_MOSL.pdf,__status,OK,"AI-checked 2026-12-10: sheet agrees with PDF, or PDF figure right"
@@ -731,7 +729,6 @@ FY26Q3_SWIGGY_MOSL.pdf,__status,OK,"AI-checked 2026-12-10: sheet agrees with PDF
 FY26Q3_TATACONSUM_MOSL.pdf,__status,OK,"AI-checked 2026-12-10: sheet agrees with PDF, or PDF figure right"
 FY26Q3_TATAPOWER_PL.pdf,__status,OK,"AI-checked 2026-12-10: sheet agrees with PDF, or PDF figure right"
 FY26Q3_TATASTEEL_PL.pdf,__status,OK,"AI-checked 2026-12-10: sheet agrees with PDF, or PDF figure right"
-FY26Q3_TBOTEK_MOSL.pdf,__skip,,AI-checked 2026-12-10: revenue basis unclear; sheet left as entered
 FY26Q3_TIMETECHNO_MOSL.pdf,__status,OK,"AI-checked 2026-12-10: sheet agrees with PDF, or PDF figure right"
 FY26Q3_TORNTPHARM_MOSL.pdf,__status,OK,"AI-checked 2026-12-10: sheet agrees with PDF, or PDF figure right"
 FY26Q3_TORNTPOWER_AMBIT.pdf,__status,OK,"AI-checked 2026-12-10: sheet agrees with PDF, or PDF figure right"
@@ -1011,3 +1008,28 @@ FY26Q1_BAJFINANCE_PL.pdf,Rev Y0,42954.8,sheet kept: PDF value looks like a unit 
 FY26Q1_BAJFINANCE_PL.pdf,Rev. Y1,54889.6,sheet kept: PDF value looks like a unit misread
 FY26Q1_BAJFINANCE_PL.pdf,Rev. Y2,68207.5,sheet kept: PDF value looks like a unit misread
 FY26Q1_TCS_AMBIT.pdf,Mcap (Cr),1237491.1,sheet kept: PDF value looks like a unit misread
+FY26Q3_JIOFIN_MOSL.pdf,__status,OK,AI-checked 2026-12-10 (Sudhir flagged): PDF values
+FY26Q3_JIOFIN_MOSL.pdf,Rev Y0,844.9,sheet kept 2026-12-10: PDF table for FY25 is a quarter
+FY26Q3_JIOFIN_MOSL.pdf,EBIT Y0,1612.6,sheet kept 2026-12-10: PDF table for FY25 is a quarter
+FY26Q3_JIOFIN_MOSL.pdf,ROCE% Y0,0.056,sheet kept 2026-12-10: PDF table for FY25 is a quarter
+FY26Q3_JIOFIN_MOSL.pdf,ROCE% Y1,0.043,sheet kept 2026-12-10: PDF table for FY25 is a quarter
+FY26Q3_JIOFIN_MOSL.pdf,ROCE% Y2,0.046,sheet kept 2026-12-10: PDF table for FY25 is a quarter
+FY26Q3_JIOFIN_MOSL.pdf,EV/EBIT Y0,1.2,sheet kept 2026-12-10: PDF table for FY25 is a quarter
+FY26Q3_TBOTEK_MOSL.pdf,__status,OK,AI-checked 2026-12-10 (Sudhir flagged): PDF values
+FY26Q3_TBOTEK_MOSL.pdf,Rev Y0,1737.5,sheet kept 2026-12-10: PDF table for FY25 is a quarter
+FY26Q3_TBOTEK_MOSL.pdf,EBIT Y0,249.1,sheet kept 2026-12-10: PDF table for FY25 is a quarter
+FY26Q3_TBOTEK_MOSL.pdf,EBITDA% Y0,0.173,sheet kept 2026-12-10: PDF table for FY25 is a quarter
+FY26Q3_TBOTEK_MOSL.pdf,EV/EBIT Y0,39.51304696908873,sheet kept 2026-12-10: PDF table for FY25 is a quarter
+FY26Q3_SPANDANA_MOSL.pdf,__status,OK,AI-checked 2026-12-10 (Sudhir flagged): PDF values
+FY26Q3_SMARTWORKS_AMBIT.pdf,EBIT Y0,221.2,AI-checked 2026-12-10: consolidated income statement EBIT/EBITDA
+FY26Q3_SMARTWORKS_AMBIT.pdf,EBIT Y1,336.8,AI-checked 2026-12-10: consolidated income statement EBIT/EBITDA
+FY26Q3_SMARTWORKS_AMBIT.pdf,EBIT Y2,568.2,AI-checked 2026-12-10: consolidated income statement EBIT/EBITDA
+FY26Q3_SMARTWORKS_AMBIT.pdf,EBIT Y3,826.8,AI-checked 2026-12-10: consolidated income statement EBIT/EBITDA
+FY26Q3_SMARTWORKS_AMBIT.pdf,EBITDA% Y0,0.624,AI-checked 2026-12-10: consolidated income statement EBIT/EBITDA
+FY26Q3_SMARTWORKS_AMBIT.pdf,EBITDA% Y1,0.648,AI-checked 2026-12-10: consolidated income statement EBIT/EBITDA
+FY26Q3_SMARTWORKS_AMBIT.pdf,EBITDA% Y2,0.666,AI-checked 2026-12-10: consolidated income statement EBIT/EBITDA
+FY26Q3_CHOLAFIN_AMBIT.pdf,Rev. Y1,16900,AI-checked 2026-12-10: estimates box
+FY26Q3_CHOLAFIN_AMBIT.pdf,Rev. Y2,20100,AI-checked 2026-12-10: estimates box
+FY26Q3_CHOLAFIN_AMBIT.pdf,Rev. Y3,23800,AI-checked 2026-12-10: estimates box
+FY26Q3_CHOLAFIN_AMBIT.pdf,Fwd Multiple,Excess return model,AI-checked 2026-12-10: estimates box
+FY26Q3_LICI_AMBIT.pdf,Fwd Multiple,Appraisal value (EV + NPV of VNB),AI-checked 2026-12-10

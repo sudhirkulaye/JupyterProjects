@@ -174,6 +174,41 @@ def sort_rows(ws):
     return moved
 
 
+def delete_rows(row_numbers, path=TRACKER_XLSX):
+    """Delete whole data rows (e.g. duplicates); rows below move up with their styles and g% formulas. Backs up first."""
+    if excel_is_open(path):
+        raise RuntimeError(f"{Path(path).name} is open in Excel (lock file found): close it and run again")
+    gone = set(row_numbers)
+    if not gone:
+        return None
+    bak = backup(path)
+    wb = openpyxl.load_workbook(path)
+    ws = wb[RECO_SHEET]
+    ncol, last = ws.max_column, ws.max_row
+    new = 1
+    for old in range(2, last + 1):
+        if old in gone:
+            continue
+        new += 1
+        if new == old:
+            continue
+        for c in range(1, ncol + 1):
+            src, dst = ws.cell(row=old, column=c), ws.cell(row=new, column=c)
+            v = src.value
+            if isinstance(v, str) and v.startswith("="):
+                v = re.sub(rf"(?<![A-Z0-9])([A-Z]{{1,3}}){old}(?![0-9])", rf"\g<1>{new}", v)
+            dst.value, dst._style = v, copy.copy(src._style)
+            dst.comment = copy.copy(src.comment) if src.comment else None
+        ws.row_dimensions[new].height = ws.row_dimensions[old].height
+    for r in range(new + 1, last + 1):
+        for c in range(1, ncol + 1):
+            cell = ws.cell(row=r, column=c)
+            cell.value, cell.comment = None, None
+            cell.fill = PatternFill()
+    _save(wb, path)
+    return bak
+
+
 def sort_sheet(path=TRACKER_XLSX):
     if excel_is_open(path):
         raise RuntimeError(f"{Path(path).name} is open in Excel (lock file found): close it and run again")
