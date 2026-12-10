@@ -17,6 +17,7 @@ from openpyxl.styles import PatternFill
 from openpyxl.utils import get_column_letter
 
 from config import BACKUP_DIR, RECO_SHEET, TRACKER_XLSX
+import revisions
 
 YELLOW = PatternFill(fill_type="solid", fgColor="FFFFFF00", bgColor="FFFFFF00")
 Y3_HEADERS = ["Rev. Y3", "EBIT Y3", "EBITDA% Y3", "EPS Y3"]
@@ -215,5 +216,6 @@ def sort_sheet(path=TRACKER_XLSX):
     bak = backup(path)
     wb = openpyxl.load_workbook(path)
     moved = sort_rows(wb[RECO_SHEET])
+    revisions.fill(wb[RECO_SHEET])          # revision column follows the new order
     _save(wb, path)
     return bak, moved
