@@ -256,3 +256,10 @@ FY27Q2_JPL_MOSL.pdf,EPS Y0,32.6,checked by hand against p67 P&L (table on p3 has
 FY27Q2_JPL_MOSL.pdf,EV/EBIT Y1,23.67,sheet kept (EBIT from p67)
 FY27Q2_JPL_MOSL.pdf,EV/EBIT Y2,17.70,sheet kept (EBIT from p67)
 FY27Q2_MEESHO_AMBIT.pdf,EV/EBIT Y2,-181.2,sheet kept: EBIT near zero
+FY27Q2_MAXHEALTH_MOSL_1.pdf,Fwd Multiple,SoTP (34x 12M-forward EV/EBITDA hospitals),"AI-checked 2026-12-10: SoTP, 34x hospitals, 25x lab, 10x EV/sales Max@Home"
+FY27Q2_GUJENERGY_MOSL_1.pdf,Fwd Multiple,SoTP (8x FY28E EV/EBITDA CGD),"AI-checked 2026-12-10: SoTP-based TP; CGD 8x, trading 4.5x FY28E EV/EBITDA"
+FY27Q2_AAVAS_MOSL_1.pdf,Fwd Multiple,1.3x Sep'28E P/B,AI-checked 2026-12-10: TP based on 1.3x Sep'28E BVPS
+FY27Q2_AAVAS_MOSL_1.pdf,EPS Y0,82.6,AI-checked 2026-12-10: FY26 actual as in MOSL's Oct report (snapshot rounds to 83)
+FY27Q2_COFORGE_MOSL_1.pdf,Fwd Multiple,35x Sep'28E P/E,AI-checked 2026-12-10: value COFORGE at 35x Sep'28E EPS
+FY27Q2_MARUTI_MOSL_1.pdf,Fwd Multiple,30x Dec'28E core EPS (+ cash),"AI-checked 2026-12-10: 30x Dec'28E core EPS and cash/sh of INR1,700"
+FY27Q2_SHOPERSTOP_MOSL_1.pdf,Fwd Multiple,15x Dec'28E pre-Ind AS EV/EBITDA,AI-checked 2026-12-10

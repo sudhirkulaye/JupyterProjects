@@ -168,6 +168,8 @@ def cmd_write(args):
     rows, held = [], []
     with open(out / "new_rows.csv", newline="", encoding="utf-8-sig") as f:
         for r in csv.DictReader(f):
+            if args.only and not any(r["file"].startswith(x.strip()) for x in args.only.split(",")):
+                continue
             fixes = ov.get(r["file"], [])
             status = r["status"]
             if any(x["field"] == "__skip" for x in fixes):
@@ -303,6 +305,7 @@ def main():
     w = sub.add_parser("write"); w.add_argument("--run", required=True); w.add_argument("--apply", action="store_true")
     w.add_argument("--y3", action="store_true"); w.add_argument("--source", action="store_true")
     w.add_argument("--include-flagged", action="store_true")
+    w.add_argument("--only", help="comma-separated report file stems (e.g. FY27Q2_MARUTI_MOSL_1); others are left out")
     x = sub.add_parser("fix"); x.add_argument("--run", required=True); x.add_argument("--apply", action="store_true")
     x.add_argument("--quarters", default="FY27Q2"); x.add_argument("--remapped", action="store_true")
     x.add_argument("--partial", action="store_true", help="held rows: fix only the fields their issues do not touch")
