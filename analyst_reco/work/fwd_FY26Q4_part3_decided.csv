@@ -1,0 +1,96 @@
+row,file,value,evidence
+2166,FY26Q4_SBICARD_AMBIT.pdf,3x FY28E P/B,implying 3x/17.7x FY28E BVPS/EPS
+2349,FY26Q4_AAVAS_AMBIT.pdf,Excess return model (implies 1.7x FY28E P/B),the stock is fairly valued at 13x/1.7x FY28E EPS/BVPS
+2334,FY26Q4_AAVAS_PL.pdf,,no valuation snippet; sheet and code blank
+2405,FY26Q4_APTUS_AMBIT.pdf,Excess return model (implies 2.1x FY28E P/B),Valuations appear fair at 2.1x FY28E BVPS
+2172,FY26Q4_BAJAJHFL_AMBIT.pdf,Excess return model,no TP multiple in snippet; 23x/2.7x is current valuation; sheet value kept
+2158,FY26Q4_CANFINHOME_AMBIT.pdf,Excess return model (implies 1.5x FY28E P/B),we find valuations attractive at ~10x/1.5x FY28E EPS/BVPS
+2173,FY26Q4_CANFINHOME_AXIS.pdf,1.9x FY28E BV,we value the stock at 1.9x FY28E BV to arrive at a target price
+2404,FY26Q4_HOMEFIRST_AMBIT.pdf,Excess return model,no TP multiple in snippet; ~16x/2.3x is current valuation; sheet value kept
+2439,FY26Q4_HOMEFIRST_PL.pdf,2.5x,no valuation snippet; sheet value kept
+2300,FY26Q4_INDIASHLTR_AMBIT.pdf,Excess return model,no TP multiple in snippet; sheet value kept
+2593,FY26Q4_LICHSGFIN_AMBIT.pdf,Excess return model,no TP multiple in snippet; sheet value kept
+2143,FY26Q4_PIRAMALFIN_MOSL.pdf,SoTP,"with a TP of INR2,220 (based on Mar'28E SoTP)"
+2510,FY26Q4_PIRAMALFIN_MOSL_1.pdf,SoTP,"with a TP of INR 2,325 (based on our Mar'28E SoTP)"
+2228,FY26Q4_BAJFINANCE_AMBIT.pdf,Excess return model,20x/3.6x FY28E EPS/BVPS is current valuation; no TP multiple in snippet
+2246,FY26Q4_BAJFINANCE_PL.pdf,4.1x,no valuation snippet; sheet value kept
+2212,FY26Q4_FIVESTAR_AMBIT.pdf,Excess return model (implies 1.5x FY28E P/B),we find valuations (1.5x FY28E BVPS) attractive
+2226,FY26Q4_IIFL_MOSL.pdf,SoTP,We have a BUY rating on the stock with a TP of INR600 (based on Mar'28E SoTP)
+2043,FY26Q4_JIOFIN_MOSL.pdf,SoTP,reiterate our BUY rating on the stock with a TP of INR315 (based on Mar'28E SoTP)
+2614,FY26Q4_MUTHOOTFIN_AMBIT.pdf,Excess return model (implies 2x FY28E P/B),Our fair value implies 2x FY28E BVPS
+2991,FY26Q4_MUTHOOTFIN_AMBIT_1.pdf,Excess RoE model,no TP multiple in snippet; sheet value kept
+2480,FY26Q4_NORTHARC_AMBIT.pdf,Excess return model,0.9x FY28 BV is current price; no TP multiple in snippet; sheet value kept
+2057,FY26Q4_360ONE_MOSL.pdf,SoTP (36x FY28E PAT ARR),valuing ARR at 36x FY28E PAT and TBR/other income at 20x FY28E PAT
+2520,FY26Q4_NUVAMA_MOSL.pdf,SoTP (implies 23x FY28E P/E),"based on SoTP valuations), implying an FY28E P/E of 23x"
+3003,FY26Q4_NUVAMA_MOSL_1.pdf,SoTP (implies 24x FY28E P/E),implying a target FY28E P/E multiple of 24x
+2462,FY26Q4_PRUDENT_MOSL.pdf,35x FY28E P/E,"We reiterate our Neutral rating with a TP of INR2,900 (based on 35x EPS FY28E)"
+2252,FY26Q4_LALPATHLAB_AMBIT.pdf,DCF,"using the DCF value methodology, wherein we have added NPV of profits till FY50E with the terminal value"
+2835,FY26Q4_METROPOLIS_AMBIT.pdf,DCF,no TP multiple in snippet; sheet value kept
+2989,FY26Q4_AGARWALEYE_MOSL_1.pdf,SoTP (25x EV/EBITDA surgical),"SoTP-based TP of INR610 (surgical at 25x, opticals at 15x, and pharmacy at 10x EV/EBITDA)"
+2789,FY26Q4_APOLLOHOSP_AMBIT.pdf,,no valuation basis in snippet; sheet and code blank
+3054,FY26Q4_APOLLOHOSP_MOSL_1.pdf,SoTP (30x EV/EBITDA hospital),"We value Apollo Hospitals on a Sum-of-the-Parts basis, assigning 30x EV/EBITDA to the Hospital business"
+2914,FY26Q4_FORTIS_AMBIT.pdf,DCF,no TP basis in snippet; 28x FY27E EBITDA is trading multiple; code says DCF
+2883,FY26Q4_FORTIS_PL.pdf,30x FY28E EV/EBITDA hospital,valuing at 30x EV/EBIDTA for hospital segment on FY28E
+2758,FY26Q4_HCG_AMBIT.pdf,DCF,no TP multiple in snippet; sheet value kept
+2782,FY26Q4_HCG_PL.pdf,22x FY28E EV/EBITDA,valuing at 22x on FY28E EV/EBITDA
+2974,FY26Q4_KIMS_AMBIT.pdf,DCF,no TP multiple in snippet; sheet value kept
+2796,FY26Q4_MAXHEALTH_AMBIT.pdf,DCF,no TP multiple in snippet; sheet value kept
+2685,FY26Q4_MEDANTA_PL.pdf,27x FY28E EV/EBITDA,valuing at 27x EV/EBITDA on FY28E
+2972,FY26Q4_NH_AMBIT.pdf,DCF,no TP multiple in snippet; sheet value kept
+2862,FY26Q4_AUROPHARMA_PL.pdf,17x FY28E P/E,valuing at 17x FY28E EPS
+2562,FY26Q4_CIPLA_AMBIT.pdf,DCF,no TP multiple in snippet; sheet value kept
+2557,FY26Q4_DRREDDY_AMBIT.pdf,DCF,no TP multiple in snippet; sheet value kept
+3059,FY26Q4_DRREDDY_MOSL_1.pdf,,no valuation snippet; sheet and code blank
+2971,FY26Q4_ERIS_AMBIT.pdf,DCF,no TP multiple in snippet; sheet value kept
+2783,FY26Q4_ERIS_PL.pdf,17x FY28E EV/EBITDA,valuing at 17x EV/EBITDA on FY28E
+2951,FY26Q4_GLAND_AMBIT.pdf,DCF,no TP multiple in snippet; sheet value kept
+2957,FY26Q4_IPCALAB_MOSL.pdf,28x 12-month forward P/E,"We value IPCA at 28x 12-month forward earnings basis to arrive at a TP of INR1,730"
+2975,FY26Q4_IPCALAB_PL.pdf,28x FY28E P/E,valuing at 28x P/E on FY28E
+2423,FY26Q4_LUPIN_AMBIT.pdf,DCF,no TP multiple in snippet; sheet value kept
+2973,FY26Q4_MANKIND_AMBIT.pdf,DCF,no TP multiple in snippet; sheet value kept
+2939,FY26Q4_NATCOPHARM_AMBIT.pdf,DCF,no TP multiple in snippet; sheet value kept
+2942,FY26Q4_RUBICON_MOSL.pdf,,no valuation snippet; sheet and code blank
+2949,FY26Q4_SENORES_AMBIT.pdf,DCF,no TP multiple in snippet; sheet value kept
+2836,FY26Q4_SUNPHARMA_AMBIT.pdf,DCF,no TP multiple in snippet; sheet value kept
+2864,FY26Q4_SUNPHARMA_PL.pdf,23x FY28E combined entity EPS,no valuation snippet; sheet value kept
+2865,FY26Q4_TORNTPHARM_PL.pdf,26x FY28E EV/EBITDA combined entity,valuing at 26x EV/EBITDA on FY28E for combined entity
+2745,FY26Q4_BEL_PL.pdf,40x Mar'28E,no valuation snippet; sheet value kept
+2649,FY26Q4_HAL_PL.pdf,PE of 35x Mar'28E,no valuation snippet; sheet value kept
+2485,FY26Q4_ABB_AMBIT.pdf,DCF,no TP multiple in snippet; sheet value kept
+2470,FY26Q4_ABB_PL.pdf,P/E of 56x Jun'28E,no valuation snippet; sheet value kept
+2377,FY26Q4_CGPOWER_AMBIT.pdf,DCF,no TP multiple in snippet; sheet value kept
+2351,FY26Q4_CGPOWER_MOSL.pdf,SoTP (58x power systems),We ascribe a 58x multiple for the power systems business
+2658,FY26Q4_ENRIN_AMBIT.pdf,DCF,no TP multiple in snippet; sheet value kept
+2653,FY26Q4_ENRIN_PL.pdf,PE of 55x Mar'28E,no valuation snippet; sheet value kept
+2718,FY26Q4_GVT&D_AMBIT.pdf,DCF,no TP multiple in snippet; sheet value kept
+2748,FY26Q4_GVT&D_PL.pdf,PE of 65x Mar'28E,no valuation snippet; sheet value kept
+2888,FY26Q4_POWERINDIA_MOSL_1.pdf,60x Jun'28E P/E,"We reiterate our Neutral rating with a TP of INR32,000 based on 60x Jun'28E earnings"
+2899,FY26Q4_POWERINDIA_PL.pdf,P/E of 65x Mar'28E,no TP basis in snippet; 109.1x/76.0x is trading multiple; sheet value kept
+3012,FY26Q4_SCHNEIDER_AMBIT.pdf,DCF,no valuation snippet; sheet value kept
+2934,FY26Q4_SIEMENS_PL.pdf,PE of 51x Mar'28E,no TP basis in snippet; 63.2x/52.8x is trading multiple; sheet value kept
+2369,FY26Q4_VOLTAMP_PL.pdf,P/E of 26x Mar'28E,no valuation snippet; sheet value kept
+2963,FY26Q4_BEML_PL.pdf,PE multiple of 27x Mar'28E,no valuation snippet; sheet value kept
+2307,FY26Q4_BHEL_PL.pdf,PE of 23x Mar'28E,no valuation snippet; sheet value kept
+2823,FY26Q4_ENGINERSIN_PL.pdf,SoTP (22x Mar'28E P/E consultancy),valuing the Consultancy/Turnkey segments at a PE of 22x/10x Mar'28E
+2523,FY26Q4_GRINFRA_MOSL.pdf,SoTP,no multiple in snippet; SoTP sheet value kept
+2771,FY26Q4_IRB_MOSL.pdf,SoTP,We reiterate our BUY rating with an SoTP-based revised TP of INR27
+2866,FY26Q4_IRCON_PL.pdf,SoTP,revise our SOTP-based target price to INR136/share
+2689,FY26Q4_KEC_PL.pdf,PE of 14x Mar'28E,no valuation snippet; sheet value kept
+2959,FY26Q4_KNRCON_MOSL.pdf,SoTP,no multiple in snippet; SoTP sheet value kept
+2976,FY26Q4_KNRCON_PL.pdf,SoTP,revised SoTP-based target price of INR 119/share; 18x FY28E EPS is trading multiple
+3015,FY26Q4_KPIL_AMBIT.pdf,17.2x FY28E EPC,no valuation snippet; sheet value kept
+2631,FY26Q4_KPIL_MOSL.pdf,SoTP (18x Jun'28E core P/E),valuing the core business at 18x Jun'28E EPS
+2652,FY26Q4_KPIL_PL.pdf,SoTP (16x Mar'28E core P/E),valuing the core business at a PE of 16x Mar'28E
+2343,FY26Q4_LT_MOSL.pdf,SoTP (25x two-year forward core P/E),based on 25x two-year forward earnings for core business
+2368,FY26Q4_LT_PL.pdf,SoTP (22x Mar'28E core P/E),valuing the core business at a P/E of 22x Mar'28E
+2746,FY26Q4_PNCINFRA_PL.pdf,SoTP,We retain BUY with SOTP based TP of INR253; ~11x FY28E EPS is trading multiple
+2901,FY26Q4_RVNL_PL.pdf,SoTP,We maintain SELL with a revised SOTP-based target price of INR 165/share
+2442,FY26Q4_THERMAX_PL.pdf,SoTP (39x Mar'28E P/E Green Solutions),Green Solutions) at a PE of 39x Mar'28E (37x Sep'27E)
+2728,FY26Q4_ASTRAL_MOSL.pdf,SoTP (50x FY28E P/E),premised on 50x FY28E EPS
+2710,FY26Q4_ASTRAL_PL.pdf,DCF,"Maintain BUY rating with revised DCF-based TP of Rs1,813"
+2648,FY26Q4_CARBORUNIV_PL.pdf,SoTP (33x Mar'28E abrasives),valuing Abrasives/Ceramics/Electrominerals at 33x/40x/15x Mar'28E
+2996,FY26Q4_CUMMINSIND_MOSL_1.pdf,Average of 45x Sep'28E P/E and DCF,average of 45x P/E and DCF on Sep'28 estimates
+2964,FY26Q4_CUMMINSIND_PL.pdf,PE of 45x Mar'28E,no valuation snippet; sheet value kept
+2965,FY26Q4_ELGIEQUIP_PL.pdf,PE of 35x Mar'28E,no valuation snippet; sheet value kept
+2468,FY26Q4_GRINDWELL_PL.pdf,PE of 38x Mar'28E,no valuation snippet; sheet value kept
+2966,FY26Q4_INGERRAND_PL.pdf,PE 42x Mar'28E,no valuation snippet; sheet value kept
