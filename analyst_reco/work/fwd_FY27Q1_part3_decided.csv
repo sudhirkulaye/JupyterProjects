@@ -1,0 +1,115 @@
+row,file,value,evidence
+4119,FY27Q1_PAYTM_AMBIT.pdf,61.4x FY28E EV/EBITDA,"TP ₹2,100 implies 61.4x FY28E EV/EBITDA vs 50x currently"
+3743,FY27Q1_POLICYBZR_AMBIT.pdf,DCF,"DCF-based TP increases to Rs2,305 (vs Rs2,260)"
+3707,FY27Q1_POLICYBZR_MOSL.pdf,DCF (implies 49x FY28E EV/EBITDA),"TP of INR1,820 (based on DCF valuation), implying FY28E EV/EBITDA of 49x"
+4143,FY27Q1_POLICYBZR_MOSL_1.pdf,,No snippet text and no sheet value
+3826,FY27Q1_PFC_MOSL.pdf,SoTP (1x Mar'28E P/BV PFC standalone),premised on a 1x target multiple for the PFC standalone business
+3289,FY27Q1_GODIGIT_AMBIT.pdf,DCF,No valuation basis in snippet; sheet value kept
+3118,FY27Q1_ICICIGI_AMBIT.pdf,24x FY28E EPS,No target basis stated; 24x/3.6x described as current valuation; sheet value kept
+4144,FY27Q1_NIVABUPA_MOSL_1.pdf,,No snippet text and no sheet value
+4006,FY27Q1_STARHEALTH_AMBIT.pdf,DCF,No target basis stated; 19.4x/2.7x described as current valuation; sheet value kept
+3110,FY27Q1_HDFCLIFE_AMBIT.pdf,NPV,No valuation basis in snippet; sheet value kept
+3121,FY27Q1_HDFCLIFE_PL.pdf,,No snippet text and no sheet value
+3326,FY27Q1_SBILIFE_AMBIT.pdf,Appraisal value methodology,No valuation basis in snippet; sheet value kept
+3342,FY27Q1_SBILIFE_PL.pdf,,No snippet text and no sheet value
+3426,FY27Q1_CHOLAFIN_AMBIT.pdf,Excess RoE model,No valuation basis in snippet; sheet value kept
+3457,FY27Q1_CHOLAFIN_PL.pdf,P/ABV multiple of 3.8x,No snippet text; sheet value kept
+3112,FY27Q1_HDBFS_AMBIT.pdf,2.3x FY28E BVPS,No target basis stated; 2.3x/16.6x described as current valuation; sheet value kept
+3216,FY27Q1_M&MFIN_AMBIT.pdf,excess RoE model,No target basis stated; 1.7x/15.4x described as current valuation; sheet value kept
+3243,FY27Q1_M&MFIN_PL.pdf,SoTP (1.5x FY28E P/ABV standalone),We value the standalone business of MMFS at 1.5x FY28E P/ABV
+3328,FY27Q1_SHRIRAMFIN_AMBIT.pdf,Excess RoE model,No valuation basis in snippet; sheet value kept
+3691,FY27Q1_SUNDARMFIN_PL.pdf,2.7x ABV,"We value SUF's standalone business at INR4,149 (2.7x ABV"
+3428,FY27Q1_TATACAP_AMBIT.pdf,SoTP,No valuation multiple in snippet; sheet value kept
+3327,FY27Q1_SBICARD_AMBIT.pdf,2.7x FY28E P/B,"Maintain SELL, with revised TP to Rs600 (from Rs650) at 2.7x/17.2x FY28E BV/EPS"
+3218,FY27Q1_AAVAS_AMBIT.pdf,1.8x FY28E EPS,No target basis stated; 1.8x/14.5x described as fair valuation; sheet value kept
+3236,FY27Q1_AAVAS_PL.pdf,,No snippet text and no sheet value
+3602,FY27Q1_APTUS_AMBIT.pdf,Excess return model (implies 2x FY28E P/B),RoE (FY26-26E) is fully captured at 2x FY28E BVPS
+3613,FY27Q1_APTUS_AXIS.pdf,2.4x FY28E ABV,we value Aptus at 2.4x FY28E ABV to arrive at a target price of Rs 325/share
+3201,FY27Q1_CANFINHOME_AXIS.pdf,1.8x FY28E BV,"we value the stock at 1.8x FY28E BV to arrive at a target price of Rs 1,100/share"
+3204,FY27Q1_CANFINHOME_PL.pdf,1.8x Mar-28E,No snippet text; sheet value kept
+3461,FY27Q1_HOMEFIRST_PL.pdf,,No snippet text and no sheet value
+3819,FY27Q1_INDIASHLTR_AMBIT.pdf,Excess earnings model,No valuation basis in snippet; sheet value kept
+3128,FY27Q1_PIRAMALFIN_MOSL.pdf,SoTP,"TP of INR2,620 (based on Mar'28E SoTP)"
+4173,FY27Q1_PIRAMALFIN_MOSL_1.pdf,SoTP,"TP of INR2,480, based on our Mar'28E SoTP valuation"
+3553,FY27Q1_BAJFINANCE_PL.pdf,,No snippet text and no sheet value
+3249,FY27Q1_IIFL_MOSL.pdf,SoTP,TP of INR700 (based on Mar'28E SoTP)
+3127,FY27Q1_JIOFIN_MOSL.pdf,SoTP,TP of INR315 (based on Mar'28E SoTP)
+3607,FY27Q1_MUTHOOTFIN_AMBIT.pdf,Excess RoE model,No valuation basis in snippet; sheet value kept
+3388,FY27Q1_NORTHARC_AMBIT.pdf,Excess RoE model,No target basis stated; 0.9x FY28 BVPS described as current valuation; sheet value kept
+3352,FY27Q1_SBFC_AMBIT.pdf,DCF,No target basis stated; 2x FY28E BVPS is a peer comparison; sheet value kept
+3116,FY27Q1_360ONE_MOSL.pdf,SoTP (36x FY28E PAT ARR),valuing ARR at 36x FY28E PAT and TBR/other income at 20x FY28E PAT
+3574,FY27Q1_NUVAMA_MOSL.pdf,SoTP (23x FY28E P/E),"Reiterate BUY with a revised TP of INR2,100 (based on SoTP valuations), implying an FY28E P/E of 23x"
+3671,FY27Q1_AGARWALEYE_MOSL.pdf,SoTP (25x EV/EBITDA surgery),We value DAHL at 25x EV/EBITDA for the surgery business
+3964,FY27Q1_APOLLOHOSP_MOSL.pdf,SoTP (30x 12M forward EV/EBITDA hospital),"30x EV/EBITDA for the hospital business ... TP of INR10,160 on a 12-month roll-forward basis"
+3883,FY27Q1_FORTIS_AXIS.pdf,25x FY28E EV/EBITDA,based on a 25x EV/EBITDA multiple for FY28E
+3828,FY27Q1_FORTIS_MOSL.pdf,SOTP,No snippet text; sheet value kept
+4096,FY27Q1_FORTIS_MOSL_1.pdf,SoTP (30x 12M forward EV/EBITDA hospital),We continue to assign 30x/23x 12M forward EV/EBITDA to the company's hospital/diagnostics business
+3835,FY27Q1_FORTIS_PL.pdf,30x FY28E EV/EBITDA,valuing at 30x EV/EBITDA for hospital segment on FY28E
+3884,FY27Q1_HCG_AXIS.pdf,17.5x FY28E EV/EBITDA,We value the stock at 17.5x EV/EBITDA FY28E
+3994,FY27Q1_MAXHEALTH_MOSL.pdf,SoTP (33x 12M forward EV/EBITDA hospital),33x 12-month forward EV/EBITDA for hospital business
+4039,FY27Q1_MAXHEALTH_PL.pdf,30x FY28E EV/EBITDA,We ascribe 30x EV/EBITDA based on FY28E
+3631,FY27Q1_MEDANTA_AXIS.pdf,25x FY28E EV/EBITDA,based on a 25x EV/EBITDA multiple for FY28E
+3584,FY27Q1_MEDANTA_PL.pdf,28x FY28E EV/EBITDA,valuing at 28x EV/EBITDA on FY28E
+3681,FY27Q1_AARTIDRUGS_AXIS.pdf,PE 18x for FY28E,No valuation text in snippet; sheet value kept
+3875,FY27Q1_AKUMS_AMBIT.pdf,DCF,No valuation basis in snippet; sheet value kept
+4042,FY27Q1_ALKEM_AMBIT.pdf,DCF,No valuation basis in snippet; sheet value kept
+3785,FY27Q1_AUROPHARMA_AXIS.pdf,18x FY28E P/E,"We value the company at 18x P/E to arrive at a target price of Rs 1,600/share"
+3766,FY27Q1_AUROPHARMA_PL.pdf,18x FY28E P/E,valuing at 18x FY28E EPS
+3786,FY27Q1_BIOCON_AXIS.pdf,SOTP,No valuation text in snippet; sheet value kept
+3753,FY27Q1_BIOCON_MOSL.pdf,SoTP (22x EV/EBITDA biosimilars),We value BIOS on an SOTP basis (22x EVEBITDA for biosimilar business
+3287,FY27Q1_CIPLA_AMBIT.pdf,DCF (implies 22x FY28E P/E),"TP of Rs1,570, implying 22x FY28E PE"
+3315,FY27Q1_CIPLA_AXIS.pdf,PE 25x for FY28E Earnings,No valuation text in snippet; sheet value kept
+4082,FY27Q1_DIVISLAB_AMBIT.pdf,50x EV/EBITDA,No snippet text; sheet value kept
+3254,FY27Q1_DRREDDY_AMBIT.pdf,NPV,No valuation basis in snippet; sheet value kept (code says DCF)
+3276,FY27Q1_DRREDDY_AXIS.pdf,PE of 20x for FY28E Earnings,No valuation text in snippet; sheet value kept
+4338,FY27Q1_EMCURE_MOSL_1.pdf,28x 12M forward P/E,"We value Emcure at 28x 12-month forward earnings to arrive at a TP of INR2,330"
+3470,FY27Q1_ERIS_AMBIT.pdf,DCF,No valuation basis in snippet; sheet value kept
+3446,FY27Q1_ERIS_MOSL.pdf,25x 12M forward P/E,"We value ERIS at 25x 12M forward earnings to arrive at our TP of INR1,450"
+3510,FY27Q1_ERIS_PL.pdf,17x FY28E EV/EBITDA,valuing at 17x EV/EBITDA on FY28E
+3898,FY27Q1_GLAND_AMBIT.pdf,DCF,No valuation basis in snippet; sheet value kept
+3917,FY27Q1_GLAND_AXIS.pdf,PE 30x,No valuation text in snippet; sheet value kept
+4038,FY27Q1_IPCALAB_PL.pdf,30x FY28E P/E,valuing at 30x P/E on FY28E
+3844,FY27Q1_LUPIN_AMBIT.pdf,DCF,No valuation basis in snippet; sheet value kept
+3530,FY27Q1_MANKIND_AMBIT.pdf,DCF,We value Mankind using the DCF value methodology
+4043,FY27Q1_NATCOPHARM_AMBIT.pdf,DCF,No valuation basis in snippet; sheet value kept
+3497,FY27Q1_PPLPHARMA_MOSL.pdf,SoTP (23x 12M forward EV/EBITDA CDMO),23x EV/EBITDA for the CDMO business on a 12M forward basis
+3390,FY27Q1_SENORES_AMBIT.pdf,DCF,No valuation basis in snippet; sheet value kept
+3605,FY27Q1_SUNPHARMA_AMBIT.pdf,DCF,No valuation basis in snippet; sheet value kept
+3640,FY27Q1_SUNPHARMA_PL.pdf,25x FY28E combined entity EPS,No snippet text; sheet value kept
+3560,FY27Q1_TORNTPHARM_PL.pdf,28x FY28E EV/EBITDA,valuing at 28x EV/EBITDA on FY28E for combined entity
+3996,FY27Q1_BDL_MOSL.pdf,42x Sep'28E P/E,based on 42x Sep'28E earnings
+3413,FY27Q1_BEL_PL.pdf,PE of 40x Mar'28E,No snippet text; sheet value kept
+3982,FY27Q1_HAL_PL.pdf,PE of 36x Mar'28E,No snippet text; sheet value kept
+4083,FY27Q1_ADANIENT_MOSL.pdf,SoTP,"initiate coverage on AEL with a BUY rating and an SoTP-based TP of INR3,880"
+4108,FY27Q1_ADANIENT_MOSL_1.pdf,SoTP,"maintain our BUY rating on AEL with an SoTP-based TP of INR3,880"
+3604,FY27Q1_ABB_AMBIT.pdf,DCF,No valuation basis in snippet; sheet value kept
+3570,FY27Q1_ABB_MOSL.pdf,55x Sep'28E P/E,"We reiterate our Neutral rating on the stock with a TP of INR6,700, implying 55x P/E Sep'28 estimates"
+3597,FY27Q1_ABB_PL.pdf,P/E of 58x Jun'28E,No snippet text; sheet value kept
+3349,FY27Q1_CGPOWER_AMBIT.pdf,SoTP,No valuation basis in snippet; sheet value kept
+3305,FY27Q1_CGPOWER_MOSL.pdf,SoTP (58x power systems business),We ascribe a 58x multiple for the power systems business
+4094,FY27Q1_CGPOWER_MOSL_1.pdf,SoTP (58x power systems business),We ascribe a 58x multiple for the power systems business
+3843,FY27Q1_ENRIN_AMBIT.pdf,DCF,No snippet text; sheet value kept
+3747,FY27Q1_ENRIN_MOSL.pdf,55x Sep'28E P/E,based on roll-forward to 55x Sep'28E earnings
+3817,FY27Q1_ENRIN_PL.pdf,PE of 55x Mar'28E,No snippet text; sheet value kept
+3845,FY27Q1_GVT&D_AMBIT.pdf,DCF,No valuation basis in snippet; sheet value kept
+3836,FY27Q1_GVT&D_PL.pdf,PE of 65x Mar'28E,No snippet text; sheet value kept
+3701,FY27Q1_INOXINDIA_AMBIT.pdf,DCF,We use a three-stage DCF-based model to arrive at our fair value
+3847,FY27Q1_POWERINDIA_AMBIT.pdf,DCF,"We use DCF to arrive at our TP of Rs31,500/sh"
+3796,FY27Q1_POWERINDIA_MOSL.pdf,60x Dec'28E,No snippet text; sheet value kept
+3840,FY27Q1_POWERINDIA_PL.pdf,P/E of 65x,No target basis stated; 86.8x/62.3x described as trading P/E; sheet value kept
+3952,FY27Q1_SIEMENS_PL.pdf,PE of 51x Mar'28E,No target basis stated; 71.9x/53.4x described as trading P/E; sheet value kept
+3598,FY27Q1_VOLTAMP_PL.pdf,P/E of 27x Mar'28E,No snippet text; sheet value kept
+3576,FY27Q1_VTL_MOSL.pdf,11x FY28E EV/EBITDA,No valuation text in snippet; sheet value kept
+4057,FY27Q1_AHLUCONT_PL.pdf,15x revised EPS,No snippet text; sheet value kept
+3980,FY27Q1_BEML_PL.pdf,PE multiple of 27x Mar'28E,No snippet text; sheet value kept
+3143,FY27Q1_BHEL_PL.pdf,PE of 25x Mar'28E,No snippet text; sheet value kept
+3918,FY27Q1_DBL_PL.pdf,SoTP (10x FY28E P/E EPC),"value the standalone FY28E EPC business at 10x PER, coal MDO at 4.5x FY28E EV/EBITDA"
+4032,FY27Q1_ENGINERSIN_PL.pdf,SoTP,We thus arrive at a SoTP-derived TP of Rs294 (Rs271 earlier)
+3806,FY27Q1_GRINFRA_MOSL.pdf,SoTP,No multiple in snippet; sheet value kept
+3498,FY27Q1_IRB_MOSL.pdf,SoTP,reiterate our BUY rating with an SoTP-based TP of INR25
+3984,FY27Q1_IRCON_PL.pdf,SoTP,Maintain SOTP-based target price at INR136/share and HOLD rating
+3949,FY27Q1_KEC_PL.pdf,PE of 14x Mar'28E,No snippet text; sheet value kept
+4011,FY27Q1_KNRCON_AMBIT.pdf,SoTP (implies 11.6x FY28E core PAT),Our TP of Rs128 (unchanged) implies 11.6x FY28E core PAT vs 13.3x at CMP
+4005,FY27Q1_KNRCON_MOSL.pdf,SoTP,We reiterate our Neutral rating on the stock with our SoTP-based TP of INR140
+4035,FY27Q1_KNRCON_PL.pdf,SoTP,We maintain our HOLD rating with a SoTP-based target price of INR 126/share
+3928,FY27Q1_KPIL_AMBIT.pdf,17.5x FY28E EPC,No valuation basis in snippet; sheet value kept

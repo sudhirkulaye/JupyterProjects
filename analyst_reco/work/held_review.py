@@ -43,7 +43,7 @@ def review(run, quarter="FY27Q2"):
 
 
 if __name__ == "__main__":
-    res = review(sys.argv[1])
+    res = review(sys.argv[1], *[a for a in sys.argv[2:3] if a.startswith("FY")])
     c = Counter()
     for r, st in res:
         kinds = {s for s, *_ in st.values()}
