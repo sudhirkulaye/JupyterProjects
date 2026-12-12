@@ -11,6 +11,7 @@ multiplier = what a close before the ex-date is multiplied by:
   Consolidation from Rs X to Rs Y                   Y / X             Re 1 -> Rs 10 -> 10
 """
 import csv
+import math
 import re
 import time
 from datetime import date, datetime, timedelta
@@ -35,29 +36,56 @@ FACE = re.compile(r"(split|sub-?division|consolidation).*?from\s+(?:rs\.?|re\.?|
                   r"to\s+(?:rs\.?|re\.?|inr)?\s*([\d.]+)", re.I)
 
 
-def parse(subject):
-    """(multiplier as Fraction, note for stock_split_probability) or (None, reason)."""
+def _num(x):
+    return int(x) if x == int(x) else float(x)
+
+
+def _split_note(old, new):
+    return f"Stock Split Ratio {_num(new)}:{_num(old)}" if new < old else f"Consolidation {_num(old)}:{_num(new)}"
+
+
+def candidates(subject):
+    """Every reading of the subject as (multiplier, note), the literal one first. Each ratio is also read the
+    other way round (Bonus 1:2 as 2:1, a split's from/to swapped), because NSE text is sometimes entered that way;
+    the price gap on the ex-date decides (choose)."""
     if NOT_EQUITY.search(subject):
-        return None, "not equity shares"
-    mult, notes = Fraction(1), []
+        return []
+    parts = []
     for part in re.split(r"\s+/\s+|;|\band\b(?=\s*(?:bonus|face|split|consol))", subject, flags=re.I):
         b = BONUS.search(part)
         if b:
             a, held = int(b.group(1)), int(b.group(2))
             if a and held:
-                mult *= Fraction(held, a + held)
-                notes.append(f"Bonus {a}:{held}")
+                parts.append([(Fraction(held, a + held), f"Bonus {a}:{held}"),
+                              (Fraction(a, a + held), f"Bonus {held}:{a}")])
             continue
         f = FACE.search(part)
         if f:
             old, new = Fraction(f.group(2)), Fraction(f.group(3))
             if old and new and old != new:
-                mult *= new / old
-                o, n = (int(x) if x == int(x) else float(x) for x in (old, new))
-                notes.append(f"Stock Split Ratio {n}:{o}" if new < old else f"Consolidation {o}:{n}")
-    if mult == 1:
-        return None, "no ratio found"
-    return mult, " & ".join(notes)
+                parts.append([(new / old, _split_note(old, new)), (old / new, _split_note(new, old))])
+    out = [(Fraction(1), [])]
+    for readings in parts:
+        out = [(m * pm, notes + [pn]) for m, notes in out for pm, pn in readings]
+    seen, res = set(), []
+    for m, notes in out:
+        if m != 1 and m not in seen:
+            seen.add(m)
+            res.append((m, " & ".join(notes)))
+    return res
+
+
+def choose(cands, move):
+    """The reading whose multiplier best explains the raw ex-date price ratio `move` (close / previous close)."""
+    return min(cands, key=lambda c: abs(math.log(move / float(c[0])))) if cands and move > 0 else None
+
+
+def parse(subject):
+    """(multiplier as Fraction, note for stock_split_probability) or (None, reason): the literal reading."""
+    if NOT_EQUITY.search(subject):
+        return None, "not equity shares"
+    c = candidates(subject)
+    return c[0] if c else (None, "no ratio found")
 
 
 def _session():
@@ -173,9 +201,14 @@ def events(rows):
         e["mult"] *= mult
         e["notes"].append(note)
         e["subjects"].append(r["subject"])
+        cs = candidates(r["subject"])
+        e["cands"] = [(m1 * m2, " & ".join(x for x in (n1, n2) if x)) for m1, n1 in e.get("cands", [(Fraction(1), "")])
+                      for m2, n2 in cs]
     out = []
     for e in by.values():
         if e["mult"] != 1:
             e["note"] = " & ".join(e["notes"])[:50]
+            lit = [c for c in e["cands"] if c[0] == e["mult"]][:1]
+            e["cands"] = lit + [c for c in e["cands"] if c[0] != e["mult"] and c[0] != 1]
             out.append(e)
     return sorted(out, key=lambda e: (e["ex_date"], e["symbol"]))

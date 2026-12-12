@@ -104,6 +104,8 @@ def main():
                  f"daily_data_s {ev['daily_todo']} rows", f"stock_analyst_reco {ev['reco_todo']} rows", flag]
         if ev["state"] == "pending" and row and row["processed"]:
             parts.append(f"NOTE: marked '{row['note']}' but prices were never adjusted")
+        if ev.get("nse_note"):
+            parts.append(f"NSE text says '{ev['nse_note']}', the price gap fits '{ev['note']}': used that")
         if ev["old_todo"]:
             parts.append(f"history under the old symbol {', '.join(ev['old_todo'])} to scale")
         if not ev.get("ticker"):
@@ -174,7 +176,11 @@ def main():
             after = [x for x in series if x[0] >= ex]
             if not before or not after:
                 continue
-            move = after[0][1] / before[-1][1] / float(e["mult"]) - 1
+            ratio = after[0][1] / before[-1][1]
+            best = nse.choose(e.get("cands") or [(e["mult"], e["note"])], ratio)
+            if best and best[0] != e["mult"]:
+                e = dict(e, mult=best[0], note=best[1])
+            move = ratio / float(e["mult"]) - 1
             if abs(move) > dbstate.MAX_DAY_MOVE:
                 skipped.append(f"{e['symbol']} {e['ex_date']} {e['note']} (ex-day move {move:+.0%})")
                 continue

@@ -15,6 +15,7 @@ import math
 from datetime import date, timedelta
 
 import db_config
+import nse
 
 TOL_SPLIT = 0.12      # |ln A - ln m| or |ln A| within this -> clearly one state
 TOL_ROW = 0.2         # daily_data_s / stock_analyst_reco row: |ln(price / old-basis level)| must be below this
@@ -108,10 +109,17 @@ def check_event(cur, ev, uni, ssp):
     applied_d = close_d / raw_d if n_row else 1.0
     a = (close_p / prev_d) / applied_d
     move = raw_d / prev_d                         # raw price change on the ex-date, as traded
+    best = nse.choose(ev.get("cands") or [(ev["mult"], ev["note"])], move)
+    if best and best[0] != ev["mult"]:               # NSE text read the other way fits the price gap better
+        ev["nse_note"], ev["mult"], ev["note"] = ev["note"], best[0], best[1][:50]
+        m = float(ev["mult"])
     ev.update(D=D, P=P, A=a, raw_close_d=raw_d, raw_prev_d=prev_d, raw_move=move - 1, day_move=move / m - 1)
     la, lm = math.log(a), math.log(m)
+    clean = snap(move)                                # the clean ratio the price gap itself points to
     if abs(ev["day_move"]) > MAX_DAY_MOVE:
-        ev["state"] = "ratio does not explain the price gap"
+        ev["state"] = "ratio does not explain the price gap" + (f" (gap looks like x{clean:.4g})" if clean else "")
+    elif clean and abs(math.log(clean / m)) > 0.01 and abs(math.log(move / clean)) < abs(math.log(move / m)) - 0.1:
+        ev["state"] = f"NSE ratio x{m:.4g} does not match the price gap (looks like x{clean:.4g})"
     elif abs(la) < TOL_SPLIT:
         ev["state"] = "pending"
     elif abs(la - lm) < TOL_SPLIT:
