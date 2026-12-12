@@ -53,6 +53,9 @@ def get_connection(**kwargs):
     import pymysql
     p = get_db_params()
     kwargs.setdefault("autocommit", True)
+    # No SSL, like the site (useSSL=false): older MySQL servers offer TLS versions newer Pythons refuse
+    # ("SSL: WRONG_VERSION_NUMBER"), and the database is on this laptop anyway.
+    kwargs.setdefault("ssl_disabled", True)
     return pymysql.connect(host=p["host"], port=p["port"], user=p["user"], password=p["password"],
                            database=p["database"], **kwargs)
 
@@ -64,7 +67,9 @@ def get_engine(**kwargs):
     p = get_db_params()
     url = URL.create("mysql+pymysql", username=p["user"], password=p["password"],
                      host=p["host"], port=p["port"], database=p["database"])
-    return create_engine(url, **kwargs)
+    connect_args = kwargs.pop("connect_args", {})
+    connect_args.setdefault("ssl_disabled", True)  # same reason as get_connection
+    return create_engine(url, connect_args=connect_args, **kwargs)
 
 
 def set_password(password):
