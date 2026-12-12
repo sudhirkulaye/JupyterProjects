@@ -4,6 +4,7 @@
                                        stock_split_probability rows -> BonusSplitIPO\\scripts\\<time>_split_bonus.sql
                                        and a report; AnalystViewTracker.xlsx changes listed, not written
     python run.py --excel-apply        also rescale AnalystViewTracker.xlsx (backup first; Excel must be closed)
+    python run.py --yahoo-apply        also rescale the Yahoo WeeklyConsensus CSVs (backup in YahooConsensus\\Old)
     python run.py --since 2016-01-01   check events from that date (an audit of older history)
     python run.py --full-history       re-download NSE events from 2021 (done automatically the first time)
     python run.py --no-fetch           use the cached NSE events (nseindia.com unreachable)
@@ -22,6 +23,7 @@ import dbstate
 import excel_adjust
 import nse
 import sqlgen
+import yahoo_adjust
 
 HERE = Path(__file__).resolve().parent
 
@@ -41,7 +43,8 @@ def main():
     ap.add_argument("--full-history", action="store_true")
     ap.add_argument("--no-fetch", action="store_true")
     ap.add_argument("--excel-apply", action="store_true", help="write AnalystViewTracker.xlsx")
-    ap.add_argument("--no-excel", action="store_true", help="skip the AnalystViewTracker.xlsx check")
+    ap.add_argument("--yahoo-apply", action="store_true", help="write the WeeklyConsensus CSVs")
+    ap.add_argument("--no-excel", action="store_true", help="skip the AnalystViewTracker.xlsx and WeeklyConsensus checks")
     args = ap.parse_args()
 
     log = Report()
@@ -68,12 +71,14 @@ def main():
     db_label = "database {} on {}".format(*cur.fetchone())
     uni = dbstate.universe(cur)
     ssp = dbstate.split_rows(cur)
+    olds = dbstate.old_symbols(cur)
     window = [dict(e) for e in all_events if since.isoformat() <= e["ex_date"] <= date.today().isoformat()]
     log(f"{db_label}: {len(window)} NSE bonus/split events with ex-date {since} .. {date.today()}")
 
     todo, done, odd, matched = [], [], [], set()
     for ev in window:
         dbstate.check_event(cur, ev, uni, ssp)
+        ev["old_todo"] = dbstate.old_todo(cur, ev, olds.get(ev["symbol"], [])) if ev["state"] in ("pending", "done") else []
         if ev.get("D"):
             matched.add((ev["symbol"], ev["D"]))
         st = ev["state"]
@@ -81,7 +86,7 @@ def main():
             dbstate.count_secondary(cur, ev)
             row = ev.get("ssp")
             needs_flag = row is None or not row["processed"]
-            if st == "pending" or ev["daily_todo"] or ev["reco_todo"] or needs_flag:
+            if st == "pending" or ev["daily_todo"] or ev["reco_todo"] or needs_flag or ev["old_todo"]:
                 todo.append(ev)
             else:
                 done.append(ev)
@@ -99,6 +104,8 @@ def main():
                  f"daily_data_s {ev['daily_todo']} rows", f"stock_analyst_reco {ev['reco_todo']} rows", flag]
         if ev["state"] == "pending" and row and row["processed"]:
             parts.append(f"NOTE: marked '{row['note']}' but prices were never adjusted")
+        if ev["old_todo"]:
+            parts.append(f"history under the old symbol {', '.join(ev['old_todo'])} to scale")
         if not ev.get("ticker"):
             parts.append("not in stock_universe")
         log(f"  {ev['symbol']:<12} {ev['D']}  {ev['note']:<34} x{float(ev['mult']):.4g}  "
@@ -144,7 +151,7 @@ def main():
         log("\nNothing to fix in the database: no SQL script written.")
 
     # 4. AnalystViewTracker.xlsx
-    if not args.no_excel:
+    if not args.no_excel:   # AnalystViewTracker + WeeklyConsensus: rescaled on HPSpectre only, then copied
         log("")
         tick_of = {s: v[0].upper() for s, v in uni.items() if v[0]}
         symbol_of = {}
@@ -152,11 +159,12 @@ def main():
             if t not in symbol_of or s == t:   # prefer the symbol equal to the ticker
                 symbol_of[t] = s
         in_sheets = excel_adjust.sheet_tickers()
+        in_yahoo = yahoo_adjust.symbols()
         evs_all = [e for e in all_events if e["ex_date"] <= date.today().isoformat()
-                   and tick_of.get(e["symbol"], e["symbol"]) in in_sheets]
+                   and (tick_of.get(e["symbol"], e["symbol"]) in in_sheets or e["symbol"] in in_yahoo)]
         syms = {e["symbol"] for e in evs_all}
-        raw = dbstate.raw_closes(cur, syms, "2020-12-01")
-        by_ticker, skipped = {}, []
+        raw = dbstate.raw_closes(cur, syms, "2020-12-01", olds)
+        by_ticker, by_symbol, skipped = {}, {}, []
         for e in evs_all:
             series = raw.get(e["symbol"])
             ex = date.fromisoformat(e["ex_date"])
@@ -172,6 +180,7 @@ def main():
                 continue
             t = tick_of.get(e["symbol"], e["symbol"])
             by_ticker.setdefault(t, []).append((ex, float(e["mult"]), e["note"]))
+            by_symbol.setdefault(e["symbol"], []).append((ex, float(e["mult"]), e["note"]))
         try:
             changes, bak = excel_adjust.run(by_ticker, raw, symbol_of, args.excel_apply, log=log)
             for sheet, r, t, d, kind, k, cum, detail in changes:
@@ -189,10 +198,19 @@ def main():
         except Exception as e:
             log(f"AnalystViewTracker.xlsx not checked: {e}")
         if skipped:
-            log(f"  events left out of the sheet check (price gap does not fit): {'; '.join(skipped[:15])}")
+            log(f"  events left out of the file checks (price gap does not fit): {'; '.join(skipped[:15])}")
 
-    log("\nWeeklyConsensus CSVs are not changed: Admin > Process Yahoo Consensus already rescales TP/EPS history "
-        "for every stock_split_probability row whose note says Bonus/Split.")
+        # 5. Yahoo WeeklyConsensus CSVs
+        log("")
+        try:
+            ych, ybak = yahoo_adjust.run(by_symbol, raw, args.yahoo_apply, log=log)
+            for c in ych:
+                if c[5] != "adjust" or len(ych) <= 40:
+                    log(f"  {c[5]:<7} {c[0]} row {c[1]}: {c[2]} {c[3]} x{c[4]:.4g}  {c[6]}")
+            if not args.yahoo_apply and any(c[5] == "adjust" for c in ych):
+                log("  (not written: run with --yahoo-apply)")
+        except Exception as e:
+            log(f"WeeklyConsensus not checked: {e}")
     rep = base.with_name(base.name + "_report.txt")
     rep.write_text("\n".join(log.lines) + "\n", encoding="utf-8")
     print(f"report: {rep}")

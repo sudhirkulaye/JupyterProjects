@@ -42,6 +42,17 @@ def universe(cur):
     return out
 
 
+def old_symbols(cur):
+    """NSE symbol -> earlier symbols (stock_universe.ticker_old) whose price history continues under it."""
+    out = {}
+    for ticker, nse_code, old in _rows(cur, "SELECT ticker, nse_code, ticker_old FROM stock_universe "
+                                            "WHERE ticker_old IS NOT NULL AND ticker_old <> ''"):
+        olds = [o.strip().upper() for o in old.replace(";", ",").split(",") if o.strip()]
+        for sym in {(nse_code or ticker).upper(), ticker.upper()}:
+            out[sym] = [o for o in olds if o != sym]
+    return out
+
+
 def split_rows(cur):
     """stock_split_probability: (ticker, date) -> dict"""
     out = {}
@@ -111,6 +122,28 @@ def check_event(cur, ev, uni, ssp):
     return ev
 
 
+def rename_ratio(cur, new, old):
+    """Python twin of sqlgen.rename_expr: (old last close / new first prev close) / multiplier applied at new's first day."""
+    r = _rows(cur, "SELECT date, close_price, previous_close_price FROM nse_price_history WHERE nse_ticker = %s "
+                   "ORDER BY date LIMIT 2", (new,))
+    o = _rows(cur, "SELECT date, close_price FROM nse_price_history WHERE nse_ticker = %s ORDER BY date DESC LIMIT 1",
+              (old,))
+    if not r or not o or o[0][0] >= r[0][0] or not r[0][2] or not o[0][1]:
+        return None
+    applied_first = float(r[0][1]) / float(r[1][2]) if len(r) > 1 and r[1][2] else 1.0
+    return float(o[0][1]) / float(r[0][2]) / applied_first
+
+
+def old_todo(cur, ev, olds):
+    """Earlier symbols whose history still needs this event's multiplier (gap of exactly 1/m at the rename)."""
+    out = []
+    for o in olds:
+        r = rename_ratio(cur, ev["symbol"], o)
+        if r and abs(math.log(r) + math.log(float(ev["mult"]))) < TOL_SPLIT:
+            out.append(o)
+    return out
+
+
 def count_secondary(cur, ev):
     """Rows of daily_data_s / stock_analyst_reco before D still on the old basis (same test as the SQL)."""
     m = float(ev["mult"])
@@ -148,20 +181,32 @@ def holdings(cur, ticker):
     return out
 
 
-def raw_closes(cur, symbols, start):
+def raw_closes(cur, symbols, start, olds=None):
     """symbol -> sorted list of (date, raw close) from start: raw close of a day = next day's previous_close_price
-    (the latest day: its own close, which no later event has touched)."""
+    (the latest day: its own close, which no later event has touched). olds: symbol -> earlier symbols, whose rows
+    before the first row of the new symbol are joined in front (renamed stocks)."""
     out = {}
     if not symbols:
         return out
-    syms = sorted(symbols)
+    olds = olds or {}
+    syms = sorted(set(symbols) | {o for s in symbols for o in olds.get(s, [])})
     marks = ",".join(["%s"] * len(syms))
     rows = _rows(cur, f"SELECT nse_ticker, date, close_price, previous_close_price FROM nse_price_history "
                       f"WHERE nse_ticker IN ({marks}) AND date >= %s ORDER BY nse_ticker, date", (*syms, start))
     by = {}
     for s, d, c, p in rows:
         by.setdefault(s.upper(), []).append((d, float(c or 0), float(p or 0)))
-    for s, lst in by.items():
+    for s in symbols:
+        lst = by.get(s, [])
+        first = lst[0][0] if lst else None
+        for o in olds.get(s, []):
+            prev = [r for r in by.get(o, []) if first is None or r[0] < first]
+            if prev and lst and lst[0][2] > 0 and prev[-1][1] > 0:
+                gap = prev[-1][1] / lst[0][2]          # same stock: 1, or a clean ratio once adjusted
+                if abs(math.log(gap)) > 0.25 and snap(min(gap, 1 / gap)) is None:
+                    continue                           # a merger or another company: do not join
+            lst = prev + lst
+        lst.sort()
         series = []
         for i, (d, c, p) in enumerate(lst):
             raw = lst[i + 1][2] if i + 1 < len(lst) else c

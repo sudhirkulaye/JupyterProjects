@@ -16,6 +16,10 @@ or double-click `C:\MyDocuments\03Business\03DailyData\BonusSplitIPO\FixBonusSpl
 3. Writes `BonusSplitIPO\scripts\<yyyymmdd_hhmm>_split_bonus.sql` and `_report.txt`.
 4. Lists the `AnalystViewTracker.xlsx` rows (AnalystsReco, AnalystsRecoNew) whose price / target / EPS are on the
    old basis; `--excel-apply` rescales them (backup in `DBInsert\Backup_AnalystViewTracker\` first).
+5. Lists the Yahoo `WeeklyConsensus` CSV rows (weekly files + YahooConsensusHistory.csv) on the old basis;
+   `--yahoo-apply` rescales TP, EPS, Year Ago EPS and Current Price (changed files copied to `YahooConsensus\Old\` first).
+6. Renamed stocks (stock_universe.ticker_old, e.g. AKZOINDIA -> JSWDULUX): the history under the old symbol is
+   scaled too, guarded by the gap at the rename (it moves only while it is exactly 1/m away from the new symbol).
 
 ## Why running anything twice is harmless
 
@@ -29,9 +33,9 @@ or double-click `C:\MyDocuments\03Business\03DailyData\BonusSplitIPO\FixBonusSpl
   (multiplier it should carry) / (multiplier it carries), so a second run, or a run on the other laptop's copy,
   changes nothing. A row whose price fits neither basis is listed for review, not changed.
   `analyst_reco run.py fix` compares PDF numbers on the same basis (it multiplies them by `Adj. Factor`).
-- **WeeklyConsensus CSVs are not changed.** Admin > Process Yahoo Consensus already rescales the TP/EPS history for
-  every `stock_split_probability` row whose note says Bonus or Split; the script adds rows NSE reports that the
-  -30% EOD rule misses (for example Bonus 1:4) so those are rescaled too.
+- **WeeklyConsensus.** Each row's `Current Price` shows its basis (next to the raw NSE close of its date, or that
+  close times the multiplier), so only old-basis rows are scaled; a second run finds none. Admin > Process Yahoo
+  Consensus still works: its own rescaling only acts where it finds the split's TP/EPS jump, which is gone.
 
 Not changed (listed in the report when relevant): open/high/low prices (as before), `portfolio_holdings` /
 `wealth_details` quantity and rate, `stock_valuation`, `stock_pnl`, BSE-only stocks.
@@ -41,6 +45,7 @@ Not changed (listed in the report when relevant): open/high/low prices (as befor
 ```
 python run.py                    check + SQL script + Excel dry run
 python run.py --excel-apply      also rescale AnalystViewTracker.xlsx (Excel must be closed)
+python run.py --yahoo-apply      also rescale the WeeklyConsensus CSVs
 python run.py --since 2016-01-01 check older events (an audit; nse_price_history starts 2015-11-27)
 python run.py --no-fetch         use the cached NSE events
 python run.py --full-history     re-download NSE events from 2021
@@ -51,6 +56,7 @@ python run.py --full-history     re-download NSE events from 2021
 Each laptop has its own MySQL, so the SQL has to be run on both. Either run the bat on each laptop and run its
 script there, or run the same script in Workbench on both (it only fixes what is still on the old basis).
 The code (`JupyterProjects`), the bat and the NSE cache (`03DailyData\BonusSplitIPO`) travel with FileCopier;
-`AnalystViewTracker.xlsx` too (folder "Excels DBInsert"), so rescale it on one laptop and copy it.
+`AnalystViewTracker.xlsx` and WeeklyConsensus too, so (Sudhir, 2026-12-12) rescale them on HPSpectre only and
+copy them to the Redmi; on the Redmi only generate and run the SQL.
 Needs Python with `pymysql`, `requests`, `openpyxl` (same as EODProcess) and `DataBaseAccess\db_config.ini`.
 Paths are the same on both laptops; to change one, create `split_bonus.ini` here (see `config.py`).

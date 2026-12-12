@@ -26,6 +26,17 @@ def a_expr(sym, D, P):
             f"WHERE p.nse_ticker = {s} AND p.date = {p} AND d.nse_ticker = {s} AND d.date = {d})")
 
 
+def rename_expr(new, old):
+    """SQL scalar: multiplier applied to the old symbol's last close / the one applied to the new symbol's first
+    close (1 = consistent; 1/m = the new symbol was adjusted and the old history not)."""
+    n, o = q(new), q(old)
+    return (f"(SELECT (o.close_price / f.previous_close_price) / IFNULL((SELECT f.close_price / n.previous_close_price "
+            f"FROM nse_price_history n WHERE n.nse_ticker = {n} AND n.date = (SELECT MIN(x.date) FROM nse_price_history x "
+            f"WHERE x.nse_ticker = {n} AND x.date > f.date)), 1) FROM nse_price_history o, nse_price_history f "
+            f"WHERE o.nse_ticker = {o} AND o.date = (SELECT MAX(y.date) FROM nse_price_history y WHERE y.nse_ticker = {o}) "
+            f"AND f.nse_ticker = {n} AND f.date = (SELECT MIN(z.date) FROM nse_price_history z WHERE z.nse_ticker = {n}))")
+
+
 def _frac(m):
     return f"{m.numerator} / {m.denominator}"
 
@@ -44,6 +55,10 @@ def event_block(i, ev):
     lines.append(f"SET @go := IF(@a > 0 AND ABS(LN(@a)) < {TOL_NSE} AND ABS(LN(@a)) < ABS(LN(@a) - LN({f})), 1, 0);")
     lines.append(f"UPDATE nse_price_history SET close_price = close_price * {f} "
                  f"WHERE nse_ticker = {q(s)} AND date < {q(D)} AND @go = 1;")
+    for old in ev.get("old_todo", []):             # renamed stock: history under the earlier symbol moves too,
+        lines.append(f"SET @r := {rename_expr(s, old)};")   # while it is still 1/m away from the new symbol's
+        lines.append(f"UPDATE nse_price_history SET close_price = close_price * {f} "
+                     f"WHERE nse_ticker = {q(old)} AND date < {q(D)} AND ABS(LN(@r) + LN({f})) < {TOL_NSE};")
     if ev.get("ticker5"):
         lines.append(f"UPDATE daily_data_s a JOIN nse_price_history n ON n.nse_ticker = {q(s)} AND n.date = a.date "
                      f"SET a.cmp = a.cmp * {f} WHERE a.name = {q(ev['ticker5'])} AND a.date < {q(D)} AND a.cmp > 0 "
