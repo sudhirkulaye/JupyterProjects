@@ -1,0 +1,56 @@
+# split_bonus: fix bonus and split
+
+Replaces the manual routine (query `stock_split_probability` in `stock_split_bonus.sql`, look the stock up on NSE,
+work out the ratio, fill `StockSplits&Bonus.xlsx`, copy the generated UPDATEs). Say "fix bonus and split" to Claude,
+or double-click `C:\MyDocuments\03Business\03DailyData\BonusSplitIPO\FixBonusSplit.bat`.
+
+## What one run does
+
+1. Downloads NSE corporate actions (main board and SME) from nseindia.com: bonus, face-value split and
+   consolidation, plus demerger / rights for the report. Kept in `BonusSplitIPO\nse_corporate_actions.csv`
+   (all of 2021 onwards the first time, then the last 120 days each run).
+2. Checks every event of the last 120 days (`--since` for longer) against **this laptop's** MySQL, read-only:
+   is `nse_price_history.close_price` before the ex-date already on the new share basis? Are `daily_data_s.cmp`
+   and `stock_analyst_reco.cmp/target` rows still on the old basis? Is the `stock_split_probability` row there and
+   marked YES? It also lists drops in `stock_split_probability` that NSE does not explain (demerger, ETF, real fall).
+3. Writes `BonusSplitIPO\scripts\<yyyymmdd_hhmm>_split_bonus.sql` and `_report.txt`.
+4. Lists the `AnalystViewTracker.xlsx` rows (AnalystsReco, AnalystsRecoNew) whose price / target / EPS are on the
+   old basis; `--excel-apply` rescales them (backup in `DBInsert\Backup_AnalystViewTracker\` first).
+
+## Why running anything twice is harmless
+
+- **SQL.** `nse_price_history.previous_close_price` is never adjusted, so the script measures, per event, the
+  multiplier already applied to the close before the ex-date (`@a`). The UPDATE runs only while `@a` is 1 (old
+  basis); after it runs `@a` equals the ratio and the next run skips it. `daily_data_s` and `stock_analyst_reco`
+  rows are scaled one by one only while their price sits at the old-basis level next to the NSE close of that day
+  (a row with a wrong price far from both levels is left alone). Tested: the second and third runs change 0 rows.
+  The same script can be run on the other laptop's database: it fixes only what is still on the old basis there.
+- **Excel.** Each row's `Adj. Factor` column (far right) holds the multiplier already applied. A row is changed by
+  (multiplier it should carry) / (multiplier it carries), so a second run, or a run on the other laptop's copy,
+  changes nothing. A row whose price fits neither basis is listed for review, not changed.
+  `analyst_reco run.py fix` compares PDF numbers on the same basis (it multiplies them by `Adj. Factor`).
+- **WeeklyConsensus CSVs are not changed.** Admin > Process Yahoo Consensus already rescales the TP/EPS history for
+  every `stock_split_probability` row whose note says Bonus or Split; the script adds rows NSE reports that the
+  -30% EOD rule misses (for example Bonus 1:4) so those are rescaled too.
+
+Not changed (listed in the report when relevant): open/high/low prices (as before), `portfolio_holdings` /
+`wealth_details` quantity and rate, `stock_valuation`, `stock_pnl`, BSE-only stocks.
+
+## Commands
+
+```
+python run.py                    check + SQL script + Excel dry run
+python run.py --excel-apply      also rescale AnalystViewTracker.xlsx (Excel must be closed)
+python run.py --since 2016-01-01 check older events (an audit; nse_price_history starts 2015-11-27)
+python run.py --no-fetch         use the cached NSE events
+python run.py --full-history     re-download NSE events from 2021
+```
+
+## Both laptops (HPSpectre, REDMIBOOK15)
+
+Each laptop has its own MySQL, so the SQL has to be run on both. Either run the bat on each laptop and run its
+script there, or run the same script in Workbench on both (it only fixes what is still on the old basis).
+The code (`JupyterProjects`), the bat and the NSE cache (`03DailyData\BonusSplitIPO`) travel with FileCopier;
+`AnalystViewTracker.xlsx` too (folder "Excels DBInsert"), so rescale it on one laptop and copy it.
+Needs Python with `pymysql`, `requests`, `openpyxl` (same as EODProcess) and `DataBaseAccess\db_config.ini`.
+Paths are the same on both laptops; to change one, create `split_bonus.ini` here (see `config.py`).

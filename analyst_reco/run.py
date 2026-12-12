@@ -211,6 +211,8 @@ NO_TOUCH = ("Ticker", "Quarter", "Broker")
 
 
 FRONT = ("Date", "Price", "Reco", "Target", "Analysts Name", "Fwd Multiple")
+# per-share fields split_bonus rescales after a bonus / split ('Adj. Factor' column): PDF values are compared on that basis
+ADJUSTED = ("Price", "Target", "EPS Y0", "EPS Y1", "EPS Y2", "EPS Y3")
 
 
 def _implicated(issues):
@@ -256,6 +258,12 @@ def cmd_fix(args):
         for x in fixes:
             if not x["field"].startswith("__"):
                 pdf[x["field"]] = x["value"]
+        adj = _num(r["sheet"].get("Adj. Factor"))     # split/bonus multiplier applied by split_bonus
+        if adj and adj > 0 and abs(adj - 1) > 1e-9:
+            for fld in ADJUSTED:
+                v = _num(pdf.get(fld))
+                if v is not None:
+                    pdf[fld] = round(v * adj, 3)
         n = 0
         for fld in ROW_FIELDS:
             if fld in NO_TOUCH or fld in Y3_COLS.values():
