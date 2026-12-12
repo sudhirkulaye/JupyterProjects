@@ -176,7 +176,7 @@ def count_secondary(cur, ev):
 def _old_basis(ratio, target, m):
     """ratio = row price / nse close: closer to the old-basis level (target) than to the new one (target + ln m)."""
     lr = math.log(ratio)
-    return abs(lr - target) < min(TOL_ROW, abs(lr - target - math.log(m)))
+    return abs(lr - target) < min(TOL_ROW, abs(math.log(m)) / 3)   # same band as sqlgen.row_test
 
 
 def holdings(cur, ticker):

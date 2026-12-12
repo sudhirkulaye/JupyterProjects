@@ -3,11 +3,13 @@
 Every change is guarded by a test on the data, so the script can be run any number of times, on either laptop's
 database, and each price is scaled once:
   nse_price_history   @go = 1 only while the close before the ex-date is still on the old basis (see dbstate.py)
-  daily_data_s        a row is scaled only while its cmp sits at 1/m of the (adjusted) NSE close that day
-                      (within TOL_ROW in log terms, so a wrong cmp far from either basis is never touched)
+  daily_data_s        updated before the NSE closes: while @go = 1 a row is scaled if its cmp is at the NSE close;
+                      once NSE is done, only if its cmp still sits at 1/m of it. Same band both times (a third of
+                      the gap, at most TOL_ROW), so a row scaled once never passes again; far-off cmps stay as they are
   stock_analyst_reco  same test with the NSE close on or before the report date
   stock_split_probability  row added if missing; marked YES with the NSE note only if it was not YES already
 """
+import math
 from datetime import datetime
 
 from dbstate import TOL_ROW, TOL_SPLIT as TOL_NSE
@@ -41,6 +43,17 @@ def _frac(m):
     return f"{m.numerator} / {m.denominator}"
 
 
+def row_test(r, m):
+    """SQL test for a daily_data_s / stock_analyst_reco row, run BEFORE the NSE update of the same event.
+    While @go = 1 the old-basis rows sit at the NSE close (ratio 1); once NSE is done (@go = 0) they sit at 1/m
+    of it. Both tests use the same band (a third of the gap between the two bases, at most TOL_ROW), so a row
+    scaled on one run can never pass the test again on a later run."""
+    f, inv = _frac(m), f"{m.denominator} / {m.numerator}"
+    tight = f"{min(TOL_ROW, abs(math.log(float(m))) / 3):.4f}"
+    return (f"((@go = 1 AND ABS(LN({r})) < {tight}) OR "
+            f"(@go = 0 AND ABS(LN({r}) - LN({inv})) < {tight}))")
+
+
 def event_block(i, ev):
     m = ev["mult"]
     s, D = ev["symbol"], ev["D"]
@@ -53,22 +66,22 @@ def event_block(i, ev):
                  f"{ev['raw_prev_d']:.3f}, {pct:.4f}, 'NO', '');")
     lines.append(f"SET @a := {a_expr(s, D, ev['P'])};")
     lines.append(f"SET @go := IF(@a > 0 AND ABS(LN(@a)) < {TOL_NSE} AND ABS(LN(@a)) < ABS(LN(@a) - LN({f})), 1, 0);")
+    if ev.get("ticker5"):
+        lines.append(f"UPDATE daily_data_s a JOIN nse_price_history n ON n.nse_ticker = {q(s)} AND n.date = a.date "
+                     f"SET a.cmp = a.cmp * {f} WHERE a.name = {q(ev['ticker5'])} AND a.date < {q(D)} AND a.cmp > 0 "
+                     f"AND n.close_price > 0 AND {row_test('a.cmp / n.close_price', m)};")
+    if ev.get("ticker"):
+        near = (f"(SELECT n.close_price FROM nse_price_history n WHERE n.nse_ticker = {q(s)} AND n.date <= r.date "
+                f"ORDER BY n.date DESC LIMIT 1)")
+        lines.append(f"UPDATE stock_analyst_reco r SET r.cmp = r.cmp * {f}, r.target = r.target * {f} "
+                     f"WHERE r.ticker = {q(ev['ticker'])} AND r.date < {q(D)} AND r.cmp > 0 "
+                     f"AND {row_test('r.cmp / ' + near, m)};")
     lines.append(f"UPDATE nse_price_history SET close_price = close_price * {f} "
                  f"WHERE nse_ticker = {q(s)} AND date < {q(D)} AND @go = 1;")
     for old in ev.get("old_todo", []):             # renamed stock: history under the earlier symbol moves too,
         lines.append(f"SET @r := {rename_expr(s, old)};")   # while it is still 1/m away from the new symbol's
         lines.append(f"UPDATE nse_price_history SET close_price = close_price * {f} "
                      f"WHERE nse_ticker = {q(old)} AND date < {q(D)} AND ABS(LN(@r) + LN({f})) < {TOL_NSE};")
-    if ev.get("ticker5"):
-        lines.append(f"UPDATE daily_data_s a JOIN nse_price_history n ON n.nse_ticker = {q(s)} AND n.date = a.date "
-                     f"SET a.cmp = a.cmp * {f} WHERE a.name = {q(ev['ticker5'])} AND a.date < {q(D)} AND a.cmp > 0 "
-                     f"AND n.close_price > 0 AND ABS(LN(a.cmp / n.close_price) - LN({inv})) < LEAST({TOL_ROW}, ABS(LN(a.cmp / n.close_price)));")
-    if ev.get("ticker"):
-        near = (f"(SELECT n.close_price FROM nse_price_history n WHERE n.nse_ticker = {q(s)} AND n.date <= r.date "
-                f"ORDER BY n.date DESC LIMIT 1)")
-        lines.append(f"UPDATE stock_analyst_reco r SET r.cmp = r.cmp * {f}, r.target = r.target * {f} "
-                     f"WHERE r.ticker = {q(ev['ticker'])} AND r.date < {q(D)} AND r.cmp > 0 "
-                     f"AND ABS(LN(r.cmp / {near}) - LN({inv})) < LEAST({TOL_ROW}, ABS(LN(r.cmp / {near})));")
     lines.append(f"UPDATE stock_split_probability SET is_processed = 'YES', note = {q(ev['note'])} "
                  f"WHERE ticker = {q(s)} AND date = {q(D)} AND is_processed <> 'YES';")
     return "\n".join(lines)
