@@ -1,0 +1,50 @@
+# report_splitter
+
+Files the reports inside the daily AMBIT Insights / AMBIT Results Insights and MOSL Morning India PDFs.
+It replaces PdfSplitter + the AMBITReport/MOSLReport sheets of PropertyFileGenerator.xlsx + MOSLPDFExtractor
++ QuarterlyReportOrganizer for these two brokers. Run by Claude on request ("extract AMBIT / MOSL / both").
+
+## Where things go (Sudhir's rules)
+- Company report: `CompanyResearchReports\FYyyQn\<Industry>\FYyyQn_TICKER_BROKER.pdf`, later ones `_1`, `_2`...
+  Quarter = latest FYyyQn folder (a result for a newer quarter creates that folder). Industry = Sudhir's classification:
+  the ticker's group in `AnalystVeiwInsight.xlsx` ConsolidatedView (col B), mapped to a report folder by
+  `stock_universe_tool\broker_industry_map.FOLDER_TO_GROUP` (only folders that exist; TEXTILES -> FashionApparelRetail,
+  PACKAGING & PLASTICS -> OtherChemicals, see `universe.GROUP_FOLDER_EXTRA`). If that folder differs from the folder the
+  ticker was filed in last, the plan item is an `ask` (older files are never moved by this tool). With no group, or a
+  group with no folder, the last-filed folder is used (newest quarter first); a new ticker gets the folder most used by
+  its BSE-industry peers and is confirmed with Sudhir. Tickers are NSE symbols (BSE code only where there is no NSE symbol), from `stock_universe`.
+- Sector report: `Sector\<Folder>\YYYYMMDD_Name_BROKER[_n].pdf` (folder from the FolderStructure sheet + `rules.py`).
+- Economy / strategy: `MacroEconomy\YYYYMMDD_Name_BROKER[_n].pdf`. YYYYMMDD = the daily's date.
+- Never saved: AMBIT Ten Interesting Things, Fortnightly Channel Checks, Whatsupp (see `rules.py` EXCLUDE).
+- Never overwrites: the name gets the next free `_n` at apply time; a report already filed (same first page,
+  or identical download) is marked `exists` and skipped.
+
+## How each report is produced
+- AMBIT: pages split from the daily (index on page 1 -> start page by title; price-chart, disclaimer and
+  derivatives/flipbook insert pages left out). If page 1 links the entry to ambitresearch.co, the daily has only
+  an excerpt: in Sudhir's signed-in Chrome, open the ambitresearch.co dashboard and run the JS that `run.py browser`
+  prints (fetch with the page session, save via a download link -> `Downloads\RS_<file>.pdf`, no Save As dialog),
+  then `ingest`. Do not use the PDF viewer's download icon: it always asks where to save.
+  AMBIT stamps every download, so duplicates are spotted by content (page count + text), not by bytes.
+- MOSL: the page's link to ftp.motilaloswal.com is downloaded (no login; latest-dated link wins; PGnnn = page count
+  checked). Reports with no link (auto monthly volumes, 1-page EcoScope, Angel One business update) are split from
+  the daily; they are found from the page-1 "Other Updates" list.
+
+## Commands (python run.py ...)
+```
+plan ambit|mosl|both [--date 20261211]   build + print the plan (work/plans/<daily>.json); writes no report
+pages <daily part> [3-10]                page heads and links, to check a range
+set <plan> <id> ticker=X folder=Y name=Z pages=3-10 kind=skip|company|sector|macro source=split|download|browser
+apply <plan> [--ids 1,2]                 file all 'planned' items
+browser <plan>                           AMBIT links still to fetch in Chrome
+downloads --minutes 30                   PDFs Chrome just saved to Downloads
+ingest <plan> <id> <file>                copy a downloaded PDF to its place
+verify <plan>                            each output exists, page count, company name on page 1-2
+learn-aliases | refresh-universe         rebuild broker code -> ticker map / stock_universe cache
+```
+Statuses: planned, browser (needs Chrome), ask (Claude confirms with Sudhir), check (listed on page 1, pages not
+found), exists (already filed), skip (excluded), done, failed.
+
+## Work folder (not in git)
+`work/stock_universe.csv`, `work/aliases.json` (MSIL->MARUTI, KKC->CUMMINSIND...), `work/sector_map.json`,
+`work/plans/*.json`, `work/log.csv` (every file written).
