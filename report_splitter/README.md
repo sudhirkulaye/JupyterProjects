@@ -25,6 +25,11 @@ It replaces PdfSplitter + the AMBITReport/MOSLReport sheets of PropertyFileGener
   an excerpt: in Sudhir's signed-in Chrome, open the ambitresearch.co dashboard and run the JS that `run.py browser`
   prints (fetch with the page session, save via a download link -> `Downloads\RS_<file>.pdf`, no Save As dialog),
   then `ingest`. Do not use the PDF viewer's download icon: it always asks where to save.
+- AMBIT one-page inserts (Derivatives Insights, MF tracker, 10-minute flipbook, Activity tracker; pages marked
+  "PRIVATE & CONFIDENTIAL") are excerpts. The full PDFs are the "Click here for details" links in AMBIT's
+  "Ambit Insights <date>" email (Gmail). Each link is a datazoic tracker whose base64 `data` holds the real
+  `https://prismlinks-ambit.datazoic.com/ambit/prod/<uuid>.pdf`, which downloads without login. Save those full
+  PDFs under the planned names instead of the one-page excerpts.
   AMBIT stamps every download, so duplicates are spotted by content (page count + text), not by bytes.
 - MOSL: the page's link to ftp.motilaloswal.com is downloaded (no login; latest-dated link wins; PGnnn = page count
   checked). Reports with no link (auto monthly volumes, 1-page EcoScope, Angel One business update) are split from
