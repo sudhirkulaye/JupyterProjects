@@ -17,7 +17,11 @@ It replaces PdfSplitter + the AMBITReport/MOSLReport sheets of PropertyFileGener
 - Economy / strategy: `MacroEconomy\YYYYMMDD_Name_BROKER[_n].pdf`. YYYYMMDD = the daily's date.
 - MOSL Fund Folio (monthly MF tracker): `C:\MyDocuments\03Business\05ResearchAndAnalysis\MutualFunds\MOSLFundFolio\YYYYMMDD_FundFolio_MOSL.pdf`
   (`rules.MACRO_DIR_OVERRIDE`; saved since 14 Dec 2026, skipped before).
-- Never saved: AMBIT Ten Interesting Things, Fortnightly Channel Checks, Whatsupp; MOSL Bulls & Bears, Voices (see `rules.py` EXCLUDE).
+- Other recurring MOSL reports -> `ResearchReports\OtherReports\MOSL\<subfolder>\YYYYMMDD_<Name>_MOSL.pdf`
+  (`rules.MACRO` + `rules.MACRO_DIR_OVERRIDE`): Bulls & Bears valuations handbook -> `Bulls&Bear` (Bulls&BearsValuationsHandbook),
+  Strategy Voices -> `VOICE` (VOICE), Management Says -> `ManagementSays`, Wealth Creation -> `WealthCreation`,
+  Alpha Strategist -> `Other`. Thematic reports stay sector reports (`Sector\<folder>`) and are confirmed with Sudhir.
+- Never saved: AMBIT Ten Interesting Things, Fortnightly Channel Checks, Whatsupp (see `rules.py` EXCLUDE).
 - Never overwrites: the name gets the next free `_n` at apply time; a report already filed (same first page,
   or identical download) is marked `exists` and skipped.
 

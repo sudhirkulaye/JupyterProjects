@@ -4,7 +4,7 @@ import re
 # Report headings never saved (matched case-insensitively against the TOC heading / title / MOSL link name).
 EXCLUDE = {
     "AMBIT": [r"ten interesting things", r"10 interesting things", r"channel checks?", r"whatsupp"],
-    "MOSL": [r"bulls?\s*(&|%26)?\s*bears", r"voices"],
+    "MOSL": [],
 }
 
 # Headings that are not sure either way: planned as "ask" so Claude confirms with Sudhir first.
@@ -15,7 +15,13 @@ ASK = {
 
 # Macro / strategy reports -> MacroEconomy\YYYYMMDD_<Name>_BROKER.pdf. First match wins.
 MACRO = [
-    (r"fund(\s|%20|[-_])*folio", "FundFolio"),          # MOSL monthly MF tracker -> MACRO_DIR_OVERRIDE
+    # MOSL recurring reports saved outside MacroEconomy (folders in MACRO_DIR_OVERRIDE). Before "strategy".
+    (r"fund(\s|%20|[-_&]|%26)*folio", "FundFolio"),                                  # monthly MF tracker
+    (r"bulls?(\s|%20|[-_&]|%26)*bears?", "Bulls&BearsValuationsHandbook"),           # monthly valuations handbook
+    (r"strategy(\s|%20|[-_&]|%26)*voices?|^voices?\b", "VOICE"),                     # quarterly management-commentary compendium
+    (r"management(\s|%20|[-_&]|%26)*says", "MANAGEMENT_SAYS"),
+    (r"wealth(\s|%20|[-_&]|%26)*creation", "WealthCreation"),                        # annual wealth creation study
+    (r"alpha(\s|%20|[-_&]|%26)*strategist", "AlphaStrategist"),
     (r"derivative", "DerivativeInsights"),
     (r"activity tracker", "ActivityTracker"),
     (r"earnings tracker", "Strategy"),
@@ -28,9 +34,16 @@ MACRO = [
     (r"strategy", "Strategy"),
 ]
 
+OTHER_MOSL = r"C:\MyDocuments\03Business\05ResearchAndAnalysis\StockInvestments\ResearchReports\OtherReports\MOSL"
+
 # Macro names saved outside MacroEconomy (same YYYYMMDD_<Name>_BROKER[_n].pdf naming).
 MACRO_DIR_OVERRIDE = {
     "FundFolio": r"C:\MyDocuments\03Business\05ResearchAndAnalysis\MutualFunds\MOSLFundFolio",
+    "Bulls&BearsValuationsHandbook": OTHER_MOSL + r"\Bulls&Bear",
+    "VOICE": OTHER_MOSL + r"\VOICE",
+    "MANAGEMENT_SAYS": OTHER_MOSL + r"\ManagementSays",
+    "WealthCreation": OTHER_MOSL + r"\WealthCreation",
+    "AlphaStrategist": OTHER_MOSL + r"\Other",
 }
 
 # AMBIT TOC heading or MOSL link name -> report name used in the file name (before the sector folder lookup).
