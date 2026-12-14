@@ -53,3 +53,9 @@ found), exists (already filed), skip (excluded), done, failed.
 ## Work folder (not in git)
 `work/stock_universe.csv`, `work/aliases.json` (MSIL->MARUTI, KKC->CUMMINSIND...), `work/sector_map.json`,
 `work/plans/*.json`, `work/log.csv` (every file written).
+
+## End of every run (Sudhir's rule, 14 Dec 2026)
+A run may be started by another Claude ("Claude Duet") that processes the files next. Finish every extraction with
+the full list of files saved, with full paths (`run.py verify <plan>` prints them), and say which AMBIT one-pagers
+were replaced by the full report from the email link. Verify shows CHECK (pages != 1) for those replaced
+one-pagers; that is expected.

@@ -301,7 +301,7 @@ def verify(plan):
             issues.append("company name/code not on first pages")
         if it["source"] == "browser" and it.get("pages") and n <= it["pages"][1] - it["pages"][0] + 1:
             issues.append("browser download not longer than the daily excerpt")
-        rows.append((it["id"], "OK" if not issues else "CHECK", f.name, "; ".join(issues) or f"{n} pages"))
+        rows.append((it["id"], "OK" if not issues else "CHECK", str(f), "; ".join(issues) or f"{n} pages"))
     return rows
 
 
