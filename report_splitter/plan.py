@@ -14,6 +14,7 @@ from datetime import datetime
 from pathlib import Path
 
 import pdfkit
+import rules
 import universe as U
 from config import LOG_CSV, PLANS
 
@@ -81,6 +82,8 @@ def finalize(it, texts, latest_q):
                 it["ask"] = True
                 it["notes"].append(f"no Sector folder known for '{name}': set folder= (existing: see Sector\\)")
             it["folder"] = folder
+        if it["kind"] == "macro" and name in rules.MACRO_DIR_OVERRIDE:
+            it["folder"] = rules.MACRO_DIR_OVERRIDE[name]
         it["base"] = f"{it['date']}_{name}_{broker}"
     if it.get("folder") or it["kind"] == "macro":
         d = U.dest_dir(it["kind"], it.get("folder"), it.get("quarter"))

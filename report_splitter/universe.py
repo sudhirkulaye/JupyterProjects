@@ -344,5 +344,5 @@ def dest_dir(kind, folder=None, quarter=None):
     if kind == "company":
         return COMPANY_DIR / quarter / folder
     if kind == "macro":
-        return MACRO_DIR
+        return Path(folder) if folder else MACRO_DIR
     return SECTOR_DIR / folder

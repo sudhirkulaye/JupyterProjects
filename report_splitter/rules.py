@@ -4,7 +4,7 @@ import re
 # Report headings never saved (matched case-insensitively against the TOC heading / title / MOSL link name).
 EXCLUDE = {
     "AMBIT": [r"ten interesting things", r"10 interesting things", r"channel checks?", r"whatsupp"],
-    "MOSL": [r"fund\s*folio", r"bulls?\s*(&|%26)?\s*bears", r"voices"],
+    "MOSL": [r"bulls?\s*(&|%26)?\s*bears", r"voices"],
 }
 
 # Headings that are not sure either way: planned as "ask" so Claude confirms with Sudhir first.
@@ -15,6 +15,7 @@ ASK = {
 
 # Macro / strategy reports -> MacroEconomy\YYYYMMDD_<Name>_BROKER.pdf. First match wins.
 MACRO = [
+    (r"fund(\s|%20|[-_])*folio", "FundFolio"),          # MOSL monthly MF tracker -> MACRO_DIR_OVERRIDE
     (r"derivative", "DerivativeInsights"),
     (r"activity tracker", "ActivityTracker"),
     (r"earnings tracker", "Strategy"),
@@ -26,6 +27,11 @@ MACRO = [
     (r"^economy|macro[- ]?cap", "Economy"),
     (r"strategy", "Strategy"),
 ]
+
+# Macro names saved outside MacroEconomy (same YYYYMMDD_<Name>_BROKER[_n].pdf naming).
+MACRO_DIR_OVERRIDE = {
+    "FundFolio": r"C:\MyDocuments\03Business\05ResearchAndAnalysis\MutualFunds\MOSLFundFolio",
+}
 
 # AMBIT TOC heading or MOSL link name -> report name used in the file name (before the sector folder lookup).
 SECTOR_NAME = {

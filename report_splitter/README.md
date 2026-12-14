@@ -15,7 +15,9 @@ It replaces PdfSplitter + the AMBITReport/MOSLReport sheets of PropertyFileGener
   its BSE-industry peers and is confirmed with Sudhir. Tickers are NSE symbols (BSE code only where there is no NSE symbol), from `stock_universe`.
 - Sector report: `Sector\<Folder>\YYYYMMDD_Name_BROKER[_n].pdf` (folder from the FolderStructure sheet + `rules.py`).
 - Economy / strategy: `MacroEconomy\YYYYMMDD_Name_BROKER[_n].pdf`. YYYYMMDD = the daily's date.
-- Never saved: AMBIT Ten Interesting Things, Fortnightly Channel Checks, Whatsupp (see `rules.py` EXCLUDE).
+- MOSL Fund Folio (monthly MF tracker): `C:\MyDocuments\03Business\05ResearchAndAnalysis\MutualFunds\MOSLFundFolio\YYYYMMDD_FundFolio_MOSL.pdf`
+  (`rules.MACRO_DIR_OVERRIDE`; saved since 14 Dec 2026, skipped before).
+- Never saved: AMBIT Ten Interesting Things, Fortnightly Channel Checks, Whatsupp; MOSL Bulls & Bears, Voices (see `rules.py` EXCLUDE).
 - Never overwrites: the name gets the next free `_n` at apply time; a report already filed (same first page,
   or identical download) is marked `exists` and skipped.
 
