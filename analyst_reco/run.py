@@ -1,6 +1,8 @@
 """Update AnalystViewTracker.xlsx [AnalystsReco] from the broker report PDFs.
 
-    python run.py extract [--quarters FY26Q4,FY27Q1,FY27Q2]
+    python run.py extract [--quarters FY26Q4,FY27Q1,FY27Q2] [--latest]
+        --latest: the two newest quarter folders (daily runs: in results season fresh reports land in the new
+        quarter folder as FYyyQn_TICKER_BROKER.pdf while updates still go to the previous one as ..._n.pdf)
         scan the quarter folders, extract every report, validate, match to the sheet; writes work/runs/<id>/:
           new_rows.csv      reports with no sheet row yet, with status OK / FLAG / EXCEPTION and the issues
           review_queue.csv  the FLAG / EXCEPTION ones among them (what needs a look)
@@ -63,7 +65,11 @@ def _same(field, a, b):
 
 
 def cmd_extract(args):
-    qs = args.quarters.split(",") if args.quarters else QUARTERS
+    if args.latest:
+        from config import latest_quarters
+        qs = latest_quarters(2)
+    else:
+        qs = args.quarters.split(",") if args.quarters else QUARTERS
     files, skipped = scan(qs)
     print(f"{len(files)} report files in {', '.join(qs)} ({len(skipped)} other files skipped)")
     results = extract_all(files)
@@ -309,7 +315,7 @@ def cmd_fix(args):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    e = sub.add_parser("extract"); e.add_argument("--quarters")
+    e = sub.add_parser("extract"); e.add_argument("--quarters"); e.add_argument("--latest", action="store_true")
     w = sub.add_parser("write"); w.add_argument("--run", required=True); w.add_argument("--apply", action="store_true")
     w.add_argument("--y3", action="store_true"); w.add_argument("--source", action="store_true")
     w.add_argument("--include-flagged", action="store_true")
