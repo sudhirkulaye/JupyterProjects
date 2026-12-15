@@ -22,6 +22,7 @@ MACRO = [
     (r"management(\s|%20|[-_&]|%26)*says", "MANAGEMENT_SAYS"),
     (r"wealth(\s|%20|[-_&]|%26)*creation", "WealthCreation"),                        # annual wealth creation study
     (r"alpha(\s|%20|[-_&]|%26)*strategist", "AlphaStrategist"),
+    (r"coffee(\s|%20|[-_])*can", "CoffeeCanPortfolio"),            # AMBIT annual Coffee Can Portfolio
     (r"derivative", "DerivativeInsights"),
     (r"activity tracker", "ActivityTracker"),
     (r"earnings tracker", "Strategy"),
@@ -35,6 +36,9 @@ MACRO = [
 ]
 
 OTHER_MOSL = r"C:\MyDocuments\03Business\05ResearchAndAnalysis\StockInvestments\ResearchReports\OtherReports\MOSL"
+
+# Macro names taken from the report title even when the heading is a generic one such as "Strategy".
+TITLE_NAMES = {"CoffeeCanPortfolio"}
 
 # Macro names saved outside MacroEconomy (same YYYYMMDD_<Name>_BROKER[_n].pdf naming).
 MACRO_DIR_OVERRIDE = {

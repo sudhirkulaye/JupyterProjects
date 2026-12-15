@@ -152,6 +152,8 @@ def classify(s, texts, date, path):
         item["ask"] = True
     rated = HEAD_RATED.match(head)
     macro = rules.macro_name(head)
+    if macro and rules.macro_name(title) in rules.TITLE_NAMES:   # e.g. "Strategy :: Coffee can portfolio_2026"
+        macro = rules.macro_name(title)
     if rated or re.search(r"INITIATION|RESULTS", cat):
         name = rated.group(1).strip() if rated else head
         code = None
