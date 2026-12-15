@@ -4,13 +4,13 @@ import re
 # Report headings never saved (matched case-insensitively against the TOC heading / title / MOSL link name).
 EXCLUDE = {
     "AMBIT": [r"ten interesting things", r"10 interesting things", r"channel checks?", r"whatsupp"],
-    "MOSL": [],
+    "MOSL": [r"-CO-PG", r"corner office"],     # Corner Office interviews: not saved (Sudhir, 15 Dec 2026)
 }
 
 # Headings that are not sure either way: planned as "ask" so Claude confirms with Sudhir first.
 ASK = {
     "AMBIT": [],
-    "MOSL": [r"thematic", r"-CO-PG"],   # CO = The Corner Office interview (SBI 8 Dec not filed)
+    "MOSL": [r"thematic"],
 }
 
 # Macro / strategy reports -> MacroEconomy\YYYYMMDD_<Name>_BROKER.pdf. First match wins.
@@ -60,7 +60,7 @@ SECTOR_NAME = {
     "healthcare_bpo": "HealthCare", "healthcare-bpo": "HealthCare",
     "banks-credit": "Banks", "banks-interest": "Banks", "financials_bank": "Banks",
     "financial-gen-insurance": "GeneralInsurance", "cables_wires": "Cables&Wires",
-    "it": "Technology", "pharma_monthly": "Healthcare",
+    "it": "Technology", "pharma_monthly": "Healthcare", "financial-amc": "AMC",
 }
 
 # Sector folders for names the FolderStructure sheet does not list (sheet wins when it has the name).
