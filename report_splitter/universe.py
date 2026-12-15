@@ -15,7 +15,7 @@ from collections import Counter, defaultdict
 from functools import lru_cache
 from pathlib import Path
 
-from config import (ALIASES_JSON, COMPANY_DIR, GROUP_MAP_DIR, INSIGHT_XLSX, MACRO_DIR, PROPERTY_XLSX, QUARTER_LOOKBACK, SECTOR_DIR,
+from config import (ALIASES_JSON, COMPANY_DIR, GROUP_MAP_DIR, INSIGHT_XLSX, MACRO_DIR, PROPERTY_XLSX, QUARTER_LOOKBACK, SEASON_SHARE, SECTOR_DIR,
                     SECTOR_MAP_JSON, UNIVERSE_CSV, WORK)
 import rules
 
@@ -48,6 +48,41 @@ def ticker_folders():
                 if m and (q, ind.name) not in out[m.group(1).upper()]:
                     out[m.group(1).upper()].append((q, ind.name))
     return out
+
+
+def ticker_quarter(ticker):
+    """Newest FYyyQn folder holding a report of this ticker (its latest results quarter), or None."""
+    hits = ticker_folders().get(ticker.upper())
+    return max((q for q, _ in hits), key=quarter_key) if hits else None
+
+
+@lru_cache(maxsize=1)
+def season_quarter():
+    """Results quarter most companies are in: the newest FYyyQn folder holding reports for at least
+    SEASON_SHARE of the tickers of the folder before it (early in a result season the new folder has few)."""
+    qs = quarters()
+    counts = {q: len({t for t, hits in ticker_folders().items() if any(h[0] == q for h in hits)}) for q in qs[:3]}
+    for new, old in zip(qs, qs[1:]):
+        if counts.get(old) and counts.get(new, 0) >= SEASON_SHARE * counts[old]:
+            return new
+    return qs[0]
+
+
+def report_quarter(ticker, result_quarter=None):
+    """Quarter folder for a company report (Sudhir, 15 Dec 2026):
+    - a results report goes to its results quarter (FY27Q3_TICKER_BROKER.pdf, folder created if new);
+    - any other report goes to the ticker's latest results quarter, i.e. FY27Q2 while its Q3 result is awaited
+      (FY27Q2_TICKER_BROKER_n.pdf) and FY27Q3 once its Q3 result report is filed;
+    - a ticker never filed, or not filed for more than a quarter, follows season_quarter()."""
+    if result_quarter:
+        return result_quarter, "results quarter"
+    season = season_quarter()
+    tq = ticker_quarter(ticker)
+    sk = quarter_key(season)
+    prev = (sk[0], sk[1] - 1) if sk[1] > 1 else (sk[0] - 1, 4)
+    if tq and quarter_key(tq) >= prev:
+        return tq, "latest quarter with this ticker's reports"
+    return season, "season quarter (ticker not filed recently)"
 
 
 def industry_folder(ticker):

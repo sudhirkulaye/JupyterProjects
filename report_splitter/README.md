@@ -6,7 +6,11 @@ It replaces PdfSplitter + the AMBITReport/MOSLReport sheets of PropertyFileGener
 
 ## Where things go (Sudhir's rules)
 - Company report: `CompanyResearchReports\FYyyQn\<Industry>\FYyyQn_TICKER_BROKER.pdf`, later ones `_1`, `_2`...
-  Quarter = latest FYyyQn folder (a result for a newer quarter creates that folder). Industry = Sudhir's classification:
+  Quarter (Sudhir, 15 Dec 2026; `universe.report_quarter`): a results report goes to its results quarter
+  (`FY27Q3_TICKER_BROKER.pdf`, folder created if new). Any other report goes to the ticker's latest results quarter:
+  FY27Q2 (`FY27Q2_TICKER_BROKER_n.pdf`) while its Q3 result is awaited, FY27Q3 once its Q3 result report is filed.
+  A ticker never filed (or not for over a quarter) follows the season quarter: the newest folder holding reports for
+  at least `config.SEASON_SHARE` (50%) of the tickers of the folder before it. Industry = Sudhir's classification:
   the ticker's group in `AnalystVeiwInsight.xlsx` ConsolidatedView (col B), mapped to a report folder by
   `stock_universe_tool\broker_industry_map.FOLDER_TO_GROUP` (only folders that exist; TEXTILES -> FashionApparelRetail,
   PACKAGING & PLASTICS -> OtherChemicals, see `universe.GROUP_FOLDER_EXTRA`). If that folder differs from the folder the

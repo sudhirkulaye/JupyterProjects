@@ -67,11 +67,12 @@ def finalize(it, texts, latest_q):
             folder = sug
             it["ask"] = True
             it["notes"].append(f"new ticker (not filed in last quarters); BSE industry '{ind}'; suggested folder {sug}")
-        q = latest_q
         rq = it.get("result_quarter") or (_result_quarter(texts, it) if it.get("result_update") else None)
-        if rq and U.quarter_key(rq) > U.quarter_key(latest_q):
-            q = rq
-            it["notes"].append(f"result for {rq}, newer than latest folder {latest_q}: folder {rq} will be created")
+        q, why = U.report_quarter(t, rq)
+        if U.quarter_key(q) > U.quarter_key(latest_q):
+            it["notes"].append(f"result for {q}, newer than latest folder {latest_q}: folder {q} will be created")
+        elif q != latest_q:
+            it["notes"].append(f"quarter {q}: {why}")
         it["quarter"], it["folder"] = q, folder
         it["base"] = f"{q}_{t}_{broker}"
     else:

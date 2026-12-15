@@ -24,3 +24,4 @@ SECTOR_MAP_JSON = WORK / "sector_map.json"                # FolderStructure shee
 LOG_CSV = WORK / "log.csv"
 
 QUARTER_LOOKBACK = 8                                      # quarters searched for a ticker's industry folder
+SEASON_SHARE = 0.5                                        # new quarter folder = season once it covers 50% of the previous one
