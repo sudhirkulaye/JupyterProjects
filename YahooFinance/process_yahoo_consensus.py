@@ -1,18 +1,19 @@
-"""Weekly step 3 - Process Yahoo Consensus on the site (Admin > Process Yahoo Consensus), on this laptop and/or the
-other one, without opening the browser.
+"""Weekly step 3 - Process Yahoo Consensus on this laptop's site (same as Admin > Process Yahoo Consensus in the
+browser). Run it on each laptop.
 
-The Java site does the work: it reads that laptop's own WeeklyConsensus folder, computes the weekly scores, idea lists,
-industry groups, scoreboard and broker views, and loads them into that laptop's database. So copy the week's files
-to the other laptop first (4_Copy_YahooConsensus_To_Other_Laptop.bat).
+The Java site does the work: it reads this laptop's WeeklyConsensus folder, AnalystViewTracker.xlsx and
+watchlists.properties, computes the weekly scores, idea lists, industry groups, scoreboard and broker views, and loads
+them into this laptop's database. First it checks those files are the same as on the other laptop, so both laptops
+get the same result (if not, run 4_Copy_YahooConsensus_To_Other_Laptop.bat on the laptop with the newer files).
 
-Asks for the site user id and password every run (they are never saved), shows each laptop's inputs and database,
+Asks for the site user id and password every run (they are never saved), shows the inputs and database,
 offers "Compare only" (changes nothing), then asks before "Process and update database".
 
-    python process_yahoo_consensus.py                 asks which laptop(s)
-    python process_yahoo_consensus.py --where other   only the other laptop (used by the copy utility)
+    python process_yahoo_consensus.py
 """
 import argparse
 import getpass
+import hashlib
 import os
 import re
 import socket
@@ -155,82 +156,108 @@ def show_result(page):
     return ok
 
 
-def process(site, local_week):
+# ----------------------------------------------------------------------------- same inputs on both laptops
+MYDOCS = Path(r"C:\MyDocuments")
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def peer_path(path, peer):
+    return Path(rf"\\{peer}\MyDocuments") / Path(path).resolve().relative_to(MYDOCS)
+
+
+def input_files():
+    """Every file the site reads for Process Yahoo Consensus (the database tables aside)."""
+    weekly = [p for p in C.CONSENSUS_DIR.glob("*_YahooConsensus.csv") if p.name[:8].isdigit()]
+    return sorted(weekly) + [C.HISTORY_FILE, C.ANALYST_TRACKER_XLSX, C.WATCHLISTS_FILE]
+
+
+def check_inputs_match_other_laptop(peer):
+    """True when every input file here is the same as on the other laptop (or it cannot be reached and the user
+    goes on). Lists the differences otherwise."""
+    if not peer_path(C.CONSENSUS_DIR, peer).exists():
+        log(f"\n  {peer} is not reachable, so I cannot check that both laptops have the same input files.")
+        return ask("  Process anyway?", default="n")
+    here = {p.name: p for p in input_files() if p.exists()}
+    there_weekly = {p.name: p for p in peer_path(C.CONSENSUS_DIR, peer).glob("*_YahooConsensus.csv")
+                    if p.name[:8].isdigit()}
+    diffs = []
+    for name in sorted(set(there_weekly) - set(here)):
+        diffs.append(f"{name:<34} only on {peer}")
+    for name, p in here.items():
+        q = peer_path(p, peer)
+        if not q.exists():
+            diffs.append(f"{name:<34} only on this laptop")
+        elif q.stat().st_size != p.stat().st_size or sha(q) != sha(p):
+            newer = "this laptop" if p.stat().st_mtime >= q.stat().st_mtime else peer
+            diffs.append(f"{name:<34} differs, newer on {newer}")
+    if not diffs:
+        log(f"\n  Input files are the same as on {peer} ({len(here)} files checked).")
+        return True
+    log(f"\n  These input files are NOT the same as on {peer}:")
+    for d in diffs:
+        log(f"    {d}")
+    log(f"  Run 4_Copy_YahooConsensus_To_Other_Laptop.bat on the laptop with the newer files first,")
+    log("  so both laptops process the same data.")
+    return ask("  Process anyway with the files on this laptop?", default="n")
+
+
+def process(site):
     log("")
-    log("=" * 78)
-    log(f"{site.name}  ({site.base})")
-    log("=" * 78)
-    site_week = show_status(site.get())
-    if local_week and site_week and site_week < local_week:
-        log(f"\n  {site.name} only has weeks up to {site_week}; this laptop has {local_week}.")
-        log("  Copy the files first (4_Copy_YahooConsensus_To_Other_Laptop.bat), then run this again.")
-        if not ask(f"  Process {site.name} anyway with what it has?", default="n"):
-            return False
-    if ask(f"\nRun 'Compare only' on {site.name} first (changes nothing, ~20 s)?"):
+    show_status(site.get())
+    if ask("\nRun 'Compare only' first (changes nothing, ~20 s)?"):
         log("  Comparing ...")
         show_result(site.post("compare"))
-    if not ask(f"\nProcess and UPDATE the database on {site.name} now?", default="n"):
-        log(f"  {site.name}: database not changed.")
+    if not ask("\nProcess and UPDATE the database now?", default="n"):
+        log("  Database not changed.")
         return False
     log("  Processing ...")
     ok = show_result(site.post("process"))
     log("")
     show_status(site.get())
-    log(f"\n  {site.name}: {'processed' if ok else 'FAILED - nothing was written, see above'}.")
+    log(f"\n{'Processed.' if ok else 'FAILED - nothing was written, see above.'}")
     return ok
 
 
 def main(argv=None):
     global _log_file
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--where", choices=("this", "other", "both"), help="which laptop(s); asked when left out")
+    ap.add_argument("--url", default="http://localhost", help="this laptop's site (default http://localhost)")
     args = ap.parse_args(argv)
 
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     _log_file = open(LOG_DIR / f"process_{datetime.now():%Y%m%d_%H%M%S}.log", "w", encoding="utf-8")
-    me, peer = this_laptop(), other_laptop()
-    local_week = newest_local_week()
-    log(f"Process Yahoo Consensus - this laptop {me}, newest week here {local_week or 'none'}")
-
-    where = args.where
-    if not where:
-        log(f"\n  1 = this laptop ({me})\n  2 = other laptop ({peer})\n  3 = both (this one first)")
-        choice = input("Which laptop? [3] ").strip() or "3"
-        where = {"1": "this", "2": "other"}.get(choice, "both")
-    sites = []
-    if where in ("this", "both"):
-        sites.append(Site(me, "http://localhost"))
-    if where in ("other", "both"):
-        sites.append(Site(peer, f"http://{peer}"))
-
-    live = []
-    for s in sites:
-        if s.reachable():
-            live.append(s)
-        else:
-            log(f"\n  {s.name}: the site {s.base} is not running / not reachable - skipped. Start it and run this again.")
-    if not live:
-        return 1
-
-    user = input("\nSite user id: ").strip()
-    password = getpass.getpass(f"Password for {user}: ")
-    results = {}
-    for s in live:
-        if not s.login(user, password):
-            log(f"\n  {s.name}: login failed (wrong user id / password, or not an admin) - skipped.")
-            results[s.name] = False
-            continue
-        results[s.name] = process(s, local_week)
-    password = None
-
-    log("\nSummary:")
-    for s in sites:
-        log(f"  {s.name:<12} {'processed' if results.get(s.name) else 'NOT processed'}")
-    if not results.get(peer) and where != "other":
-        log(f"\n  Remember: {peer} also needs processing (choose 2 or 3 next time).")
-    log(f"\nLog saved in {_log_file.name}")
-    _log_file.close()
-    return 0 if all(results.get(s.name) for s in sites) else 1
+    try:
+        me, peer = this_laptop(), other_laptop()
+        log(f"Process Yahoo Consensus on {me} - newest week here {newest_local_week() or 'none'}")
+        if not check_inputs_match_other_laptop(peer):
+            log("Stopped: database not changed.")
+            return 1
+        site = Site(me, args.url)
+        if not site.reachable():
+            log(f"\nThe site {site.base} is not running. Start it and run this again.")
+            return 1
+        user = input("\nSite user id: ").strip()
+        password = getpass.getpass(f"Password for {user}: ")
+        logged_in = site.login(user, password)
+        password = None
+        if not logged_in:
+            log("\nLogin failed (wrong user id / password, or not an admin). Database not changed.")
+            return 1
+        ok = process(site)
+        if ok:
+            log(f"\nRemember: {peer} needs the same week processed too (copy the files there first if they "
+                "changed, then run 3_Process_Yahoo_consensus.bat on it).")
+        return 0 if ok else 1
+    finally:
+        log(f"\nLog saved in {_log_file.name}")
+        _log_file.close()
 
 
 if __name__ == "__main__":

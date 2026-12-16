@@ -1,5 +1,5 @@
-"""Copy this week's Yahoo consensus files to the other laptop (HPSpectre <-> redmibook15), then offer to process
-them there, so both databases get the same week.
+"""Copy this week's Yahoo consensus files to the other laptop (HPSpectre <-> redmibook15), so that
+3_Process_Yahoo_consensus.bat on each laptop processes the same data.
 
 Copied (new or changed only, hash-checked, through a temporary file):
   YahooConsensus\\*.bat, YahooFinanceTickers.csv
@@ -13,7 +13,7 @@ from that laptop's EOD.)
 A file that is newer on the other laptop is NOT overwritten (listed instead). A file that is replaced there is first
 backed up to its YahooConsensus\\Old\\FromOtherLaptop_<time> folder.
 
-    python copy_to_other_laptop.py            copy, then ask about processing on the other laptop
+    python copy_to_other_laptop.py            copy
     python copy_to_other_laptop.py --dry-run  only list what would be copied
 """
 import argparse
@@ -112,11 +112,8 @@ def main(argv=None):
 
     if args.dry_run or problems:
         return 1 if problems else 0
-    print("")
-    if P.ask(f"Process Yahoo Consensus on {peer} now (asks for the site user id and password)?"):
-        return P.main(["--where", "other"])
-    print(f"Remember to run 3_Process_Yahoo_consensus.bat for {peer} (option 2) before the week is done.")
-    return 0
+    print(f"\nNext: run 3_Process_Yahoo_consensus.bat on {peer} (and on this laptop if not done yet).")
+    return 1 if newer_there else 0
 
 
 if __name__ == "__main__":
