@@ -1,18 +1,14 @@
-"""Weekly step 3 - copy the Yahoo consensus files to the other laptop (HPSpectre <-> redmibook15), so that
-4_Process_Yahoo_consensus.bat gives the same result on both laptops.
+"""Weekly step 3 - copy the 4 inputs of Process Yahoo Consensus to the other laptop (HPSpectre <-> redmibook15), so
+that 4_Process_Yahoo_consensus.bat gives the same result on both laptops:
 
-Files (every one is listed with what happened to it, also when it is already the same):
-  Inputs of Process Yahoo Consensus on the site:
-    YahooConsensus\\WeeklyConsensus\\yyyymmdd_YahooConsensus.csv and YahooConsensusHistory.csv
-    QuarterResultsScreenerExcels\\DBInsert\\AnalystViewTracker.xlsx  (broker views)
-    11Property\\website\\watchlists.properties                       (watchlists)
-  Also kept in step:
-    YahooConsensus\\*.bat, YahooFinanceTickers.csv, Logs\\download_*.log, Logs\\TickerChanges.csv
-    JupyterProjects\\YahooFinance code (*.py, *.bat)
-(The site also uses each laptop's own NSE prices / index values, which come from that laptop's EOD.)
+  1. Weekly consensus files   YahooConsensus\\WeeklyConsensus\\yyyymmdd_YahooConsensus.csv (new or changed ones)
+  2. History file             YahooConsensus\\WeeklyConsensus\\YahooConsensusHistory.csv
+  3. Broker reports           QuarterResultsScreenerExcels\\DBInsert\\AnalystViewTracker.xlsx
+  4. Watchlists               11Property\\website\\watchlists.properties
 
-Only new or changed files are copied (hash-checked, through a temporary file). A file that is newer on the other
-laptop is NOT overwritten. A file that is replaced there is first backed up to its YahooConsensus\\Old\\FromOtherLaptop_<time>.
+Each is listed with what happened, also when it is already the same. Only new or changed files are copied
+(hash-checked, through a temporary file). A file that is newer on the other laptop is NOT overwritten. A file that is
+replaced there is first backed up to its YahooConsensus\\Old\\FromOtherLaptop_<time>.
 
     python copy_to_other_laptop.py            copy
     python copy_to_other_laptop.py --dry-run  only show what would be copied
@@ -29,7 +25,6 @@ from pathlib import Path
 from weekly_lib import config as C
 
 MYDOCS = Path(r"C:\MyDocuments")
-CODE_DIR = Path(__file__).resolve().parent
 LAPTOPS = ("HPSpectre", "redmibook15")
 
 
@@ -50,18 +45,6 @@ def sha(path):
     return h.hexdigest()
 
 
-def file_groups():
-    weekly = sorted(p for p in C.CONSENSUS_DIR.glob("*_YahooConsensus.csv") if p.name[:8].isdigit())
-    groups = [
-        ("Inputs of Process Yahoo Consensus", weekly + [C.HISTORY_FILE, C.ANALYST_TRACKER_XLSX, C.WATCHLISTS_FILE]),
-        ("YahooConsensus folder", sorted(C.YC_DIR.glob("*.bat")) + [C.TICKERS_FILE]
-         + sorted(C.LOG_DIR.glob("download_*.log")) + [C.LOG_DIR / "TickerChanges.csv"]),
-        ("YahooFinance code", sorted(p for p in CODE_DIR.rglob("*")
-                                     if p.suffix.lower() in (".py", ".bat") and "__pycache__" not in p.parts)),
-    ]
-    return [(title, [p for p in files if p.is_file()]) for title, files in groups]
-
-
 def backup_rel(path):
     """Short path for the backup copy (keeps it under Windows' 260-character path limit)."""
     p = path.resolve()
@@ -75,26 +58,16 @@ def peer_path(path, peer):
     return Path(rf"\\{peer}\MyDocuments") / Path(path).resolve().relative_to(MYDOCS)
 
 
-def short_name(path):
-    p = path.resolve()
-    for base in (C.YC_DIR, CODE_DIR):
-        try:
-            return str(p.relative_to(base))
-        except ValueError:
-            pass
-    return p.name
-
-
 def copy_one(src, dst, backup, dry_run):
-    """Returns (status, is_problem)."""
+    """'same', 'copied', 'replaced', 'newer there' or 'PROBLEM ...'."""
     if dst.exists():
         if dst.stat().st_size == src.stat().st_size and sha(dst) == sha(src):
-            return "same", False
+            return "same"
         if dst.stat().st_mtime > src.stat().st_mtime + 2:
-            return "NOT copied - newer on the other laptop, check which one is right", True
+            return "newer there"
     replacing = dst.exists()
     if dry_run:
-        return ("would replace" if replacing else "would copy (new)"), False
+        return "would replace" if replacing else "would copy"
     try:
         dst.parent.mkdir(parents=True, exist_ok=True)
         if replacing:
@@ -105,10 +78,8 @@ def copy_one(src, dst, backup, dry_run):
         shutil.copy2(src, tmp)
         os.replace(tmp, dst)
     except OSError as e:
-        return f"PROBLEM {e}", True
-    if sha(dst) != sha(src):
-        return "PROBLEM hash differs after copy", True
-    return ("copied (replaced, old one backed up)" if replacing else "copied (new)"), False
+        return f"PROBLEM {e}"
+    return "replaced" if replacing else "copied"
 
 
 def main(argv=None):
@@ -118,31 +89,52 @@ def main(argv=None):
 
     peer = other_laptop()
     peer_yc = peer_path(C.YC_DIR, peer)
-    print(f"Copy Yahoo consensus files from {this_laptop()} to {peer}{' (dry run)' if args.dry_run else ''}")
+    print(f"Copy the Process Yahoo Consensus inputs from {this_laptop()} to {peer}"
+          f"{' (dry run)' if args.dry_run else ''}\n")
     if not peer_yc.exists():
-        print(f"\n{peer_yc} is not reachable (laptop off, or MyDocuments not shared). Nothing copied.")
+        print(f"{peer_yc} is not reachable (laptop off, or MyDocuments not shared). Nothing copied.")
         return 1
 
     backup = peer_yc / "Old" / f"FromOtherLaptop_{datetime.now():%Y%m%d_%H%M%S}"
-    counts, problems = {}, 0
-    for title, files in file_groups():
-        print(f"\n{title}:")
-        for src in files:
-            status, bad = copy_one(src, peer_path(src, peer), backup, args.dry_run)
-            when = datetime.fromtimestamp(src.stat().st_mtime)
-            print(f"  {short_name(src):<44} {when:%d-%b-%Y %H:%M}  {status}")
-            key = status.split(" -")[0].split(" (")[0]
-            counts[key] = counts.get(key, 0) + 1
-            problems += bad
+    problems = []
 
-    print("\n" + ", ".join(f"{n} {k}" for k, n in counts.items()))
+    def run(src):
+        status = copy_one(src, peer_path(src, peer), backup, args.dry_run)
+        if status in ("copied", "replaced") and sha(peer_path(src, peer)) != sha(src):
+            status = "PROBLEM hash differs after copy"
+        if status == "newer there" or status.startswith("PROBLEM"):
+            problems.append(f"{src.name}: {status}")
+        return status
+
+    # 1. weekly consensus files: one line for the folder
+    weekly = sorted(p for p in C.CONSENSUS_DIR.glob("*_YahooConsensus.csv") if p.name[:8].isdigit())
+    results = {p.name: run(p) for p in weekly}
+    changed = [f"{n} ({s})" for n, s in results.items() if s != "same"]
+    latest = weekly[-1].name if weekly else "none"
+    line = f"{len(weekly)} files, latest {latest}: " + ("all same" if not changed else
+                                                         f"{len(weekly) - len(changed)} same, " + ", ".join(changed))
+    print(f"  {'Weekly consensus files':<24} {line}")
+
+    # 2-4. single files
+    for label, f in (("History file", C.HISTORY_FILE), ("Broker reports", C.ANALYST_TRACKER_XLSX),
+                     ("Watchlists", C.WATCHLISTS_FILE)):
+        if not f.exists():
+            print(f"  {label:<24} {f.name} - missing on this laptop")
+            problems.append(f"{f.name}: missing on this laptop")
+            continue
+        status = run(f)
+        print(f"  {label:<24} {f.name}, updated {datetime.fromtimestamp(f.stat().st_mtime):%d-%b-%Y %H:%M}: {status}")
+
     if backup.exists():
-        print(f"Replaced files were backed up on {peer} in {backup}")
+        print(f"\nReplaced files were backed up on {peer} in {backup}")
     if problems:
-        print(f"\n{problems} file(s) need a look (see above).")
+        print("\nNeeds a look:")
+        for p in problems:
+            print(f"  {p}" + ("  (the other laptop's copy is newer: check which one is right)"
+                              if p.endswith("newer there") else ""))
         return 1
     if not args.dry_run:
-        print(f"\nBoth laptops now have the same files. Next: 4_Process_Yahoo_consensus.bat on each laptop.")
+        print(f"\nBoth laptops have the same inputs. Next: 4_Process_Yahoo_consensus.bat on each laptop.")
     return 0
 
 

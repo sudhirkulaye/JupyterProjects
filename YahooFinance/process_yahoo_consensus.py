@@ -2,9 +2,9 @@
 browser (like the EOD bats in 03DailyData). The Java site does all the work; this only logs in, shows what the page
 shows, and presses its buttons.
 
-Asks for the site user id and password every run (they are never saved). Shows the input files' last-modified dates
-and the database tables' records, offers "Compare only" (changes nothing), then asks before
-"Process and update database" and shows the result and the tables again.
+Asks for the site user id and password every run (they are never saved). Shows "Database now" (records in each
+table), offers "Compare only" (changes nothing), then asks before "Process and update database" and shows the
+result and the database tables again.
 
     python process_yahoo_consensus.py                       the site on this laptop (http://localhost)
     python process_yahoo_consensus.py --url http://host     another address
@@ -86,20 +86,15 @@ def table_rows(table):
     return [[text(td) for td in tr.find_all("td")] for tr in table.find_all("tr") if tr.find_all("td")]
 
 
-def show_status(page, inputs=True):
-    """The key lines of the page: input files (last modified) and what the database tables hold."""
+def show_database(page, title):
+    """The page's "Database now" table: records in each table."""
     tables = page.select("table.yc-table")
     if len(tables) < 2:
         log("  (could not read the page - is this the right site version?)")
         return
-    if inputs:
-        log("  Files:")
-        for c in table_rows(tables[0]):
-            if c[0] != "Watchlists" or c[-1] != "found":
-                log(f"    {c[0]:<24} {c[-1]}")
-    log("  Database:")
+    log(f"\n{title}:")
     for c in table_rows(tables[1]):
-        log(f"    {c[0]:<24} {c[-1]}")
+        log(f"  {c[0]:<24} {c[-1]}")
 
 
 def show_result(page):
@@ -118,8 +113,7 @@ def show_result(page):
 
 
 def process(site):
-    log("\nBefore:")
-    show_status(site.get())
+    show_database(site.get(), "Database now")
     if ask("\nRun 'Compare only' first (changes nothing, ~20 s)?"):
         log("  Comparing ...")
         show_result(site.post("compare"))
@@ -128,8 +122,7 @@ def process(site):
         return False
     log("  Processing ...")
     ok = show_result(site.post("process"))
-    log("\nAfter:")
-    show_status(site.get(), inputs=False)
+    show_database(site.get(), "Database after processing")
     log(f"\n{'Processed.' if ok else 'FAILED - nothing was written, see above.'}")
     return ok
 
