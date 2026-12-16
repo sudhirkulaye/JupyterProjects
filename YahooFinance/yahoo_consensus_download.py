@@ -1,4 +1,4 @@
-"""Weekly step 1 of 4 - Yahoo consensus download (CSV files only; the database load is step 4).
+"""Weekly step 1 - Yahoo consensus download (CSV files only; the database load is 3_Process_Yahoo_consensus.bat).
 
   1. Adds new MOSL / AMBIT coverage to YahooFinanceTickers.csv (report PDFs added to CompanyResearchReports in the
      last 10 days). Symbol changes are only suggested; apply them with ticker_change.py.
@@ -6,8 +6,14 @@
      exists, because the download takes a long time and hits Yahoo thousands of times.
   3. Appends the new week to WeeklyConsensus/YahooConsensusHistory.csv.
 
+yyyymmdd is the last NSE/BSE trading day on or before today: weekends and the holidays in
+EODProcess\\NseBseHolidays.txt (the daily-data holiday list) are skipped, so a Saturday run after a Friday holiday
+is dated Thursday.
+
 Run with the Anaconda Python:
     python yahoo_consensus_download.py                  normal weekly run
+    python yahoo_consensus_download.py --if-not-started the Saturday scheduled run: does nothing when this week's
+                                                        file exists or a download is running right now
     python yahoo_consensus_download.py --force          download again even if this week's file exists
     python yahoo_consensus_download.py --tickers-only   only update the ticker list
     python yahoo_consensus_download.py --dry-run        show ticker-list changes without saving or downloading
@@ -16,11 +22,11 @@ Run with the Anaconda Python:
 import argparse
 import sys
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from pathlib import Path
 
 from weekly_lib import config as C
-from weekly_lib import db, fetch, history, tickers
+from weekly_lib import db, fetch, history, tickers, trading_days
 
 
 class Tee:
@@ -38,10 +44,27 @@ class Tee:
 
 
 def effective_date(text=None):
+    """(snapshot date, notes). Default: the last NSE/BSE trading day on or before today (weekends and holidays
+    skipped, same holiday list as the daily-data download)."""
     if text:
-        return datetime.strptime(text, "%Y%m%d").date()
-    d = date.today()
-    return d - timedelta(days={5: 1, 6: 2}.get(d.weekday(), 0))     # Saturday / Sunday -> Friday
+        return datetime.strptime(text, "%Y%m%d").date(), []
+    notes = []
+    return trading_days.last_trading_day(date.today(), log=notes.append), notes
+
+
+RUNNING_MINUTES = 20     # a .partial.csv or log written this recently means a download is running now
+
+
+def already_started(stamp):
+    """Why the scheduled run should not start (this week's file exists / a download is running), or None."""
+    target = C.CONSENSUS_DIR / f"{stamp}_YahooConsensus.csv"
+    if target.exists():
+        return f"{target.name} already exists"
+    recent = time.time() - RUNNING_MINUTES * 60
+    for p in (C.CONSENSUS_DIR / f"{stamp}_YahooConsensus.partial.csv", C.LOG_DIR / f"download_{stamp}.log"):
+        if p.exists() and p.stat().st_mtime > recent:
+            return f"a download looks like it is running now ({p.name} changed in the last {RUNNING_MINUTES} min)"
+    return None
 
 
 def update_tickers(log, dry_run):
@@ -69,7 +92,9 @@ def update_tickers(log, dry_run):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--force", action="store_true", help="download even if this week's file exists")
-    ap.add_argument("--date", help="override the snapshot date (yyyymmdd); default = today, weekends -> Friday")
+    ap.add_argument("--date", help="override the snapshot date (yyyymmdd); default = last NSE/BSE trading day")
+    ap.add_argument("--if-not-started", action="store_true",
+                    help="scheduled run: do nothing if this week's file exists or a download is running")
     ap.add_argument("--tickers-only", action="store_true", help="only update YahooFinanceTickers.csv")
     ap.add_argument("--skip-ticker-update", action="store_true", help="do not touch YahooFinanceTickers.csv")
     ap.add_argument("--dry-run", action="store_true", help="show ticker-list changes, change nothing")
@@ -77,10 +102,18 @@ def main(argv=None):
     ap.add_argument("--out", help="folder for --test output")
     args = ap.parse_args(argv)
 
-    snap = effective_date(args.date)
+    snap, notes = effective_date(args.date)
     stamp = snap.strftime("%Y%m%d")
+    if args.if_not_started:
+        why = already_started(stamp)
+        if why:
+            print(f"Scheduled run {datetime.now():%d-%b-%Y %H:%M}: nothing to do, {why}.")
+            return 0
     log = Tee(C.LOG_DIR / f"download_{stamp}.log")
-    log(f"=== Yahoo consensus download for {snap:%d-%b-%Y} (run {datetime.now():%d-%b-%Y %H:%M}) ===")
+    log(f"=== Yahoo consensus download for {snap:%a %d-%b-%Y} (run {datetime.now():%d-%b-%Y %H:%M}"
+        f"{', scheduled' if args.if_not_started else ''}) ===")
+    for n in notes:
+        log(n)
 
     if args.test:                                             # quick check of the Yahoo connection, nothing else
         out_dir = Path(args.out or ".")
@@ -124,8 +157,8 @@ def main(argv=None):
 
     added = history.merge_history(C.CONSENSUS_DIR, C.HISTORY_FILE)
     log(f"YahooConsensusHistory.csv: {'added ' + ', '.join(added) if added else 'already up to date'}")
-    log("Done. Next: 2_Ticker_Change_or_Refetch.bat only if a ticker needs fixing, then 3_Build_WeeklyDashboard.bat "
-        "and 4_Load_Consensus_To_DB.bat (database)")
+    log("Done. Next: 2_Ticker_Change_or_Refetch.bat only if a ticker needs fixing, then "
+        "3_Process_Yahoo_consensus.bat (database), then 4_Copy_YahooConsensus_To_Other_Laptop.bat (copies and processes on the other laptop)")
     return 0
 
 
