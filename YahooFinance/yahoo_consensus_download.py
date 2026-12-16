@@ -1,4 +1,4 @@
-"""Weekly step 1 - Yahoo consensus download (CSV files only; the database load is 3_Process_Yahoo_consensus.bat).
+"""Weekly step 1 - Yahoo consensus download (CSV files only; the database load is 4_Process_Yahoo_consensus.bat).
 
   1. Adds new MOSL / AMBIT coverage to YahooFinanceTickers.csv (report PDFs added to CompanyResearchReports in the
      last 10 days). Symbol changes are only suggested; apply them with ticker_change.py.
@@ -158,7 +158,7 @@ def main(argv=None):
     added = history.merge_history(C.CONSENSUS_DIR, C.HISTORY_FILE)
     log(f"YahooConsensusHistory.csv: {'added ' + ', '.join(added) if added else 'already up to date'}")
     log("Done. Next: 2_Ticker_Change_or_Refetch.bat only if a ticker needs fixing, then "
-        "3_Process_Yahoo_consensus.bat (database), then 4_Copy_YahooConsensus_To_Other_Laptop.bat (copies and processes on the other laptop)")
+        "3_Copy_YahooConsensus_To_Other_Laptop.bat, then 4_Process_Yahoo_consensus.bat on each laptop (database)")
     return 0
 
 
