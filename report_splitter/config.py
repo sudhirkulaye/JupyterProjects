@@ -9,10 +9,11 @@ MACRO_DIR = REPORTS / "MacroEconomy"                      # YYYYMMDD_Name_BROKER
 AMBIT_DAILY = COMPANY_DIR / "AMBITDaily"                  # "Ambit Insights_10Dec2026.pdf", "Ambit Results Insights_25Nov2026.pdf"
 MOSL_DAILY = COMPANY_DIR / "MOSLMorningIndia"             # "MORNING_INDIA-20261210-MOFSL-MI-PG020.pdf"
 PROPERTY_XLSX = STOCK_DIR / "QuarterResultsScreenerExcels" / "DBInsert" / "PropertyFileGenerator.xlsx"
+HERE_ROOT = Path(__file__).resolve().parent.parent
 # Sudhir's stock classification: ConsolidatedView col B (broker group) of this workbook, and the
 # group <-> report-folder map kept by stock_universe_tool. A company report goes to its group's folder.
 INSIGHT_XLSX = STOCK_DIR / "CoworkProject" / "ResearchIntelligence" / "AnalystVeiwInsight.xlsx"
-GROUP_MAP_DIR = Path(r"C:\MyDocuments\03Business\03DailyData\BonusSplitIPO\scripts\stock_universe_tool")
+GROUP_MAP_DIR = HERE_ROOT / "stock_universe_tool"                 # sibling folder in JupyterProjects (moved 15 Dec 2026)
 DOWNLOADS = Path.home() / "Downloads"                     # where Chrome saves AMBIT full reports
 
 HERE = Path(__file__).resolve().parent
