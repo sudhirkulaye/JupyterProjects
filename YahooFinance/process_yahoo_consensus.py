@@ -106,55 +106,39 @@ def text(el):
     return " ".join(el.get_text(" ", strip=True).split())
 
 
-def show_status(page):
-    """Prints the Inputs and Database tables; returns the latest weekly file name the site sees."""
+def table_rows(table):
+    return [[text(td) for td in tr.find_all("td")] for tr in table.find_all("tr") if tr.find_all("td")]
+
+
+def show_status(page, inputs=True):
+    """The key lines of the page: latest weekly file and file dates (inputs), then what the database holds."""
     tables = page.select("table.yc-table")
-    latest = None
-    if len(tables) >= 2:
-        log("  Inputs:")
-        for tr in tables[0].find_all("tr"):
-            cells = [text(td) for td in tr.find_all("td")]
-            if cells:
-                log(f"    {cells[0]:<24} {cells[-1]}")
-                m = re.search(r"latest (\d{8})_YahooConsensus", cells[-1])
-                if m:
-                    latest = m.group(1)
-        log("  Database now:")
-        for tr in tables[1].find_all("tr"):
-            cells = [text(td) for td in tr.find_all("td")]
-            if cells:
-                log(f"    {cells[0]:<24} {cells[-1]}")
-    else:
+    if len(tables) < 2:
         log("  (could not read the page - is this the right site version?)")
-    return latest
+        return
+    if inputs:
+        log("  Files:")
+        for c in table_rows(tables[0]):
+            if c[0] != "Watchlists" or c[-1] != "found":
+                log(f"    {c[0]:<24} {c[-1]}")
+    log("  Database:")
+    for c in table_rows(tables[1]):
+        log(f"    {c[0]:<24} {c[-1]}")
 
 
 def show_result(page):
-    """Prints the run's messages, steps, comparison and notes. Returns True if the run reported no error."""
+    """The run's outcome message, and for Compare only the tables that differ. True if no error."""
     ok = True
     for div in page.select("div.alert"):
         log(f"  >> {text(div)}")
         if "alert-danger" in div.get("class", []):
             ok = False
-    lists = page.select("ul.yc-list")
-    if lists:
-        log("  Steps:")
-        for li in lists[0].find_all("li"):
-            log(f"    - {text(li)}")
     tables = page.select("table.yc-table")
     if len(tables) >= 3:
-        log("  Comparison (table: this run / database / identical / only run / only db / result):")
-        for tr in tables[2].find_all("tr")[1:]:
-            c = [text(td) for td in tr.find_all("td")]
-            if len(c) >= 8:
-                log(f"    {c[0]:<28} {c[1]:>8} {c[2]:>8} {c[3]:>8} {c[4]:>7} {c[5]:>7}  {c[7]}"
-                    + (f"   [{c[6][:120]}]" if c[6] and c[7] != "match" else ""))
-    if len(lists) >= 2:
-        log("  Notes:")
-        for li in lists[-1].find_all("li"):
-            log(f"    - {text(li)}")
+        differ = [c[0] for c in table_rows(tables[2]) if len(c) >= 8 and c[7] == "differs"]
+        if differ:
+            log(f"  Tables that differ: {', '.join(differ)}")
     return ok
-
 
 # ----------------------------------------------------------------------------- same inputs on both laptops
 MYDOCS = Path(r"C:\MyDocuments")
@@ -209,7 +193,7 @@ def check_inputs_match_other_laptop(peer):
 
 
 def process(site):
-    log("")
+    log("\nBefore:")
     show_status(site.get())
     if ask("\nRun 'Compare only' first (changes nothing, ~20 s)?"):
         log("  Comparing ...")
@@ -219,8 +203,8 @@ def process(site):
         return False
     log("  Processing ...")
     ok = show_result(site.post("process"))
-    log("")
-    show_status(site.get())
+    log("\nAfter:")
+    show_status(site.get(), inputs=False)
     log(f"\n{'Processed.' if ok else 'FAILED - nothing was written, see above.'}")
     return ok
 
