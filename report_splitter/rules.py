@@ -4,7 +4,7 @@ import re
 # Report headings never saved (matched case-insensitively against the TOC heading / title / MOSL link name).
 EXCLUDE = {
     "AMBIT": [r"ten interesting things", r"10 interesting things", r"channel checks?", r"whatsupp"],
-    "MOSL": [r"-CO-PG", r"corner office"],     # Corner Office interviews: not saved (Sudhir, 15 Dec 2026)
+    "MOSL": [r"-CO-PG", r"corner office", r"experts? speak"],   # Corner Office (15 Dec), Expert Speak (16 Dec): not saved
 }
 
 # Headings that are not sure either way: planned as "ask" so Claude confirms with Sudhir first.

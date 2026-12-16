@@ -129,7 +129,7 @@ def parse(path):
             it["pages"][1] = rng[it["pages"][0] - 1] + 1
         items += [classify_nolink(path, date, texts, i, rng[i], nolink[i]) for i in sorted(nolink)]
         items.sort(key=lambda it: it["pages"][0])
-    missing = [n for n in uncovered if n not in nolink.values()]
+    missing = [n for n in uncovered if n not in nolink.values() and not rules.match_any(rules.EXCLUDE["MOSL"], n)]
     for it in items:
         if missing and it.get("source") == "download" and it["pages"][1] - it["pages"][0] >= 3:
             it["notes"].append(f"{it['pages'][1] - it['pages'][0] + 1} daily pages: the last ones may be an unlinked report ({', '.join(missing)})")
