@@ -6,6 +6,10 @@ Copied (new or changed only, hash-checked, through a temporary file):
   YahooConsensus\\WeeklyConsensus\\yyyymmdd_YahooConsensus.csv and YahooConsensusHistory.csv
   YahooConsensus\\Logs\\download_*.log and TickerChanges.csv
   JupyterProjects\\YahooFinance code (*.py, *.bat), so the other laptop runs the same programs
+  QuarterResultsScreenerExcels\\DBInsert\\AnalystViewTracker.xlsx and 11Property\\website\\watchlists.properties
+    (the site's other two inputs to Process Yahoo Consensus: broker views and watchlists)
+So both laptops process the same data. (The site also uses each laptop's own NSE prices / index values, which come
+from that laptop's EOD.)
 A file that is newer on the other laptop is NOT overwritten (listed instead). A file that is replaced there is first
 backed up to its YahooConsensus\\Old\\FromOtherLaptop_<time> folder.
 
@@ -42,6 +46,7 @@ def files_to_copy():
     out += [C.HISTORY_FILE]
     out += list(C.LOG_DIR.glob("download_*.log")) + [C.LOG_DIR / "TickerChanges.csv"]
     out += [p for p in CODE_DIR.rglob("*") if p.suffix.lower() in (".py", ".bat") and "__pycache__" not in p.parts]
+    out += [C.ANALYST_TRACKER_XLSX, C.WATCHLISTS_FILE]     # the site's other two inputs (broker views, watchlists)
     return [p for p in out if p.is_file()]
 
 
@@ -104,17 +109,6 @@ def main(argv=None):
             print(f"  {r}")
     for p in problems:
         print(f"PROBLEM {p}")
-
-    # inputs the site also reads, synced by FileCopier: only report when they differ
-    for f in (C.ANALYST_TRACKER_XLSX, C.WATCHLISTS_FILE):
-        try:
-            d = peer_path(f, peer)
-            if f.exists() and d.exists() and sha(f) != sha(d):
-                print(f"\nNote: {f.name} differs between the laptops (newer on "
-                      f"{peer if d.stat().st_mtime > f.stat().st_mtime else 'this laptop'}). "
-                      "The site's broker views / watchlists use it: sync it with FileCopier if needed.")
-        except (OSError, ValueError):
-            pass
 
     if args.dry_run or problems:
         return 1 if problems else 0
