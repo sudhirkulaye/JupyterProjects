@@ -50,6 +50,15 @@ def files_to_copy():
     return [p for p in out if p.is_file()]
 
 
+def backup_rel(path):
+    """Short path for the backup copy (keeps the backup under Windows' 260-character path limit)."""
+    p = path.resolve()
+    try:
+        return p.relative_to(C.YC_DIR)
+    except ValueError:
+        return p.relative_to(MYDOCS / "03Business")
+
+
 def peer_path(path, peer):
     rel = path.resolve().relative_to(MYDOCS)
     return Path(rf"\\{peer}\MyDocuments") / rel
@@ -85,7 +94,7 @@ def main(argv=None):
         try:
             dst.parent.mkdir(parents=True, exist_ok=True)
             if dst.exists():
-                keep = backup / rel
+                keep = backup / backup_rel(src)
                 keep.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(dst, keep)
             tmp = dst.with_name(dst.name + ".yctmp")
@@ -94,7 +103,7 @@ def main(argv=None):
             if sha(dst) != sha(src):
                 problems.append(f"hash mismatch after copy: {dst}")
             else:
-                copied.append(f"{'replaced' if (backup / rel).exists() else 'new     '} {rel}")
+                copied.append(f"{'replaced' if (backup / backup_rel(src)).exists() else 'new     '} {rel}")
         except OSError as e:
             problems.append(f"{rel}: {e}")
 
