@@ -60,7 +60,7 @@ SECTOR_NAME = {
     "healthcare_bpo": "HealthCare", "healthcare-bpo": "HealthCare",
     "banks-credit": "Banks", "banks-interest": "Banks", "financials_bank": "Banks",
     "financial-gen-insurance": "GeneralInsurance", "cables_wires": "Cables&Wires",
-    "it": "Technology", "pharma_monthly": "Healthcare", "financial-amc": "AMC",
+    "it": "Technology", "pharma_monthly": "Healthcare", "financial-amc": "AMC", "financial-banks": "Banks",
 }
 
 # Sector folders for names the FolderStructure sheet does not list (sheet wins when it has the name).
