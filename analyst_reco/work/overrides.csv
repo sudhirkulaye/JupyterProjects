@@ -1060,3 +1060,7 @@ FY27Q2_TORNTPHARM_AMBIT.pdf,Fwd Multiple,DCF (implies 49x FY29E P/E),AI-checked 
 FY27Q2_CREDITACC_MOSL_1.pdf,Fwd Multiple,1.5x Sep'28E P/B,AI-checked 2026-12-16
 FY27Q2_INDUSINDBK_MOSL_1.pdf,Fwd Multiple,1.2x Sep'28E P/B,AI-checked 2026-12-16: upgrade to Buy
 FY27Q2_LTF_MOSL_1.pdf,Fwd Multiple,2.2x Sep'28E P/B,AI-checked 2026-12-16
+FY27Q2_JSWINFRA_AMBIT.pdf,__status,OK,AI-checked 2026-12-17: initiation
+FY27Q2_JSWINFRA_AMBIT.pdf,Target,383,AI-checked 2026-12-17: TP Rs383 (rupee sign not parsed)
+FY27Q2_JSWINFRA_AMBIT.pdf,EBITDA% Y3,0.507,AI-checked 2026-12-17
+FY27Q2_JSWINFRA_AMBIT.pdf,Fwd Multiple,SoTP DCF (implies 19x FY28E EV/EBITDA),AI-checked 2026-12-17
