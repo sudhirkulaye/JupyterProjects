@@ -1064,3 +1064,7 @@ FY27Q2_JSWINFRA_AMBIT.pdf,__status,OK,AI-checked 2026-12-17: initiation
 FY27Q2_JSWINFRA_AMBIT.pdf,Target,383,AI-checked 2026-12-17: TP Rs383 (rupee sign not parsed)
 FY27Q2_JSWINFRA_AMBIT.pdf,EBITDA% Y3,0.507,AI-checked 2026-12-17
 FY27Q2_JSWINFRA_AMBIT.pdf,Fwd Multiple,SoTP DCF (implies 19x FY28E EV/EBITDA),AI-checked 2026-12-17
+FY27Q2_BPCL_MOSL_2.pdf,__status,OK,AI-checked 2026-12-17: EPS FY27 0.3 is real (loss year)
+FY27Q2_BPCL_MOSL_2.pdf,Fwd Multiple,SoTP,AI-checked 2026-12-17
+FY27Q2_BPCL_MOSL_1.pdf,Reco,Neutral,AI-checked 2026-12-17: header said Buy; text reiterates Neutral
+FY27Q2_HYUNDAI_MOSL_1.pdf,Fwd Multiple,25x Dec'28E P/E,AI-checked 2026-12-17
