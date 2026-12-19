@@ -47,6 +47,12 @@ def ask(question, default="y"):
             return False
 
 
+def csrf_headers(http):
+    """The site checks a CSRF token on every POST (since 2026-12-19): send back its XSRF-TOKEN cookie."""
+    token = http.cookies.get("XSRF-TOKEN")
+    return {"X-XSRF-TOKEN": token} if token else {}
+
+
 class Site:
     def __init__(self, base):
         self.base, self.http = base.rstrip("/"), None
@@ -60,7 +66,9 @@ class Site:
 
     def login(self, user, password):
         http = requests.Session()
-        http.post(self.base + "/userlogin", data={"username": user, "password": password}, timeout=30)
+        http.get(self.base + "/userlogin", timeout=30)  # gives the CSRF cookie the sign-in POST must send back
+        http.post(self.base + "/userlogin", data={"username": user, "password": password},
+                  headers=csrf_headers(http), timeout=30)
         r = http.get(self.base + PAGE, timeout=60)
         if r.status_code != 200 or PAGE not in r.url:
             return False
@@ -73,7 +81,7 @@ class Site:
         return BeautifulSoup(r.text, "html.parser")
 
     def post(self, mode):
-        r = self.http.post(self.base + PAGE, data={"mode": mode}, timeout=1800)
+        r = self.http.post(self.base + PAGE, data={"mode": mode}, headers=csrf_headers(self.http), timeout=1800)
         r.raise_for_status()
         return BeautifulSoup(r.text, "html.parser")
 

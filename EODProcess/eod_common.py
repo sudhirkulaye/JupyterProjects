@@ -168,6 +168,13 @@ def show_data_status(conn, expected=None, with_index=True):
 
 
 # ----------------------------------------------------------------------------- admin site
+
+def csrf_headers(http):
+    """The site checks a CSRF token on every POST (since 2026-12-19): send back its XSRF-TOKEN cookie."""
+    token = http.cookies.get("XSRF-TOKEN")
+    return {"X-XSRF-TOKEN": token} if token else {}
+
+
 class Site:
     """The local Java site does the file parsing and index maths; we drive its admin forms."""
 
@@ -190,8 +197,9 @@ class Site:
         if not self.password:
             self.password = getpass.getpass(f"Password for {self.username}: ")
         http = requests.Session()
+        http.get(self.base + "/userlogin", timeout=30)  # gives the CSRF cookie the sign-in POST must send back
         http.post(self.base + "/userlogin", data={"username": self.username, "password": self.password},
-                  timeout=30)
+                  headers=csrf_headers(http), timeout=30)
         r = http.get(self.base + "/admin/eodprocs", timeout=60)
         if r.status_code != 200 or "/admin/eodprocs" not in r.url:
             sys.exit("Site login failed (check username/password in eod_config.ini; user must be an admin).")
@@ -202,7 +210,7 @@ class Site:
         self.login()
         parts = {k: (None, v) for k, v in (fields or {}).items()}
         parts.update(files or {})
-        r = self.http.post(self.base + path, files=parts, timeout=timeout)
+        r = self.http.post(self.base + path, files=parts, headers=csrf_headers(self.http), timeout=timeout)
         r.raise_for_status()
         if r.headers.get("Content-Type", "").startswith("text/plain"):
             return r.text.strip()
