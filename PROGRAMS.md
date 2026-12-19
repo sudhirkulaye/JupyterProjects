@@ -9,7 +9,7 @@ Database credentials for every program: `DataBaseAccess\db_config.ini` (see `Dat
 | Program | Bats (location) | Notes |
 |---|---|---|
 | `EODProcess/` upload, EOD procs, index processing, `move_eod_data.py` | `03DailyData\1_UploadDailyData.bat`, `2_RunEODProcs.bat`, `3_ProcessIndexData.bat`, `RunMoveEODData.bat` | logs in `C:\temp\EODProcess`; site admin login asked each run |
-| `EmailAutomation/` transaction and month-end performance Gmail drafts | `06ClientData\PMS\1_TransactionEmailDrafts.bat`, `2_PerformanceReportDrafts.bat` | `config.ini`, `credentials.json`, `token.json`, `transactions.txt` next to the code, not in git |
+| `EmailAutomation/` transaction and month-end performance Gmail drafts | `06ClientData\PMS\1_TransactionEmailDrafts.bat`, `2_PerformanceReportDrafts.bat` | config: `11Property\emailautomation\config.ini`; trades: `06ClientData\PMS\transactions.txt` (saved by the site); `credentials.json`, `token.json` next to the code; none in git |
 | `YahooFinance/` consensus download, ticker change / re-fetch | `05ResearchAndAnalysis\...\ResearchReports\YahooConsensus\1_Download_YahooConsensus.bat`, `2_Ticker_Change_or_Refetch.bat` | then Admin > Process Yahoo Consensus on the site (old bats 3, 4 replaced by Java) |
 | `DataBaseAccess/db_config.py` | - | shared MySQL connection |
 | `report_splitter/` AMBIT Insights + MOSL Morning India dailies -> individual reports filed under FYyyQn\Industry, Sector, MacroEconomy | none: run by Claude (`python run.py plan both`, `apply`, `verify`; README inside) | replaces PdfSplitter + AMBITReport/MOSLReport sheets + MOSLPDFExtractor + QuarterlyReportOrganizer for these brokers; plans, caches, log in `report_splitter\work\` (not in git); never overwrites |

@@ -1,6 +1,8 @@
 """
 Month-end performance emails: one Gmail DRAFT per client in [MONTHEND_REPORTS] of config.ini, with that client's
 MOSL / TOW reports from the latest dated folder under reports_base attached. Nothing is sent - review the drafts in Gmail.
+The site now saves one TOW statement per portfolio (<date>_<memberid>_<MOSL>_<Name>_<Composite>_P<n>_TOW.pdf), so a client
+can have several; all of them are attached. The model portfolios' files (<date>_<Composite>_ModelFolio.pdf) are ignored.
 Run: 2_PerformanceReportDrafts.bat
 """
 import os
@@ -20,7 +22,10 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
 
-# config.ini, transactions.txt, credentials.json and token.json live next to this script (none of them in git)
+# Settings: 11Property\emailautomation\config.ini (client emails, names, which reports, file locations), the same
+# folder every timelineofwealth program takes its setup files from. PMS_EMAIL_CONFIG overrides it.
+# credentials.json and token.json (the Gmail login) stay next to this script; none of these files are in git.
+CONFIG_FILE = os.environ.get("PMS_EMAIL_CONFIG", r"C:\MyDocuments\03Business\11Property\emailautomation\config.ini")
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 # OAuth Scopes
@@ -31,7 +36,8 @@ def load_config():
     """Load configuration from INI file"""
     config = ConfigParser()
     config.optionxform = str  # Preserve case sensitivity
-    config.read('config.ini')
+    if not config.read(CONFIG_FILE, encoding='utf-8'):
+        raise FileNotFoundError(f"Could not read {CONFIG_FILE}")
     return config
 
 
@@ -103,14 +109,30 @@ def get_latest_report_folder(base_path):
     return folder_path, folder_date
 
 
+def report_parts(path):
+    """<date>_<memberid>_<MOSL code>_<Name>[_<Composite>_P<n>]_<TYPE>.pdf -> list of the parts"""
+    return os.path.splitext(os.path.basename(path))[0].split('_')
+
+
 def get_client_reports(folder_path, client_code, report_types):
-    """Find all matching report PDFs for a client"""
+    """All report PDFs of a client: the MOSL code must be the file's third part exactly (H2210 is not H22100),
+    and the last part one of the report types. TOW statements first, one per portfolio, then MOSL."""
     reports = []
     for report_type in report_types:
-        pattern = f"*{client_code}*{report_type}.pdf"
-        matches = glob.glob(os.path.join(folder_path, pattern))
-        reports.extend(matches)
-    return reports
+        for path in sorted(glob.glob(os.path.join(folder_path, f"*_{report_type}.pdf"))):
+            parts = report_parts(path)
+            if len(parts) >= 5 and parts[2].upper() == client_code.upper() and parts[-1].upper() == report_type.upper():
+                reports.append(path)
+    order = {'TOW': 0, 'MOSL': 1}
+    return sorted(reports, key=lambda p: (order.get(report_parts(p)[-1].upper(), 2), os.path.basename(p)))
+
+
+def portfolio_label(path):
+    """'FOCUS-FIVE' (portfolio 1) from a new-style TOW file; '' for the old single-statement name."""
+    parts = report_parts(path)
+    if len(parts) >= 7 and parts[-2].startswith('P') and parts[-2][1:].isdigit():
+        return parts[-3]
+    return ''
 
 
 def create_performance_email(config, client_code, client_name, client_emails, report_files, folder_date):
@@ -120,14 +142,30 @@ def create_performance_email(config, client_code, client_name, client_emails, re
         month_year = folder_date.strftime("%b-%Y")
 
         # Determine performance email text based on report types
-        report_types = [os.path.basename(f).split('_')[-1].replace('.pdf', '') for f in report_files]
+        report_types = [report_parts(f)[-1].upper() for f in report_files]
+        tow = [f for f in report_files if report_parts(f)[-1].upper() == 'TOW']
+        labels = [l for l in (portfolio_label(f) for f in tow) if l]
+        if len(tow) > 1:
+            which = f" ({', '.join(labels)})" if labels else ""
+            reports_text = f"the performance reports of your {len(tow)} portfolios{which} by our system"
+            report_word = 'Performance Reports'
+        else:
+            reports_text = "your portfolio performance report by our system"
+            report_word = 'Performance Report'
         if 'TOW' in report_types and 'MOSL' in report_types:
             subject = config['EMAIL']['performance_report_subject'].format(
                 month=folder_date.strftime("%b"),
                 year=folder_date.strftime("%Y"),
-                suubject='Performance Report and Holding Statement'
+                suubject=report_word + ' and Holding Statement'
             )
-            performance_text = "Please find your portfolio performance report by our system and the holding statement by MOSL attached with this email."
+            performance_text = f"Please find {reports_text} and the holding statement by MOSL attached with this email."
+        elif 'TOW' in report_types:
+            subject = config['EMAIL']['performance_report_subject'].format(
+                month=folder_date.strftime("%b"),
+                year=folder_date.strftime("%Y"),
+                suubject=report_word
+            )
+            performance_text = f"Please find {reports_text} attached with this email."
         elif 'MOSL' in report_types:
             subject = config['EMAIL']['performance_report_subject'].format(
                 month=folder_date.strftime("%b"),
@@ -242,7 +280,7 @@ def main():
                     raw_message = base64.urlsafe_b64encode(email_msg.as_bytes()).decode()
                     draft = {'message': {'raw': raw_message}}
                     created_draft = create_draft_with_retry(service, draft, client_code=client_code)
-                    print(f"Draft created for {client_code} ({name}) with {len(report_files)} reports")
+                    print(f"Draft created for {client_code} ({name}): " + ", ".join(os.path.basename(f) for f in report_files))
                     succeeded.append(client_code)
 
             except Exception as e:
