@@ -309,6 +309,13 @@ OVERRIDES = {
     "MANORAMA": (30202010, "Specialty fats from tree-borne seeds"),
     "MINDSPACE": (40402040, "Office REIT"),
     "BAGMANE": (40402040, "Office REIT"),
+    # Dec-2026 demerger listings that entered NSE500/BSE500 (no broker coverage, no Screener row yet): follow parent peers
+    "VISL": (15104050, "Vedanta demerger: iron ore + steel, Steel peers"),
+    "VOGL": (10102020, "Vedanta demerger: Cairn oil & gas E&P, ONGC/OIL peers"),
+    "VEDPOWER": (55105010, "Vedanta demerger: thermal power, NTPC/ADANIPOWER peers"),
+    "HEGRAPHITE": (20104010, "HEG demerger: graphite electrodes, GRAPHITE/HEGAM peers"),
+    "GSPLTRANS": (55103010, "GSPL demerger: gas transmission, GSPL peers"),
+    "QPOWER": (20104020, "Power equipment maker (reactors, transformers), not a renewable IPP"),
 }
 
 # ticker -> full name, where the exchange files cut the name short or the stored name is wrong
@@ -324,12 +331,16 @@ NAME_OVERRIDES = {
     "MOIL": "MOIL Ltd",
     "IFBIND": "IFB Industries Ltd",
     "SPICEJET": "SpiceJet Ltd",
+    "HEGRAPHITE": "HEG Graphite Ltd",
+    "QPOWER": "Quality Power Electrical Equipments Ltd",               # exchange file says HEG Ltd (parent renamed HEG Advanced Materials)
 }
 
 # short_name to use when the rule would pick a worse one
 SHORT_OVERRIDES = {
     "BOSCH-HCIL": "Bosch Home Comfort",
     "CCAVENUE": "AvenuesAI",
+    "HEGRAPHITE": "HEG Graphite",
+    "QPOWER": "Quality Power",
 }
 
 
