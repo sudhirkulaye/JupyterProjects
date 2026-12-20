@@ -44,6 +44,9 @@ def main():
     ap.add_argument("--no-fetch", action="store_true")
     ap.add_argument("--excel-apply", action="store_true", help="write AnalystViewTracker.xlsx")
     ap.add_argument("--yahoo-apply", action="store_true", help="write the WeeklyConsensus CSVs")
+    ap.add_argument("--accept", action="append", default=[], metavar="SYMBOL:YYYY-MM-DD",
+                    help="use NSE's ratio for this event even though the ex-date price gap points elsewhere "
+                         "(after you checked it by hand); repeatable")
     ap.add_argument("--no-excel", action="store_true", help="skip the AnalystViewTracker.xlsx and WeeklyConsensus checks")
     args = ap.parse_args()
 
@@ -78,6 +81,9 @@ def main():
     todo, done, odd, matched = [], [], [], set()
     for ev in window:
         dbstate.check_event(cur, ev, uni, ssp)
+        if f"{ev['symbol']}:{ev['ex_date']}".upper() in {a.upper() for a in args.accept} and "A" in ev \
+                and ev["state"] not in ("pending", "done"):
+            dbstate.accept_ratio(ev)                 # checked by hand: NSE's ratio stands
         ev["old_todo"] = dbstate.old_todo(cur, ev, olds.get(ev["symbol"], [])) if ev["state"] in ("pending", "done") else []
         if ev.get("D"):
             matched.add((ev["symbol"], ev["D"]))
@@ -106,6 +112,8 @@ def main():
             parts.append(f"NOTE: marked '{row['note']}' but prices were never adjusted")
         if ev.get("nse_note"):
             parts.append(f"NSE text says '{ev['nse_note']}', the price gap fits '{ev['note']}': used that")
+        if ev.get("accepted"):
+            parts.append(f"accepted by hand (--accept): was '{ev['accepted']}'")
         if ev["old_todo"]:
             parts.append(f"history under the old symbol {', '.join(ev['old_todo'])} to scale")
         if not ev.get("ticker"):

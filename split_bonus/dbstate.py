@@ -130,6 +130,17 @@ def check_event(cur, ev, uni, ssp):
     return ev
 
 
+def accept_ratio(ev):
+    """NSE's ratio confirmed by hand although the ex-date gap points elsewhere: judge the state by @a alone."""
+    la, lm = math.log(ev["A"]), math.log(float(ev["mult"]))
+    ev["accepted"] = ev["state"]
+    if abs(la) < TOL_SPLIT:
+        ev["state"] = "pending"
+    elif abs(la - lm) < TOL_SPLIT:
+        ev["state"] = "done"
+    return ev
+
+
 def rename_ratio(cur, new, old):
     """Python twin of sqlgen.rename_expr: (old last close / new first prev close) / multiplier applied at new's first day."""
     r = _rows(cur, "SELECT date, close_price, previous_close_price FROM nse_price_history WHERE nse_ticker = %s "
