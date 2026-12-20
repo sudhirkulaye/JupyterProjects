@@ -2,7 +2,8 @@
 
 Every change is guarded by a test on the data, so the script can be run any number of times, on either laptop's
 database, and each price is scaled once:
-  nse_price_history   @go = 1 only while the close before the ex-date is still on the old basis (see dbstate.py)
+  nse_price_history   close, open, high, low, last x m and traded quantity / m, in one statement;
+                      @go = 1 only while the close before the ex-date is still on the old basis (see dbstate.py)
   daily_data_s        updated before the NSE closes: while @go = 1 a row is scaled if its cmp is at the NSE close;
                       once NSE is done, only if its cmp still sits at 1/m of it. Same band both times (a third of
                       the gap, at most TOL_ROW), so a row scaled once never passes again; far-off cmps stay as they are
@@ -43,6 +44,15 @@ def _frac(m):
     return f"{m.numerator} / {m.denominator}"
 
 
+def price_set(m):
+    """SET list for nse_price_history: every price column x m, traded quantity / m (traded value and
+    previous_close_price stay as traded: previous_close_price is what tells an adjusted row from a raw one)."""
+    f, inv = _frac(m), f"{m.denominator} / {m.numerator}"
+    return (f"close_price = close_price * {f}, open_price = open_price * {f}, high_price = high_price * {f}, "
+            f"low_price = low_price * {f}, last_price = last_price * {f}, "
+            f"total_traded_quantity = ROUND(total_traded_quantity * {inv})")
+
+
 def row_test(r, m):
     """SQL test for a daily_data_s / stock_analyst_reco row, run BEFORE the NSE update of the same event.
     While @go = 1 the old-basis rows sit at the NSE close (ratio 1); once NSE is done (@go = 0) they sit at 1/m
@@ -76,11 +86,11 @@ def event_block(i, ev):
         lines.append(f"UPDATE stock_analyst_reco r SET r.cmp = r.cmp * {f}, r.target = r.target * {f} "
                      f"WHERE r.ticker = {q(ev['ticker'])} AND r.date < {q(D)} AND r.cmp > 0 "
                      f"AND {row_test('r.cmp / ' + near, m)};")
-    lines.append(f"UPDATE nse_price_history SET close_price = close_price * {f} "
+    lines.append(f"UPDATE nse_price_history SET {price_set(m)} "
                  f"WHERE nse_ticker = {q(s)} AND date < {q(D)} AND @go = 1;")
     for old in ev.get("old_todo", []):             # renamed stock: history under the earlier symbol moves too,
         lines.append(f"SET @r := {rename_expr(s, old)};")   # while it is still 1/m away from the new symbol's
-        lines.append(f"UPDATE nse_price_history SET close_price = close_price * {f} "
+        lines.append(f"UPDATE nse_price_history SET {price_set(m)} "
                      f"WHERE nse_ticker = {q(old)} AND date < {q(D)} AND ABS(LN(@r) + LN({f})) < {TOL_NSE};")
     lines.append(f"UPDATE stock_split_probability SET is_processed = 'YES', note = {q(ev['note'])} "
                  f"WHERE ticker = {q(s)} AND date = {q(D)} AND is_processed <> 'YES';")
@@ -111,7 +121,7 @@ def write_script(path, todo, report_lines, db_label):
            "--    run it. Every UPDATE tests the data first, so running it again (or on the other laptop's",
            "--    database) changes only what is still on the old basis: nothing is scaled twice.",
            "-- 3. Run the SELECT again: every row should say 'adjusted'.",
-           "-- Only close_price is adjusted in nse_price_history (open/high/low stay as traded, as before).",
+           "-- nse_price_history: close, open, high, low and last price x ratio, traded quantity / ratio (traded value and previous_close_price stay as traded).",
            "--"]
     out += ["-- " + l for l in report_lines]
     out += ["", check_query(todo), "", "/* sql updates", "SET SQL_SAFE_UPDATES = 0;", "START TRANSACTION;", ""]

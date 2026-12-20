@@ -60,3 +60,13 @@ The code (`JupyterProjects`), the bat and the NSE cache (`03DailyData\BonusSplit
 copy them to the Redmi; on the Redmi only generate and run the SQL.
 Needs Python with `pymysql`, `requests`, `openpyxl` (same as EODProcess) and `DataBaseAccess\db_config.ini`.
 Paths are the same on both laptops; to change one, create `split_bonus.ini` here (see `config.py`).
+
+## Open / high / low / volume (from 2026-12-20)
+
+New events: the script scales close, open, high, low and last price by the ratio and traded quantity by its inverse,
+in one guarded statement (`previous_close_price` and traded value stay as traded: they tell adjusted rows from raw ones).
+
+`python ohlc_catchup.py` (one-time, already generated as `20261220_1043_ohlc_catchup.sql`): open/high/low/last for
+past events where only close was adjusted. Each row's factor is close / next day's previous close; a row is scaled
+only while its low sits far above its close (after a split) and the scaled row brackets its close, so a rerun changes
+nothing. Run it after the split_bonus scripts on each laptop. Traded quantity of past rows is not changed.
