@@ -90,9 +90,9 @@ def industry_folder(ticker):
     return hits[0][1] if hits else None
 
 
-# Groups with no folder of their own: the folder Sudhir chose for them (MoveMisfiledReports.bat, 13 Dec 2026)
+# Groups with no folder in broker_industry_map.FOLDER_TO_GROUP: the folder Sudhir chose for them (13 Dec 2026).
+# Since 20 Dec 2026 every ConsolidatedView group (col B) has its own folder there (Textiles, LightElectricals, RoadEPC...).
 GROUP_FOLDER_EXTRA = {
-    "TEXTILES": "ConsumerDurables-FashionApparelRetail",
     "PACKAGING & PLASTICS": "CoreIndustries-OtherChemicals",
 }
 
@@ -122,8 +122,7 @@ def group_folders():
         f2g = {}
     have = all_folders()
     for folder, grp in f2g.items():
-        if folder in have:
-            out[grp.upper()].append(folder)
+        out[grp.upper()].append(folder)      # a group's own folder is used even before it exists (created on save)
     for grp, folder in GROUP_FOLDER_EXTRA.items():
         if not out.get(grp):
             out[grp].append(folder)

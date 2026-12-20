@@ -12,7 +12,8 @@ It replaces PdfSplitter + the AMBITReport/MOSLReport sheets of PropertyFileGener
   A ticker never filed (or not for over a quarter) follows the season quarter: the newest folder holding reports for
   at least `config.SEASON_SHARE` (50%) of the tickers of the folder before it. Industry = Sudhir's classification:
   the ticker's group in `AnalystVeiwInsight.xlsx` ConsolidatedView (col B), mapped to a report folder by
-  `stock_universe_tool\broker_industry_map.FOLDER_TO_GROUP` (only folders that exist; TEXTILES -> FashionApparelRetail,
+  `stock_universe_tool\broker_industry_map.FOLDER_TO_GROUP` (every col B group has its own folder there, e.g. Textiles, LightElectricals,
+  RoadEPC, NBFCsGold, Stationery, OnlineTravel, RealEstateFlexWorkspace; a folder not created yet is created on save;
   PACKAGING & PLASTICS -> OtherChemicals, see `universe.GROUP_FOLDER_EXTRA`). If that folder differs from the folder the
   ticker was filed in last, the plan item is an `ask` (older files are never moved by this tool). With no group, or a
   group with no folder, the last-filed folder is used (newest quarter first); a new ticker gets the folder most used by
