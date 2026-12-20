@@ -1,0 +1,56 @@
+# quant_calls
+
+Quantitative trade and investment calls from the weekly Yahoo consensus, MOSL / AMBIT broker reports (with
+analyst track records), price / volume / technicals, result dates and Screener quarterly results. Built
+2026-12-20 for Sudhir; runs on HPSpectre. The Java consensus pages (/public/consensus) are separate and untouched.
+
+**Division of work.** The Python prepares clean data, backtests every signal, ranks candidates and scores past
+calls. Claude makes the calls in the monthly review (second-last weekend of each month), reading the screens,
+the learning store and the charts, and records them in `calls/call_log.csv`.
+
+## Folders
+
+Code: here (git). Data: `05ResearchAndAnalysis\StockInvestments\ResearchReports\YahooConsensus\QuantCalls\`
+
+| Folder | What |
+|---|---|
+| `data\` | rebuilt caches (pickles), `consensus_flags_summary.csv`, `consensus_flagged_rows.csv` (data issues) |
+| `external\` | NSE downloads: `delivery_YYYY.csv`, `fo_YYYY.csv` (futures OI, put/call OI), `fo_lots_*.csv` (F&O list), `shareholding.csv` |
+| `backtest\` | signal ICs, quintiles, broker event study, result drift, composite test, findings report |
+| `learning\` | the evolving knowledge: `knowledge.json` (weights, base rates), `notes.md` (lessons), `analyst_scores*.csv`, `signal_ic_history.csv`, `stock_suitability.csv` |
+| `screens\` | `YYYYMMDD_trade_long.csv`, `_trade_short_fno.csv`, `_invest_long.csv`, `_all_signals.csv` |
+| `calls\` | `call_log.csv` (input), `current_calls.csv` (Output 1), `call_scorecard.csv` + `scorecard_summary.csv` (Output 2) |
+| `memos\` | `YYYYMM_memo.md`, one per monthly review |
+
+## Commands
+
+```
+python run.py monthly        # prepare + download + backtest + score + screen (~5 min)
+python run.py prepare [--full]
+python run.py download
+python run.py backtest
+python run.py screen [--date 2026-12-18]
+python run.py score  [--date 2026-12-18]
+```
+
+## Sources (all read only)
+
+- MySQL `timelineofwealth` via `DataBaseAccess\db_config.py`: `nse_price_history` (BSE where no NSE),
+  `stock_universe`, `subindustry`, `index_valuation` (NIFTY). Open/high/low/volume rows that do not bracket the
+  adjusted close are rescaled by close/last (raw) price.
+- `WeeklyConsensus\YYYYMMDD_YahooConsensus.csv` (same rows as `YahooConsensusHistory.csv`, which is never touched).
+- `QuarterResultsScreenerExcels\DBInsert\AnalystViewTracker.xlsx` [AnalystsReco], `ResultTracker.xlsx` (FYyyQn sheets).
+- Screener workbooks `QuarterResultsScreenerExcels\yyyyQn\TICKER_FYyyQn.xlsx`, sheet Data Sheet (newest folder per stock).
+- `03DailyData\IndexData\ind_close_all_*.csv` (sector indices), `03DailyData\BonusSplitIPO\nse_corporate_actions.csv`.
+
+## Consensus cleaning
+
+Rows are put on the DB's adjusted price basis (Yahoo price vs DB close, snapped to a clean split/bonus ratio);
+EPS steps matching a real NSE split/bonus are rescaled; flags: `stale` (TP and EPS unchanged 8+ weeks),
+`fy_relabel` (Yahoo shifted fiscal-year labels; revisions are not measured across it), `eps_jump` (>35 % weekly
+EPS move with no corporate action; excluded from revisions), `few_analysts` (<3), `no_price`, `price_mismatch`.
+
+## Rules
+
+TRADE: +-12 % within 40 trading days, stop 6 %. INVEST: +25 % within 15 months (ideal 12), stop -15 % or thesis
+break. First touch on the day's high/low; a day touching both counts as the stop. Entry = next trading day close.
