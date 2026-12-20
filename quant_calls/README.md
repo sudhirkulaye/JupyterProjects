@@ -50,6 +50,16 @@ EPS steps matching a real NSE split/bonus are rescaled; flags: `stale` (TP and E
 `fy_relabel` (Yahoo shifted fiscal-year labels; revisions are not measured across it), `eps_jump` (>35 % weekly
 EPS move with no corporate action; excluded from revisions), `few_analysts` (<3), `no_price`, `price_mismatch`.
 
+## Monthly review runbook
+
+1. `python run.py monthly`; read `learning\notes.md` (standing rules first), `knowledge.json`, the screens.
+2. Trade calls: new ones as the evidence allows (0-5), fresh each month.
+3. Investment calls are a standing coverage list (Sudhir 2026-12-20): review every open one; keep, revise the
+   target (edit `target` in `call_log.csv`, reason in `action_note`), or close it (`close_reason`
+   THESIS_BROKEN or quant logic gone, with `closed_date`/`closed_price`). Add a new one only on a fresh signal.
+   Aim for a growing list the master project can build a portfolio from.
+4. `python run.py score`, write `memos\YYYYMM_memo.md`, add a dated entry to `learning\notes.md`.
+
 ## Rules
 
 TRADE: +-12 % within 40 trading days, stop 6 %. INVEST: +25 % within 15 months (ideal 12), stop -15 % or thesis
