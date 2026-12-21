@@ -58,11 +58,12 @@ EPS move with no corporate action; excluded from revisions), `few_analysts` (<3)
    target (edit `target` in `call_log.csv`, reason in `action_note`), or close it (`close_reason`
    THESIS_BROKEN or quant logic gone, with `closed_date`/`closed_price`). Add a new one only on a fresh signal.
    Aim for a growing list the master project can build a portfolio from.
-4. Existing fund holdings (`calls\holdings.csv`, Sudhir 2026-12-21): read `calls\holdings_signals.csv` and
-   refresh `calls\holdings_opinion.csv` (HOLD / PARTIAL_REDUCE / FULL_EXIT, confidence, data sufficiency,
-   evidence, levels). Not scored. Say plainly when data is insufficient.
+4. Existing fund holdings: only when Sudhir asks. First ask him for the latest holdings and weights; never
+   reuse an old `calls\holdings.csv`. Overwrite it with his list, rerun `python run.py screen` (writes
+   `calls\holdings_signals.csv`), then refresh `calls\holdings_opinion.csv` (HOLD / PARTIAL_REDUCE / FULL_EXIT,
+   confidence, data sufficiency, evidence, levels). Not scored. Say plainly when data is insufficient.
 5. `python run.py score`, write `memos\YYYYMM_memo.md` (standard sections: regime, new calls, open-call
-   review, passed over, **existing holdings opinion**, scorecard, learning), add a dated entry to `learning\notes.md`.
+   review, passed over, existing holdings opinion only when Sudhir asked for it, scorecard, learning), add a dated entry to `learning\notes.md`.
 
 ## Rules
 
