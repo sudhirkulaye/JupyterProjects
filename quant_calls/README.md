@@ -61,7 +61,8 @@ EPS move with no corporate action; excluded from revisions), `few_analysts` (<3)
 4. Existing fund holdings (`calls\holdings.csv`, Sudhir 2026-12-21): read `calls\holdings_signals.csv` and
    refresh `calls\holdings_opinion.csv` (HOLD / PARTIAL_REDUCE / FULL_EXIT, confidence, data sufficiency,
    evidence, levels). Not scored. Say plainly when data is insufficient.
-5. `python run.py score`, write `memos\YYYYMM_memo.md`, add a dated entry to `learning\notes.md`.
+5. `python run.py score`, write `memos\YYYYMM_memo.md` (standard sections: regime, new calls, open-call
+   review, passed over, **existing holdings opinion**, scorecard, learning), add a dated entry to `learning\notes.md`.
 
 ## Rules
 
