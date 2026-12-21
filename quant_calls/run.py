@@ -212,8 +212,32 @@ def screen(date=None):
                                                                          date_format="%Y-%m-%d")
     keep(inv.head(40)).to_csv(out / f"{tag}_invest_long.csv", date_format="%Y-%m-%d")
     suit.to_csv(C.LEARN / "stock_suitability.csv")
+    holdings_signals(s, tr, inv, tag)
     log(f"screens for {d:%Y-%m-%d} (consensus week {s['consensus_date'].iloc[0]:%Y-%m-%d}) in {out}")
     return s, tr, inv
+
+
+def holdings_signals(s, tr, inv, tag):
+    """Quant facts for the fund's existing holdings (calls\\holdings.csv, kept by Sudhir / the master project) ->
+    calls\\holdings_signals.csv. The hold / reduce / exit opinion itself (holdings_opinion.csv) is written by
+    Claude in the review and is not part of the scorecard."""
+    import signals as S
+    hp = C.CALLS / "holdings.csv"
+    if not hp.exists():
+        return
+    h = pd.read_csv(hp)
+    h = h[h["symbol"] != "CASH"]
+    tr0, inv0 = S.rank(s, "TRADE", liq_min=0), S.rank(s, "INVEST", liq_min=0)
+    x = s.reindex(h["symbol"])
+    x["trade_pct"], x["invest_pct"] = tr0["pct"].reindex(x.index), inv0["pct"].reindex(x.index)
+    cols = ["short_name", "trade_pct", "invest_pct", "suitable", "why_not", "liq_cr", "n", "tp_upside", "tp_rev_13w",
+            "eps_rev_13w", "off_52w_high", "dist_sma50", "dist_sma200", "sma200_slope", "rsi14", "ret_60", "ret_250",
+            "vol60", "result_reaction", "last_result_date", "sales_yoy", "pat_yoy", "promoter_chg_q",
+            "MOSL_reco", "MOSL_tp", "MOSL_tp_chg", "AMBIT_reco", "AMBIT_tp", "AMBIT_tp_chg", "pcr"]
+    x = x[[c for c in cols if c in x.columns]]
+    x.insert(0, "weight_pct", h.set_index("symbol")["weight_pct"])
+    x.insert(0, "review_date", s["review_date"].iloc[0])
+    x.to_csv(C.CALLS / "holdings_signals.csv", date_format="%Y-%m-%d")
 
 
 def score(date=None):
