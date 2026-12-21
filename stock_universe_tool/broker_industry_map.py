@@ -316,6 +316,13 @@ OVERRIDES = {
     "HEGRAPHITE": (20104010, "HEG demerger: graphite electrodes, GRAPHITE/HEGAM peers"),
     "GSPLTRANS": (55103010, "GSPL demerger: gas transmission, GSPL peers"),
     "QPOWER": (20104020, "Power equipment maker (reactors, transformers), not a renewable IPP"),
+    # Dec-2026 IPOs, mcap >= ~5,000 Cr (no broker coverage / Screener row yet): follow listed peers
+    "PRISMOYO": (25301050, "OYO (Oravel Stays): hotel/travel booking platform, IXIGO/YATRA peers"),
+    "ATOMBERG": (25201045, "BLDC fans & small appliances, CROMPTON/HAVELLS/ORIENTELEC peers"),
+    "INCRDFIN": (40202010, "InCred Finance: diversified retail/MSME NBFC, BAJFINANCE/POONAWALLA peers"),
+    "FIBE": (40201050, "Fibe (Social Worth Tech): digital lending fintech, PAYTM/POLICYBZR group"),
+    "LALBABA": (20304010, "Railway wagon braking/forged components + seamless tubes, TITAGARH/JWL peers"),
+    "VERITASFIN": (40202010, "MSME-focused NBFC, FIVESTAR/SBFC peers"),
 }
 
 # ticker -> full name, where the exchange files cut the name short or the stored name is wrong
@@ -333,6 +340,12 @@ NAME_OVERRIDES = {
     "SPICEJET": "SpiceJet Ltd",
     "HEGRAPHITE": "HEG Graphite Ltd",
     "QPOWER": "Quality Power Electrical Equipments Ltd",               # exchange file says HEG Ltd (parent renamed HEG Advanced Materials)
+    "PRISMOYO": "Oravel Stays Ltd",                  # OYO; NSE symbol PRISMOYO (group brand PRISM)
+    "ATOMBERG": "Atomberg Technologies Ltd",
+    "INCRDFIN": "InCred Holdings Ltd",
+    "FIBE": "Social Worth Technologies Ltd",         # Fibe
+    "LALBABA": "Lalbaba Engineering Ltd",
+    "VERITASFIN": "Veritas Finance Ltd",
 }
 
 # short_name to use when the rule would pick a worse one
@@ -341,6 +354,12 @@ SHORT_OVERRIDES = {
     "CCAVENUE": "AvenuesAI",
     "HEGRAPHITE": "HEG Graphite",
     "QPOWER": "Quality Power",
+    "PRISMOYO": "OYO",
+    "ATOMBERG": "Atomberg",
+    "INCRDFIN": "InCred Holdings",
+    "FIBE": "Fibe",
+    "LALBABA": "Lalbaba Engineering",
+    "VERITASFIN": "Veritas Finance",
 }
 
 
