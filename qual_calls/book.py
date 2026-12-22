@@ -26,8 +26,60 @@ import qconfig as Q
 LOG_COLS = ["call_id", "call_date", "symbol", "type", "direction", "entry_price", "target", "stop", "horizon_end",
             "conviction", "thesis_tags", "analyst_signal", "thesis", "my_eps_fy28", "cons_eps_fy28", "my_eps_fy29",
             "critical_factor", "kill_trigger", "catalyst", "status", "action_note", "closed_date", "closed_price",
-            "close_reason"]
+            "close_reason",
+            # long-runway tag and first-assessment anchors (kept when a call is rolled forward)
+            "runway", "parent_call", "first_call_date", "first_entry_price", "first_target", "first_eps_fy28"]
 ACT_COLS = ["call_id", "date", "action", "price", "new_target", "note"]
+# every (re)assessment of my numbers, so each review can be compared with the first one and the last one
+EST_COLS = ["call_id", "date", "event", "my_rev_fy28", "my_rev_fy29", "my_eps_fy28", "my_eps_fy29", "my_tp",
+            "cons_eps_fy28", "note"]
+RUNWAY_TAGS = ("LONG_RUNWAY", "CANDIDATE", "NO")
+
+
+def load_est():
+    p = Q.CALLS / "estimate_history.csv"
+    if not p.exists():
+        return pd.DataFrame(columns=EST_COLS)
+    e = pd.read_csv(p, dtype={"call_id": str})
+    e["date"] = pd.to_datetime(e["date"], errors="coerce")
+    return e
+
+
+def save_est(e):
+    e[EST_COLS].sort_values(["call_id", "date"]).to_csv(Q.CALLS / "estimate_history.csv", index=False,
+                                                       date_format="%Y-%m-%d")
+
+
+def add_estimate(est, call_id, date, event, my_eps_fy28, my_eps_fy29, my_tp, my_rev_fy28=np.nan,
+                 my_rev_fy29=np.nan, cons_eps_fy28=np.nan, note=""):
+    """event: INITIATE / RESULTS / REVIEW / ROLL. Append-only; never overwrite an old row."""
+    row = dict(call_id=call_id, date=pd.Timestamp(date), event=event, my_rev_fy28=my_rev_fy28,
+               my_rev_fy29=my_rev_fy29, my_eps_fy28=my_eps_fy28, my_eps_fy29=my_eps_fy29, my_tp=my_tp,
+               cons_eps_fy28=cons_eps_fy28, note=note)
+    return pd.concat([est, pd.DataFrame([row])], ignore_index=True)
+
+
+def roll_call(log, acts, call_id, date, price, new_target, note="", conviction=None):
+    """A LONG_RUNWAY call that hit its target (or reached its horizon with the thesis on track) is closed for
+    scoring and re-opened at today's price with a new 12-15 month target. The first call date, entry price,
+    target and EPS are carried, so the whole holding period stays measurable from the first assessment."""
+    old = log[log["call_id"] == call_id].iloc[0].to_dict()
+    if old.get("runway") != "LONG_RUNWAY":
+        raise ValueError(f"{call_id}: only LONG_RUNWAY calls are rolled; tag={old.get('runway')}")
+    first = {}
+    first["first_call_date"] = old["first_call_date"] if pd.notna(old.get("first_call_date")) else old["call_date"]
+    first["first_entry_price"] = old["first_entry_price"] if pd.notna(old.get("first_entry_price")) else old["entry_price"]
+    first["first_target"] = old["first_target"] if pd.notna(old.get("first_target")) else old["target"]
+    first["first_eps_fy28"] = old["first_eps_fy28"] if pd.notna(old.get("first_eps_fy28")) else old["my_eps_fy28"]
+    log.loc[log["call_id"] == call_id, ["closed_date", "closed_price", "close_reason"]] = \
+        [pd.Timestamp(date), price, "ROLLED"]
+    acts = add_action(acts, call_id, date, "ROLL", price, new_target, note)
+    keep = {k: old.get(k) for k in ("thesis_tags", "analyst_signal", "thesis", "my_eps_fy28", "cons_eps_fy28",
+                                    "my_eps_fy29", "critical_factor", "kill_trigger", "catalyst")}
+    log, acts = new_call(log, acts, date, old["symbol"], "INVEST", old["direction"], price,
+                         conviction or old["conviction"], keep.pop("thesis"), target=new_target,
+                         action_note="Roll (long runway)", runway="LONG_RUNWAY", parent_call=call_id, **first, **keep)
+    return log, acts
 
 
 def load_log():
@@ -74,6 +126,14 @@ def new_call(log, acts, call_date, symbol, type_, direction, entry, conviction, 
         days = Q.INVEST["max_days"]
     horizon = pd.Timestamp(call_date) + pd.tseries.offsets.BDay(days)
     cid = f"{pd.Timestamp(call_date):%Y%m}-Q{'T' if type_ == 'TRADE' else 'I'}{'L' if sgn == 1 else 'S'}-{symbol}"
+    base, n = cid, 2
+    while (log["call_id"] == cid).any():
+        cid, n = f"{base}-{n}", n + 1
+    kw.setdefault("first_call_date", pd.Timestamp(call_date))
+    kw.setdefault("first_entry_price", entry)
+    kw.setdefault("first_target", target)
+    kw.setdefault("first_eps_fy28", kw.get("my_eps_fy28", np.nan))
+    kw.setdefault("runway", "NO")
     row = dict(call_id=cid, call_date=pd.Timestamp(call_date), symbol=symbol, type=type_, direction=direction,
                entry_price=entry, target=target, stop=stop, horizon_end=horizon, conviction=conviction,
                thesis=thesis, status="NEW", action_note=kw.pop("action_note", "Initiate"))
@@ -189,11 +249,50 @@ def summary(sc):
     return pd.DataFrame(out)
 
 
-def write_outputs(sc, cur):
+def vs_first(cur, est):
+    """First vs last vs now: my EPS/TP at the first assessment, at the latest review, and the change between them;
+    return since the FIRST entry price (survives roll-forwards)."""
+    cur = cur.copy()
+    for c in ("runway", "first_call_date", "first_entry_price", "first_target", "first_eps_fy28"):
+        if c not in cur:
+            cur[c] = np.nan
+    cur["first_call_date"] = cur["first_call_date"].fillna(cur["call_date"])
+    cur["first_entry_price"] = cur["first_entry_price"].fillna(cur["entry_price"])
+    cur["first_target"] = cur["first_target"].fillna(cur["target"])
+    cur["first_eps_fy28"] = cur["first_eps_fy28"].fillna(cur["my_eps_fy28"])
+    cur["return_since_first_pct"] = (100 * (cur["last_price"].astype(float) /
+                                            cur["first_entry_price"].astype(float) - 1)).round(2)
+    if est is not None and len(est):
+        # a rolled call starts its own history with a ROLL row; its first_* anchors come from the parent
+        e = est.sort_values("date")
+        last = e.groupby("call_id").tail(1).set_index("call_id")
+        n = e.groupby("call_id").size()
+        cur["last_review_date"] = cur["call_id"].map(last["date"])
+        cur["last_eps_fy28"] = cur["call_id"].map(last["my_eps_fy28"])
+        cur["last_eps_fy29"] = cur["call_id"].map(last["my_eps_fy29"])
+        cur["last_tp"] = cur["call_id"].map(last["my_tp"])
+        cur["n_reviews"] = cur["call_id"].map(n).fillna(0).astype(int)
+    else:
+        for c in ("last_review_date", "last_eps_fy28", "last_eps_fy29", "last_tp"):
+            cur[c] = np.nan
+        cur["n_reviews"] = 0
+    cur["last_eps_fy28"] = cur["last_eps_fy28"].fillna(cur["my_eps_fy28"])
+    cur["last_tp"] = cur["last_tp"].fillna(cur["target"])
+    cur["eps_fy28_vs_first_pct"] = (100 * (cur["last_eps_fy28"].astype(float) /
+                                           cur["first_eps_fy28"].astype(float) - 1)).round(1)
+    cur["tp_vs_first_pct"] = (100 * (cur["last_tp"].astype(float) / cur["first_target"].astype(float) - 1)).round(1)
+    return cur
+
+
+def write_outputs(sc, cur, est=None):
     cols1 = ["call_id", "call_date", "symbol", "type", "direction", "entry_price", "target", "stop", "horizon_end",
-             "conviction", "thesis_tags", "analyst_signal", "thesis", "critical_factor", "kill_trigger", "catalyst",
-             "my_eps_fy28", "cons_eps_fy28", "status", "action_note", "review_flag", "last_price", "return_pct",
-             "avg_cost", "return_avg_cost_pct", "alpha_pct", "days_held"]
+             "conviction", "runway", "thesis_tags", "analyst_signal", "thesis", "critical_factor", "kill_trigger",
+             "catalyst", "my_eps_fy28", "cons_eps_fy28", "status", "action_note", "review_flag", "last_price",
+             "return_pct", "avg_cost", "return_avg_cost_pct", "alpha_pct", "days_held",
+             "first_call_date", "first_entry_price", "return_since_first_pct", "first_eps_fy28", "last_eps_fy28",
+             "eps_fy28_vs_first_pct", "first_target", "last_tp", "tp_vs_first_pct", "last_review_date", "n_reviews"]
+    if len(cur):
+        cur = vs_first(cur, est)
     cols2 = ["call_id", "call_date", "symbol", "type", "direction", "entry_price", "target", "exit_date",
              "exit_price", "outcome", "return_pct", "return_avg_cost_pct", "nifty_return_pct", "alpha_pct",
              "max_gain_pct", "max_drawdown_pct", "days_held", "close_reason", "thesis_tags", "analyst_signal"]

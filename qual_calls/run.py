@@ -63,7 +63,7 @@ def do_score(date=None):
         B.write_outputs(log_, log_)
         return
     sc, cur = B.score(log_, B.load_actions(), D.prices(top_up=True), D.nifty(), asof=date)
-    B.write_outputs(sc, cur)
+    B.write_outputs(sc, cur, B.load_est())
     flags = cur[cur.get("review_flag", "") == "REVIEW_15"] if len(cur) else cur
     log(f"scored {len(sc)} calls; open {int((sc['outcome'] == 'OPEN').sum())}; review flags {len(flags)}")
 
