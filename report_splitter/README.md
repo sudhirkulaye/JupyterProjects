@@ -18,8 +18,15 @@ It replaces PdfSplitter + the AMBITReport/MOSLReport sheets of PropertyFileGener
   ticker was filed in last, the plan item is an `ask` (older files are never moved by this tool). With no group, or a
   group with no folder, the last-filed folder is used (newest quarter first); a new ticker gets the folder most used by
   its BSE-industry peers and is confirmed with Sudhir. Tickers are NSE symbols (BSE code only where there is no NSE symbol), from `stock_universe`.
-- Sector report: `Sector\<Folder>\YYYYMMDD_Name_BROKER[_n].pdf` (folder from the FolderStructure sheet + `rules.py`).
-- Economy / strategy: `MacroEconomy\YYYYMMDD_Name_BROKER[_n].pdf`. YYYYMMDD = the daily's date.
+- Sector report: `Sector\<Group>\YYYYMMDD_<SubSector>_BROKER[_n].pdf`. Group = one of the 11 groups of the Sectors page
+  (FinancialServices, CoreIndustries, InfraIndustrials, Technology, Telecom, AutomobilesAncillaries, ConsumerDurables,
+  ConsumerStaples, Healthcare, TravelLeisure, LogisticsOther) or Thematic (Accounting, ESG); SubSector e.g. Banks,
+  InsuranceLife, Renewables (`naming.TOK` + `naming.REFINE`, refined by the report's opening text).
+- Economy / strategy: `MacroEconomy\YYYYMMDD_<Series><Topic>_BROKER[_n].pdf`. Series = recurring publication (EcoScope,
+  MacroCap, EagleEye, ResultsPreview, StrategyFlipbook, MFActivityTracker, WeeklyDerivatives...), Topic = data release
+  (CPI, GDP, GST, RBIPolicy...) where there is one (`naming.macro_series`). YYYYMMDD = the daily's date.
+- All existing Sector and MacroEconomy PDFs were renamed this way on 23 Dec 2026; old -> new list:
+  `03DailyData\BonusSplitIPO\scripts\RenameMacroSector_20261223_list.txt`.
 - MOSL Fund Folio (monthly MF tracker): `C:\MyDocuments\03Business\05ResearchAndAnalysis\MutualFunds\MOSLFundFolio\YYYYMMDD_FundFolio_MOSL.pdf`
   (`rules.MACRO_DIR_OVERRIDE`; saved since 14 Dec 2026, skipped before).
 - Other recurring MOSL reports -> `ResearchReports\OtherReports\MOSL\<subfolder>\YYYYMMDD_<Name>_MOSL.pdf`

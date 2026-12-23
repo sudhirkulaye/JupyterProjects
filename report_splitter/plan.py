@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pdfkit
 import rules
+import naming
 import universe as U
 from config import LOG_CSV, PLANS
 
@@ -77,14 +78,23 @@ def finalize(it, texts, latest_q):
         it["base"] = f"{q}_{t}_{broker}"
     else:
         name = it.get("name")
+        own = _item_texts(it, texts)
         if it["kind"] == "sector":
-            folder = U.sector_folder(name)
+            folder, token = naming.sector_target(name, " ".join(own)[:1500])
             if not folder:
                 it["ask"] = True
-                it["notes"].append(f"no Sector folder known for '{name}': set folder= (existing: see Sector\\)")
+                it["notes"].append(f"no Sector group known for '{name}': set folder=<Group> name=<SubSector> (see naming.TOK)")
+            elif token != name:
+                it["notes"].append(f"sector name '{name}' -> {folder}\\{token}")
+                name = it["name"] = token
             it["folder"] = folder
         if it["kind"] == "macro" and name in rules.MACRO_DIR_OVERRIDE:
             it["folder"] = rules.MACRO_DIR_OVERRIDE[name]
+        elif it["kind"] == "macro" and name not in rules.TITLE_NAMES:
+            series = naming.macro_target(name, broker, own, it.get("expected_pages") or 0)
+            if series and series != name:
+                it["notes"].append(f"macro name '{name}' -> series {series}")
+                name = it["name"] = series
         it["base"] = f"{it['date']}_{name}_{broker}"
     if it.get("folder") or it["kind"] == "macro":
         d = U.dest_dir(it["kind"], it.get("folder"), it.get("quarter"))
@@ -99,6 +109,14 @@ def finalize(it, texts, latest_q):
         it["status"] = "ask" if it["ask"] else "browser"
     else:
         it["status"] = "ask" if it["ask"] else "planned"
+
+
+def _item_texts(it, texts):
+    """Opening text of the item: its daily pages (up to 3), else its TOC heading and title."""
+    pg = it.get("pages")
+    if pg and texts:
+        return [texts[i - 1] for i in range(pg[0], min(pg[1], pg[0] + 2) + 1) if 0 < i <= len(texts)]
+    return [f"{it.get('heading') or ''} {it.get('title') or ''}"]
 
 
 def _result_quarter(texts, it):
