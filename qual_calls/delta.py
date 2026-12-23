@@ -5,6 +5,7 @@ declared (ResultTracker dates), company / sector / macro PDFs (file time). Each 
 WATCH (watchlist.csv) or OTHER. Claude reads BOOK first (thesis check), then WATCH, then skims OTHER for new ideas.
 """
 from datetime import datetime
+from pathlib import Path
 
 import pandas as pd
 
@@ -61,9 +62,18 @@ def run(since=None):
         print(f"  result dates skipped: {e}")
     for root, kind in ((Q.COMPANY_PDF, "PDF_COMPANY"), (Q.SECTOR_PDF, "PDF_SECTOR"), (Q.MACRO_PDF, "PDF_MACRO")):
         for r in _new_pdfs(root, since).itertuples():
-            tick = r.name.split("_")[1] if kind == "PDF_COMPANY" and r.name.count("_") >= 2 else ""
-            items.append(dict(source=kind, broker=r.name.rsplit("_", 1)[-1].split(".")[0], ticker=tick,
-                              date=r.modified, ref=r.path, text=r.name))
+            # names are metadata (23 Dec 2026 layout): <date|quarter>_<subject>_<BROKER>[_n].pdf
+            parts = r.name[:-4].split("_")
+            if len(parts) >= 2 and parts[-1].isdigit():
+                parts = parts[:-1]
+            broker = parts[-1] if len(parts) >= 3 else ""
+            subject = "_".join(parts[1:-1]) if len(parts) >= 3 else r.name
+            tick = subject if kind == "PDF_COMPANY" else ""
+            group = Path(r.path).parent.name                 # sub-industry, sector group or Thematic
+            when = pd.to_datetime(parts[0], format="%Y%m%d", errors="coerce") if parts else pd.NaT
+            items.append(dict(source=kind, broker=broker, ticker=tick,
+                              date=when if pd.notna(when) else r.modified, ref=r.path,
+                              text=f"{group} | {subject}" if kind != "PDF_COMPANY" else r.name))
     d = pd.DataFrame(items)
     if len(d):
         d["scope"] = d["ticker"].map(lambda t: "BOOK" if t in open_syms else ("WATCH" if t in watch else "OTHER"))
