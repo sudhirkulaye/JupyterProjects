@@ -11,3 +11,4 @@ Run in order from a work folder outside the repo (the .pkl files land there); ev
 
 Gates (safe to run twice): a row changes only while close = the old wrong value; an event only while the
 ex-date close still jumps by the ratio (@a = jump / ratio near 1).
+7. `python demerge.py` - demergers (factor = ex-date open / previous close) + TOUCHWOOD 1.5:1 bonus -> `<stamp>_demerger_adjust.sql`; test with `python test_single_check.py <sql>`
