@@ -86,6 +86,13 @@ def macro_name(text):
     return None
 
 
+# Acronyms kept in capitals in file names (Sudhir, 23 Dec 2026: "EMS_MOSL", not "Ems_MOSL").
+ACRONYMS = {"EMS", "IT", "ITES", "AMC", "AMCS", "NBFC", "NBFCS", "HFC", "MFI", "BFSI", "FMCG", "QSR", "EV", "EVS", "PSU", "PSUS",
+            "CDMO", "CRDMO", "API", "OMC", "OMCS", "CGD", "IPO", "REIT", "REITS", "ESG", "MF", "GST", "RBI", "MPC", "CPC", "US",
+            "AI", "SME", "MSME", "PV", "CV", "2W", "EPC", "BESS", "GCC", "GCCS", "ERD", "DMF", "FPI", "FII", "DII", "MTF", "SIP",
+            "UPI", "PLI", "DCR", "ALMM", "IPP", "T&D", "LNG", "CNG", "PE", "VC", "GDP", "CPI", "WPI", "FY", "Q1", "Q2", "Q3", "Q4"}
+
+
 def compact(name):
     """'Oil & Gas' -> 'Oil&Gas', 'Consumer Durables' -> 'ConsumerDurables' (Sudhir's sector file style)."""
     name = re.sub(r"\s*\b(chartbook|sector update)\b\s*", " ", name, flags=re.I).strip()
@@ -95,5 +102,6 @@ def compact(name):
     name = re.sub(r"\b(chartbook|sector update|monthly|thematic)\b", "", name, flags=re.I)
     name = name.replace("%20", " ").replace("_", " ").replace("-", " ")
     parts = [p for p in re.split(r"\s+", name.strip()) if p]
-    out = "".join(p if p == "&" else (p[0].upper() + p[1:] if p.isupper() is False else p.capitalize()) for p in parts)
+    out = "".join(p if p == "&" else p.upper() if p.upper() in ACRONYMS
+                  else (p[0].upper() + p[1:] if p.isupper() is False else p.capitalize()) for p in parts)
     return out.replace(" ", "")
