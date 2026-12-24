@@ -149,7 +149,7 @@ REFINE = {
  "Insurance": [(r"life insur|\bVNB\b|\bAPE\b|protection|annuit", "InsuranceLife"), (r"general insur|health insur|motor|\bGDPI\b|non-life", "InsuranceGeneralHealth")],
  "Power": [(r"solar|renewable|wind|\bALMM\b|module|cell", "Renewables"), (r"transmission|\bT&D\b", "PowerTransmission")],
  "Healthcare": [(r"hospital|bed|ARPOB|diagnostic", "Hospitals"), (r"\bCDMO\b|CRDMO", "CDMO"), (r"\bIPM\b|pharma|formulation|\bAPI\b|USFDA|generic", "Pharma")],
- "Technology": [(r"\bER&D\b|engineering R&D|engineering services", "ERD"), (r"\bIT services\b|IT Services|deal (wins|TCV)|\bTCV\b|Tier[- ]?[12]", "ITServices")],
+ "Technology": [(r"\bER&D\b|engineering R&D|engineering services", "ERD"), (r"\bIT services\b|IT Services|Indian IT\b|\bIT:|deal (wins|TCV)|\bTCV\b|Tier[- ]?[12]", "ITServices")],
  "Financials": [(r"\bbanks?\b", "Banks"), (r"\bNBFC", "NBFCs"), (r"\bAMC|mutual fund", "AMC"), (r"insur", "Insurance")],
  "ConsumerDurables": [(r"\bRAC\b|room air|appliance|fans|lighting", "Appliances"), (r"jewel", "Jewellery"), (r"paint", "Paints"), (r"apparel|textile", "Textiles")],
 }
