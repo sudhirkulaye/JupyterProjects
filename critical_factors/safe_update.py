@@ -6,7 +6,8 @@
 Without --apply it is a trial: everything runs on a copy and the workbook is not touched. With --apply it
   1. stops if Excel has the workbook open
   2. makes the changes on a working copy, in the order above, and checks each step by its own rules
-  3. makes a dated backup in ExcelBackup and confirms it is identical
+  3. on the first update of the day, makes a dated backup in ExcelBackup and confirms it is identical; later updates that day
+     keep that one (Sudhir, 24-Dec-2026: one backup a day is enough). --backup makes an extra one
   4. replaces the workbook only if it has not changed since step 1, then checks the saved file
 
 ROWS    a text file with one CF per line, or the day's .md file (the ```text block under "## Critical Factors" is used)
@@ -38,6 +39,13 @@ def must_be_closed(p):
     try:
         with open(p, 'r+b'): pass
     except PermissionError: raise Stop(f'{Path(p).name} is open in Excel (or locked). Close it and run again. Nothing was changed.')
+
+
+def todays_backup(wb):
+    """the first readable backup made today, or None"""
+    for p in sorted((wb.parent / 'ExcelBackup').glob(f'{wb.stem}_Old{datetime.date.today():%Y%m%d}*.xlsx'), key=lambda p: p.stat().st_mtime):
+        try: aview.Book(p); return p
+        except Exception: continue
 
 
 def backup(wb, job):
@@ -93,6 +101,7 @@ def main():
     ap.add_argument('--allow-new', action='store_true', help='a deliberate new label or stock in --append / --retag')
     ap.add_argument('--edits'); ap.add_argument('--recolour', choices=('opposite', 'all')); ap.add_argument('--reco', action='store_true')
     ap.add_argument('--tracker', default=str(TRACKER)); ap.add_argument('--job', default=''); ap.add_argument('--wb', default=str(WB))
+    ap.add_argument('--backup', action='store_true', help='make a new backup even if there is one from today')
     ap.add_argument('--apply', action='store_true'); ap.add_argument('--keep', help='also save the resulting copy here')
     a = ap.parse_args(); wb = Path(a.wb).resolve()
     if not (a.append or a.insertcv or a.retag or a.edits or a.recolour or a.reco): ap.error('nothing to do')
@@ -137,9 +146,10 @@ def main():
         # 3. backup, then replace
         must_be_closed(wb)
         if mark(wb) != start: raise Stop('the workbook changed after this run started (saved by you or another session). Nothing was replaced. Run again.')
-        b = backup(wb, a.job)
-        if digest(b) != start[2]: raise Stop(f'the backup {b.name} is not identical to the workbook. Nothing was replaced.')
-        want = digest(cur); staged = wb.parent / 'ExcelBackup' / f'~staged_{os.getpid()}.tmp'       # same drive, so the swap is one step
+        b = None if a.backup else todays_backup(wb); made = b is None
+        if made: b = backup(wb, a.job)
+        if made and digest(b) != start[2]: raise Stop(f'the backup {b.name} is not identical to the workbook. Nothing was replaced.')
+        want = digest(cur); (wb.parent / 'ExcelBackup').mkdir(exist_ok=True); staged = wb.parent / 'ExcelBackup' / f'~staged_{os.getpid()}.tmp'       # same drive, so the swap is one step
         try:
             shutil.copyfile(cur, staged)
             if digest(staged) != want: raise Stop('the staged file is damaged. Nothing was replaced.')
@@ -149,7 +159,7 @@ def main():
             except PermissionError: raise Stop(f'the workbook was opened just now. Nothing was replaced. Backup: {b.name}')
         finally: staged.unlink(missing_ok=True)
         if digest(wb) != want: raise Stop(f'the saved file is not the one that was checked. Restore it from {b}')
-        aview.Book(wb); print(f'\nDONE. Backup: {b.name}. The saved file was checked.'); return 0
+        aview.Book(wb); print(f'\nDONE. Backup: {b.name} ({"new" if made else "from earlier today"}). The saved file was checked.'); return 0
 
 
 if __name__ == '__main__':

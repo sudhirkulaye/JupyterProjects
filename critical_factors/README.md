@@ -21,7 +21,7 @@ python aview.py pending <workbook>
 python safe_update.py --edits edits.json --reco --apply
 ```
 
-`--apply` stops if Excel has the workbook open, makes a dated backup in `ExcelBackup`, checks the result, and replaces the
+`--apply` stops if Excel has the workbook open, makes a dated backup in `ExcelBackup` on the first update of the day (`--backup` for an extra one), checks the result, and replaces the
 workbook only if nobody saved it in the meantime.
 
 ## Rules
