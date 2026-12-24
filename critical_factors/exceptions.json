@@ -1,0 +1,49 @@
+{
+ "GVT&D|AMBIT": {
+  "when": [
+   "Sell",
+   4450
+  ],
+  "line": "Ambit Reco: Buy / 4900 (2-Nov-26)\nDCF\nRev ₹6,206 Cr → ₹10,486 Cr (2yr CAGR 30.0%)\nEPS ₹51 → ₹78 (2yr CAGR 23.6%)",
+  "why": "Upgrade in Ambit Insights 02Nov2026.pdf (Exhibit 13: FY28 revenue 104,862mn, EPS 77.9); no tracker row"
+ },
+ "BOSCHLTD|MOSL": {
+  "when": [
+   "Neutral",
+   47200
+  ],
+  "line": "MOSL Reco: Neutral / 2360 (7-Nov-26)\n41x FY28E EPS\nRev ₹20,035 Cr → ₹32,542 Cr (2yr CAGR 27.4%)\nEPS ₹40 → ₹58 (2yr CAGR 20.2%)",
+  "why": "Tracker row 5033 not adjusted for the split and bonus of 23-Dec-26 (divide by 20)"
+ },
+ "FIRSTCRY|AMBIT": {
+  "when": [
+   "Sell",
+   258
+  ],
+  "line": "Ambit Reco: Not rated (16-Nov-26)\nCoverage ended; earlier Sell and estimates no longer valid",
+  "why": "Ambit Emails row 1344"
+ },
+ "CHOLAHLDNG|AMBIT": {
+  "when": [
+   "Sell",
+   1310
+  ],
+  "line": null,
+  "why": "Tracker row 850 and its PDF are Cholamandalam Investment (CHOLAFIN), not Cholamandalam Holdings"
+ },
+ "TARC|AMBIT": {
+  "when": null,
+  "line": "Ambit Reco: Buy / 260 (1-Dec-26)",
+  "why": "Ambit Emails row 1442; no tracker row"
+ },
+ "JUSTDIAL|MOSL": {
+  "when": null,
+  "line": "MOSL Reco: Sell / 505 (13-Jul-26)\n19x MCap-FY28 FCF",
+  "why": "MOSL Emails row 227; no tracker row"
+ },
+ "LCL|MOSL": {
+  "when": null,
+  "line": "MOSL Reco: Buy / 722 (8-Dec-26)\n20x FY28E EPS",
+  "why": "MOSL Emails row 1762; no tracker row"
+ }
+}

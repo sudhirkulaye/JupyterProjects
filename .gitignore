@@ -11,6 +11,7 @@
 !README.md
 !PROGRAMS.md
 !.gitignore
+!critical_factors/exceptions.json
 
 # always ignore notebook temp
 .ipynb_checkpoints/
