@@ -12,6 +12,10 @@
         rows of new_rows.csv with status OK (plus rows cleared in work/overrides.csv) -> appended to the sheet.
         Without --apply it only prints what it would write.
 
+    python run.py daily
+        one-click run (daily_update.bat): extract --latest, write the OK rows white with Source UNVERIFIED
+        (no AI check), hold FLAG / EXCEPTION reports back. Claude checks the white rows later.
+
     python run.py fix --run <id> [--quarters FY27Q2] [--remapped] [--apply]
         existing rows of those quarters (and, with --remapped, every row of the re-mapped sectors) whose report
         passed validation: blanks filled, differing values replaced by the PDF's, row marked yellow with Source.
@@ -135,6 +139,7 @@ def cmd_extract(args):
     print(f"run {run_id}: {len(have)} reports already in the sheet ({n_diff} field differences in audit.csv); "
           f"{len(new)} new: {counts}")
     print(f"outputs: {out}")
+    return run_id
 
 
 def _fmt(v):
@@ -189,7 +194,7 @@ def cmd_write(args):
             for x in fixes:
                 if not x["field"].startswith("__"):
                     row[x["field"]] = _cast(x["field"], x["value"])
-            row["Source"] = "AI" if fixes else "auto"
+            row["Source"] = "UNVERIFIED" if args.unverified else ("AI" if fixes else "auto")
             row["Report File"] = r["file"]
             rows.append(row)
     rows.sort(key=lambda r: (r.get("Date") or datetime(1900, 1, 1), r["Ticker"]))
@@ -312,6 +317,18 @@ def cmd_fix(args):
     print(f"backup: {bak}\n{len(done)} cells written; {len(verified)} rows marked verified")
 
 
+def cmd_daily(_):
+    """One-click run without Claude: new reports in the two newest quarter folders -> sheet, left white."""
+    if excel_writer.excel_is_open():
+        print("AnalystViewTracker.xlsx is open in Excel: close it and run again")
+        return 1
+    run_id = cmd_extract(argparse.Namespace(latest=True, quarters=None))
+    cmd_write(argparse.Namespace(run=run_id, apply=True, y3=True, source=True, include_flagged=False,
+                                 only=None, unverified=True))
+    print(f"\nRows added now are white with Source = UNVERIFIED: ask Claude to check run {run_id}.")
+    print(f"Reports held back (not written) are listed above and in work/runs/{run_id}/review_queue.csv")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -319,13 +336,15 @@ def main():
     w = sub.add_parser("write"); w.add_argument("--run", required=True); w.add_argument("--apply", action="store_true")
     w.add_argument("--y3", action="store_true"); w.add_argument("--source", action="store_true")
     w.add_argument("--include-flagged", action="store_true")
+    w.add_argument("--unverified", action="store_true", help="rows left white with Source UNVERIFIED (no AI check yet)")
     w.add_argument("--only", help="comma-separated report file stems (e.g. FY27Q2_MARUTI_MOSL_1); others are left out")
     x = sub.add_parser("fix"); x.add_argument("--run", required=True); x.add_argument("--apply", action="store_true")
     x.add_argument("--quarters", default="FY27Q2"); x.add_argument("--remapped", action="store_true")
     x.add_argument("--partial", action="store_true", help="held rows: fix only the fields their issues do not touch")
+    sub.add_parser("daily", help="unattended update: extract --latest, then write the clean new rows unverified")
     sub.add_parser("sort", help="put all rows in report-date order, latest at the bottom")
     a = ap.parse_args()
-    {"extract": cmd_extract, "write": cmd_write, "fix": cmd_fix, "sort": lambda _: print("backup %s, %d rows moved" % excel_writer.sort_sheet())}[a.cmd](a)
+    {"extract": cmd_extract, "write": cmd_write, "daily": cmd_daily, "fix": cmd_fix, "sort": lambda _: print("backup %s, %d rows moved" % excel_writer.sort_sheet())}[a.cmd](a)
 
 
 if __name__ == "__main__":

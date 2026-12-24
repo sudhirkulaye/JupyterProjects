@@ -32,8 +32,16 @@ def match(results, sheet_rows):
         by_key.setdefault(sr.key, []).append(sr)
     used = set()
     out = {}
+    # a row that names its report file is that report's row, whatever its date says (dates get corrected by hand)
+    by_file = {sr.values.get("Report File"): sr for sr in sheet_rows if sr.values.get("Report File")}
+    for rf, *_ in results:
+        if (sr := by_file.get(rf.name)) is not None:
+            out[rf.name] = sr
+            used.add(sr.row)
     # result updates first, then company updates in sequence order
     for rf, rec, row, _, _ in sorted(results, key=lambda r: (r[0].seq, r[0].name)):
+        if rf.name in out:
+            continue
         cands = [s for s in by_key.get((rf.ticker, rf.quarter_label, rf.broker), []) if s.row not in used]
         if not cands:
             out[rf.name] = None

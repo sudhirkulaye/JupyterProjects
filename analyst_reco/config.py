@@ -1,9 +1,12 @@
 """Paths and constants for the analyst report extraction pipeline."""
+import os
 from pathlib import Path
 
 STOCK_DIR = Path(r"C:\MyDocuments\03Business\05ResearchAndAnalysis\StockInvestments")
 REPORTS_DIR = STOCK_DIR / "ResearchReports" / "CompanyResearchReports"
 TRACKER_XLSX = STOCK_DIR / "QuarterResultsScreenerExcels" / "DBInsert" / "AnalystViewTracker.xlsx"
+if os.environ.get("ANALYST_TRACKER"):     # test runs: point the pipeline at a copy of the workbook
+    TRACKER_XLSX = Path(os.environ["ANALYST_TRACKER"])
 RECO_SHEET = "AnalystsReco"
 BACKUP_DIR = TRACKER_XLSX.parent / "Backup_AnalystViewTracker"
 
