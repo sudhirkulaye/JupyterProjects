@@ -22,9 +22,15 @@ python run.py weekly       # end of results season: analysts + shortlist + delta
 python run.py analysts | screen | delta | score | refresh-quant
 ```
 
+`analysts` also runs `trail.py`: the estimate trail by analyst (revenue, margin, EPS, revision, gap vs consensus),
+FY26 direction accuracy, and Insight rows tagged with the analyst covering that day (`QualCalls\analysts\`).
+`trail.show('TICKER')` prints one stock's trail. The full process for a new model is `QualCalls\PLAYBOOK.md`.
+
 ## Sources (read only)
 
 - `ResearchIntelligence\AnalystVeiwInsight.xlsx` — MOSL Emails, Ambit Emails, ConsolidatedView, Economy, Sector.
+  Written by the "Critical Factors & Thesis" project: CF rows, and column X (Ambit story) / Y (MOSL story) with no
+  numbers and no analyst names. Per-report notes: `ResearchIntelligence\CriticalFactorsAMBITReports`, `...MOSLReports`.
 - `QuarterResultsScreenerExcels\DBInsert\AnalystViewTracker.xlsx` [AnalystsReco] — via `quant_calls.brokers`.
 - quant_calls caches in `YahooConsensus\QuantCalls\data` (prices, consensus, result dates, universe);
   prices topped up from MySQL (`DataBaseAccess\db_config.py`) for days after the cache. `refresh-quant` rebuilds them.

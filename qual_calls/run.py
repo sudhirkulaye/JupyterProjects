@@ -34,6 +34,10 @@ def do_analysts():
     ev = D.broker_events(fresh=True)
     sc, cov = A.scorecard(ev)
     log(f"analyst scorecard: {len(sc)} analysts, {int(cov['changed'].sum())} stock-broker coverage changes")
+    import trail as T
+    t, d, s, ib = T.run(ev)
+    log(f"estimate trail: {len(t)} reports; FY26 direction: {len(s)} analysts; Insight rows tagged by analyst: "
+        f"{int(ib['analyst'].notna().sum())}/{len(ib)}")
 
 
 def do_screen(date=None):
