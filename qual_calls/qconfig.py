@@ -22,7 +22,7 @@ KB_TXT = INV / "CoworkProject" / "KnowledgeBase" / "stocks"
 NEWS_WEEKLY = INV / "CoworkProject" / "NewsSummaryAndAnalysis" / "Weekly"   # optional feed from the News project
 
 QUANT_CODE = BIZ / "02workspace" / "JupyterProjects" / "quant_calls"
-QUANT_OUT = REPORTS / "YahooConsensus" / "QuantCalls"
+QUANT_OUT = RI / "QuantCalls"         # moved here from ResearchReports\YahooConsensus on 2026-12-25
 QDATA = QUANT_OUT / "data"           # quant caches: prices, consensus, broker_events, result_dates, universe ...
 
 OUT = RI / "QualCalls"

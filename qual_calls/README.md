@@ -32,7 +32,7 @@ FY26 direction accuracy, and Insight rows tagged with the analyst covering that 
   Written by the "Critical Factors & Thesis" project: CF rows, and column X (Ambit story) / Y (MOSL story) with no
   numbers and no analyst names. Per-report notes: `ResearchIntelligence\CriticalFactorsAMBITReports`, `...MOSLReports`.
 - `QuarterResultsScreenerExcels\DBInsert\AnalystViewTracker.xlsx` [AnalystsReco] — via `quant_calls.brokers`.
-- quant_calls caches in `YahooConsensus\QuantCalls\data` (prices, consensus, result dates, universe);
+- quant_calls caches in `ResearchIntelligence\QuantCalls\data` (prices, consensus, result dates, universe);
   prices topped up from MySQL (`DataBaseAccess\db_config.py`) for days after the cache. `refresh-quant` rebuilds them.
 - PDFs: `ResearchReports\CompanyResearchReports\FY*Q*`, `MacroEconomy`, `Sector`; extracts in `KnowledgeBase\stocks`.
 - Web search for news, other brokers, management commentary.
