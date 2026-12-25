@@ -52,6 +52,10 @@ EPS move with no corporate action; excluded from revisions), `few_analysts` (<3)
 
 ## Monthly review runbook
 
+The full operating manual (judgment step, assessment framework, how learning feeds back) is
+`QuantCalls\PROCESS.md`. Short version:
+
+
 1. `python run.py monthly`; read `learning\notes.md` (standing rules first), `knowledge.json`, the screens.
 2. Trade calls: new ones as the evidence allows (0-5), fresh each month.
 3. Investment calls are a standing coverage list (Sudhir 2026-12-20): review every open one; keep, revise the

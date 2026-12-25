@@ -246,7 +246,7 @@ def score(date=None):
     nifty = pd.read_pickle(C.DATA / "nifty.pkl")
     lg = calls.load_log()
     sc, cur = calls.score(lg, px, nifty, asof=date)
-    calls.write_outputs(sc, cur)
+    calls.write_outputs(sc, cur, px, nifty)
     log(f"{len(lg)} calls in the log; {int((sc['outcome'] == 'OPEN').sum()) if len(sc) else 0} open")
 
 
