@@ -1,7 +1,7 @@
 """Paths and fixed rules for the quantitative calls system.
 
 Code lives here (JupyterProjects\\quant_calls, in git). Every data file it writes lives under
-OUT (YahooConsensus\\QuantCalls), never in the code folder. Source files are only read:
+OUT (CoworkProject\\ResearchIntelligence\\QuantCalls, next to QualCalls), never in the code folder. Source files are only read:
 YahooConsensusHistory.csv, WeeklyConsensus\\*.csv, AnalystViewTracker.xlsx, ResultTracker.xlsx,
 the Screener workbooks and the MySQL database are never modified.
 """
@@ -18,7 +18,8 @@ RESULT_TRACKER = DBINSERT / "ResultTracker.xlsx"
 INDEX_DIR = BIZ / "03DailyData" / "IndexData"
 HOLIDAYS = BIZ / "02workspace" / "JupyterProjects" / "EODProcess" / "NseBseHolidays.txt"
 
-OUT = YC / "QuantCalls"
+RI = INV / "CoworkProject" / "ResearchIntelligence"   # QualCalls and QuantCalls side by side
+OUT = RI / "QuantCalls"
 DATA = OUT / "data"            # cleaned, rebuilt caches (safe to delete; `run.py prepare` rebuilds)
 EXTERNAL = OUT / "external"    # internet downloads (kept; only new days are fetched)
 LEARN = OUT / "learning"       # the evolving knowledge: weights, analyst scores, notes

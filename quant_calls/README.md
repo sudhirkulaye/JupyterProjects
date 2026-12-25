@@ -10,7 +10,7 @@ the learning store and the charts, and records them in `calls/call_log.csv`.
 
 ## Folders
 
-Code: here (git). Data: `05ResearchAndAnalysis\StockInvestments\ResearchReports\YahooConsensus\QuantCalls\`
+Code: here (git). Data: `05ResearchAndAnalysis\StockInvestments\CoworkProject\ResearchIntelligence\QuantCalls\` (next to QualCalls; moved from YahooConsensus\QuantCalls on 2026-12-25)
 
 | Folder | What |
 |---|---|
