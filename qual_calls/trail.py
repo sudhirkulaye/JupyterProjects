@@ -23,8 +23,10 @@ FY = lambda y: f"FY{int(y) % 100:02d}"
 
 
 def _cons_lookup(cons):
-    c = cons[(cons["eps"] > 0)].sort_values("date")
-    return {k: g.set_index("date")[["eps", "rev"]] for k, g in c.groupby(["ticker", "fy"])}
+    c = cons[(cons["eps"] > 0)].sort_values("date").copy()
+    c["flag"] = c["flag"].fillna("")
+    c = c[~c["flag"].str.contains("eps_jump|fy_relabel|no_price")]      # same exclusions as analysts.foresight
+    return {k: g.set_index("date")[["eps", "rev", "flag"]] for k, g in c.groupby(["ticker", "fy"])}
 
 
 def estimate_trail(ev, cons):
@@ -37,10 +39,11 @@ def estimate_trail(ev, cons):
         fy1 = FY(r.fy0 + 1)
         s = look.get((r.ticker, fy1))
         ce = cr = np.nan
+        cf = ""
         if s is not None:
             prior = s[s.index <= r.date + pd.Timedelta(days=3)]
             if len(prior) and (r.date - prior.index[-1]).days <= 21:
-                ce, cr = prior.iloc[-1]["eps"], prior.iloc[-1]["rev"]
+                ce, cr, cf = prior.iloc[-1]["eps"], prior.iloc[-1]["rev"], prior.iloc[-1]["flag"]
         rows.append(dict(ticker=r.ticker, broker=r.broker, analyst=r.lead_analyst, date=r.date,
                          analyst_change=bool(r.analyst_change), reco=r.reco, fy1=fy1,
                          rev_fy1=r.rev_y1, mgn_fy1=r.mgn_y1, eps_fy1=r.eps_y1,
@@ -48,6 +51,7 @@ def estimate_trail(ev, cons):
                          rev_rev_pct=r.rev_rev * 100 if pd.notna(r.rev_rev) else np.nan,
                          eps_rev_pct=r.eps_rev * 100 if pd.notna(r.eps_rev) else np.nan,
                          cons_eps_fy1=ce, eps_vs_cons_pct=(r.eps_y1 / ce - 1) * 100 if ce and ce > 0 else np.nan,
+                         cons_flag=cf,   # 'stale' = Yahoo consensus not refreshed for weeks: treat the gap with care
                          cons_rev_fy1=cr, rev_vs_cons_pct=(r.rev_y1 / cr - 1) * 100 if cr and cr > 0 else np.nan))
     t = pd.DataFrame(rows)
     # margin change vs the same broker's previous report, in basis points
@@ -132,5 +136,5 @@ def show(ticker):
     """Quick read for a thesis pack: the trail by broker and analyst for one ticker."""
     t = pd.read_csv(OUT / "estimate_trail.csv", parse_dates=["date"])
     cols = ["date", "broker", "analyst", "reco", "fy1", "rev_fy1", "mgn_fy1", "eps_fy1", "eps_fy2", "eps_rev_pct",
-            "mgn_chg_bp", "eps_vs_cons_pct", "analyst_change"]
+            "mgn_chg_bp", "eps_vs_cons_pct", "cons_flag", "analyst_change"]
     return t[t["ticker"] == ticker][cols].sort_values(["broker", "date"])
