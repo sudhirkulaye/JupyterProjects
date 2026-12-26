@@ -1,7 +1,7 @@
 # result_excels
 
 Fills additional data (segments, geography, capacity, order book and similar) into the quarterly
-result Excels `TICKER_FYyyQn.xlsx`, sheet `HistoricalData`.
+result Excels `TICKER_FYyyQn.xlsx`, sheets `HistoricalData` and `ModelBFSI` (lenders).
 
     python fill_additional_data.py data.json SOURCE_DIR OUTPUT_DIR [--only TICKER ...]
 
@@ -13,5 +13,12 @@ result Excels `TICKER_FYyyQn.xlsx`, sheet `HistoricalData`.
 - The sheet XML is edited directly, because openpyxl drops the template's form controls.
 - With LibreOffice installed (`soffice` on PATH or `--soffice`), stored results of dependent formulas
   are refreshed, because the website reads stored results. Without it, open and save each file in Excel.
+
+A discontinued item keeps its row and history, later periods stay blank and the scope note says
+"not reported from FY27Q1" or "merged into <line> from FY27Q1".
+
+    python source_notes.py guide.json SOURCE_NOTES.md data.json [data2.json ...]
+
+Writes the notes on where each parameter is found, by industry with a peer comparison table.
 
 Needs `openpyxl` and `lxml`. The data file is not in git; its format is described at the top of the script.

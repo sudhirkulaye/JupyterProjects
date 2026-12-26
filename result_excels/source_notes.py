@@ -1,0 +1,144 @@
+"""Write SOURCE_NOTES.md: where each additional parameter of the result Excels comes from.
+
+Usage:
+    python source_notes.py GUIDE.json OUTPUT.md DATA.json [DATA.json ...]
+
+DATA.json files are the inputs of fill_additional_data.py: names, notes, units and periods come
+from there. GUIDE.json holds the industry groups with their peers, and where to look per stock:
+    {"groups": [{"industry": "Telecom", "name": "TELECOM", "peers": ["TICKER"]}],
+     "stocks": {"TICKER": {"doc": "...", "url": "...", "tip": "...",
+        "where": [["Subscribers/Mobile", "Section 4.2, p.17"], ["", "default section"]]}}}
+The first "where" key found in "Block/Generic name" wins.
+Standard Screener data is not listed.
+"""
+import argparse
+import json
+import re
+from pathlib import Path
+
+HISTORY = "HistoricalData"
+BLOCKS = {range(14, 24): "Segments", range(27, 35): "Geography", range(98, 108): "Segments", range(111, 119): "Geography"}
+LENDER_ROWS = {10: "Interest Income", 11: "Interest Expense", 12: "Net Interest Income", 15: "Net Interest Margin",
+               17: "Other Income", 18: "Total Income", 20: "Pre Provision Profit", 22: "Provision",
+               24: "Profit before Tax", 26: "Tax", 27: "Standalone Profit", 57: "Deposits", 59: "Loans / AUM",
+               64: "Slippages", 65: "Slippages %", 66: "GNPA", 67: "NNPA", 68: "GNPA %", 69: "NNPA %", 71: "PCR",
+               72: "Cost to Core Income", 73: "CASA", 76: "RoA", 77: "RoE", 79: "Branches", 80: "ATM", 81: "Employees"}
+
+
+def lines_of(spec):
+    """One entry per parameter: block, generic name, own name, note, unit, last quarter."""
+    block, unit = "", ""
+    for item in spec["rows"]:
+        if item.get("names_only"):
+            continue
+        row = item.get("row") or item.get("q_row")
+        if item.get("head"):
+            block, unit = item.get("name", block), item.get("unit") or ""
+            continue
+        if item.get("sheet", HISTORY) != HISTORY:
+            block_name, name = "Lender data", LENDER_ROWS.get(item.get("row"), str(row))
+            row_unit = "%" if item.get("fmt") == "pct" else "₹ crore"
+            if name in ("Branches", "ATM", "Employees"):
+                row_unit = "number"
+        else:
+            fixed = next((b for rows, b in BLOCKS.items() if row in rows), None)
+            block_name = fixed or block or "Order book"
+            name, row_unit = item.get("name") or item.get("actual") or "", item.get("unit") or ("" if fixed else unit)
+        if not name.strip():
+            continue
+        quarters = [p for p, v in item.get("q", {}).items() if v is not None]
+        years = [p for p, v in item.get("a", {}).items() if v is not None]
+        last = max(quarters) if quarters else (max(years) + " (annual)" if years else "")
+        yield {"block": block_name, "name": name.strip(), "own": item.get("actual") or "", "note": item.get("note") or "",
+               "unit": row_unit.strip("()"), "last": last}
+
+
+def ended(note):
+    found = re.search(r"(?:not reported|merged into .+?) from FY\d\d(?:Q\d)?", note)
+    return found.group(0) if found else ""
+
+
+def table(header, rows):
+    clean = lambda v: str(v).replace("|", "/")
+    out = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+    return out + ["| " + " | ".join(clean(v) for v in r) + " |" for r in rows] + [""]
+
+
+def comparison(stocks):
+    """Generic parameters down, stocks across, each cell the company's own name."""
+    cells, order = {}, []
+    for ticker, lines in stocks.items():
+        for line in lines:
+            key = (line["block"], line["name"])
+            if key not in cells:
+                cells[key] = {}
+                order.append(key)
+            text = (line["own"] or line["name"]) if line["last"] else (line["note"] or "not reported")
+            stop = ended(line["note"])
+            if stop and stop not in text:
+                text += f" ({stop})"
+            cells[key].setdefault(ticker, []).append(text)
+    blocks = list(dict.fromkeys(block for block, _ in order))
+    order.sort(key=lambda key: blocks.index(key[0]))
+    return table(["Block", "Parameter", *stocks],
+                 [[b, n, *("; ".join(cells[b, n].get(t, ["not in file"])) for t in stocks)] for b, n in order])
+
+
+def section(guide, line):
+    key = f"{line['block']}/{line['name']}"
+    return next((text for match, text in guide.get("where", []) if match in key), "not looked up yet")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("guide", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("data", type=Path, nargs="+")
+    args = parser.parse_args()
+    specs = {}
+    for path in args.data:
+        specs.update(json.loads(path.read_text(encoding="utf-8")))
+    guides = json.loads(args.guide.read_text(encoding="utf-8"))
+    listed = {ticker for group in guides["groups"] for ticker in group["peers"]}
+    if set(specs) - listed:
+        raise SystemExit(f"Not in a group: {sorted(set(specs) - listed)}")
+
+    out = ["# Source notes for the additional parameters", "",
+           "Where each parameter typed into the result Excels comes from. Standard Screener data is not listed.",
+           "Industries and peers follow the ConsolidatedView sheet of AnalystVeiwInsight.xlsx.",
+           "Page numbers move from quarter to quarter, so search for the section title first.", "",
+           "- `not in file`: no value in our Excel. It does not always mean the company does not report it.",
+           "- `not reported from ...`: the company stopped giving it. The row and its history stay, later periods are blank.",
+           ""]
+    industry = None
+    for group in guides["groups"]:
+        stocks = {t: list(lines_of(specs[t])) for t in group["peers"] if t in specs}
+        if not stocks:
+            continue
+        if group["industry"] != industry:
+            industry = group["industry"]
+            out += [f"# {industry}", ""]
+        out += [f"## {group['name']}", "", "### Comparison", "", *comparison(stocks)]
+        missing = [t for t in group["peers"] if t not in specs]
+        if missing:
+            out += ["Peers not in these notes yet: " + ", ".join(missing) + ".", ""]
+        for ticker, lines in stocks.items():
+            guide = guides["stocks"].get(ticker, {})
+            out += [f"### {ticker}", ""]
+            if guide.get("url"):
+                out.append(f"- Document: [{guide['doc']}]({guide['url']})")
+            else:
+                out.append("- Document: not looked up yet; values come from the earlier result files.")
+            if guide.get("tip"):
+                out.append(f"- Tip: {guide['tip']}")
+            earlier = [s for s in specs[ticker].get("sources", []) if s.startswith("http") and s != guide.get("url")]
+            if earlier:
+                out.append("- Other documents used: " + ", ".join(f"[{i}]({u})" for i, u in enumerate(earlier, 1)))
+            out.append("")
+            out += table(["Block", "Parameter", "Company's name", "Section and page", "Unit", "Scope or derivation", "Last found"],
+                         [[l["block"], l["name"], l["own"], section(guide, l), l["unit"], l["note"], l["last"]] for l in lines])
+    args.output.write_text("\n".join(out), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
