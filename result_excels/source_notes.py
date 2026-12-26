@@ -7,8 +7,10 @@ DATA.json files are the inputs of fill_additional_data.py: names, notes, units a
 from there. GUIDE.json holds the industry groups with their peers, and where to look per stock:
     {"groups": [{"industry": "Telecom", "name": "TELECOM", "peers": ["TICKER"]}],
      "stocks": {"TICKER": {"doc": "...", "url": "...", "tip": "...",
-        "where": [["Subscribers/Mobile", "Section 4.2, p.17"], ["", "default section"]]}}}
-The first "where" key found in "Block/Generic name" wins.
+        "where": [["Subscribers/Mobile", "Section 4.2, p.17"], ["", "default section"]],
+        "changes": [["2026-12-26", "New", "FY27Q2", "Data centre segment"]]}}}
+The first "where" key found in "Block/Generic name" wins. "changes" is the dated log of new and
+discontinued parameters; lines whose note says "not reported from" are added to it.
 Standard Screener data is not listed.
 """
 import argparse
@@ -22,7 +24,12 @@ LENDER_ROWS = {10: "Interest Income", 11: "Interest Expense", 12: "Net Interest 
                17: "Other Income", 18: "Total Income", 20: "Pre Provision Profit", 22: "Provision",
                24: "Profit before Tax", 26: "Tax", 27: "Standalone Profit", 57: "Deposits", 59: "Loans / AUM",
                64: "Slippages", 65: "Slippages %", 66: "GNPA", 67: "NNPA", 68: "GNPA %", 69: "NNPA %", 71: "PCR",
-               72: "Cost to Core Income", 73: "CASA", 76: "RoA", 77: "RoE", 79: "Branches", 80: "ATM", 81: "Employees"}
+               62: "Net Disbursement", 72: "Cost to Core Income", 73: "CASA", 74: "Tier 1 Capital", 76: "RoA", 77: "RoE", 79: "Branches", 80: "ATM", 81: "Employees",
+               93: "Total Retail", 94: "Home Loans", 95: "Loan against Property", 96: "Auto / Vehicle", 97: "Gold Loans",
+               98: "Other Secured Retail", 99: "Personal Loans", 100: "Credit Card", 101: "Other Unsecured Retail",
+               102: "Agri Loans", 103: "Corporate Total", 104: "Commercial Transportation", 105: "Microfinance",
+               106: "Business Banking / SME", 107: "Emerging Corporates", 108: "Corporate and Wholesale",
+               109: "Other Non-Retail", 110: "Total Loans"}
 
 
 def lines_of(spec):
@@ -39,7 +46,7 @@ def lines_of(spec):
             block, unit = item.get("name", block), item.get("unit") or ""
             continue
         if item.get("sheet", HISTORY) != HISTORY:
-            block_name, name = "Lender data", LENDER_ROWS.get(item.get("row"), str(row))
+            block_name, name = "Loan mix" if 93 <= row <= 110 else "Lender data", LENDER_ROWS.get(item.get("row"), str(row))
             row_unit = "%" if item.get("fmt") == "pct" else "₹ crore"
             if name in ("Branches", "ATM", "Employees"):
                 row_unit = "number"
@@ -59,6 +66,32 @@ def lines_of(spec):
         last = max(quarters) if quarters else (max(years) + " (annual)" if years else "")
         yield {"block": block_name, "name": name.strip(), "own": item.get("actual") or "", "note": item.get("note") or "",
                "unit": row_unit.strip("()"), "last": last}
+
+
+ROUTINE = """## What to do each quarter
+
+1. Find the known parameters first: open the stock's section below, take the document and section title
+   listed there, and search the new document for that title. Page numbers move.
+2. Then skim the whole investor presentation, and the annual report once a year, for parameters that are
+   not listed yet: a new segment, new capacity, a new volume or operating metric. Add the useful ones on a
+   new row, with the same generic name as the peers.
+3. Check for parameters that the company stopped giving. Keep the row and its history, leave later periods
+   blank, and note the quarter in which it stopped. A replacement metric gets its own row.
+4. Write each addition and each stop in the stock's change log, with the date.
+5. Employees (annual): search the annual report for "employees on roll", "payroll" or "permanent employees"
+   (BRSR section, or the directors' report on remuneration). Use the same definition every year and say in
+   the scope note if contract workers are included.
+"""
+
+
+def change_log(guide, lines):
+    """Dated changes from the guide, plus stopped lines the guide does not mention."""
+    log = [list(change) for change in guide.get("changes", [])]
+    for line in lines:
+        stop = ended(line["note"])
+        if stop and not any(kind == "Discontinued" and line["name"] in what for _, kind, _, what in log):
+            log.append(["", "Discontinued", stop.split(" from ")[-1], f"{line['block']}: {line['name']} ({stop})"])
+    return sorted(log, key=lambda change: change[0], reverse=True)
 
 
 def ended(note):
@@ -117,7 +150,7 @@ def main():
            "Page numbers move from quarter to quarter, so search for the section title first.", "",
            "- `not in file`: no value in our Excel. It does not always mean the company does not report it.",
            "- `not reported from ...`: the company stopped giving it. The row and its history stay, later periods are blank.",
-           ""]
+           "", *ROUTINE.splitlines(), ""]
     industry = None
     for group in guides["groups"]:
         stocks = {t: list(lines_of(specs[t])) for t in group["peers"] if t in specs}
@@ -145,6 +178,9 @@ def main():
             out.append("")
             out += table(["Block", "Parameter", "Company's name", "Section and page", "Unit", "Scope or derivation", "Last found"],
                          [[l["block"], l["name"], l["own"], section(guide, l), l["unit"], l["note"], l["last"]] for l in lines])
+            log = change_log(guide, lines)
+            if log:
+                out += ["Change log", "", *table(["Noted on", "Type", "From quarter", "What"], log)]
     args.output.write_text("\n".join(out), encoding="utf-8")
 
 
