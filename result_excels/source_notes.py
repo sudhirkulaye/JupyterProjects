@@ -34,6 +34,8 @@ LENDER_ROWS = {10: "Interest Income", 11: "Interest Expense", 12: "Net Interest 
 
 def lines_of(spec):
     """One entry per parameter: block, generic name, own name, note, unit, last quarter."""
+    heads = {row: item for item in spec["rows"] if item.get("head") and item.get("sheet", HISTORY) == HISTORY
+             for row in (item.get("row"), item.get("q_row")) if row}
     block, unit = "", ""
     for item in spec["rows"]:
         if item.get("names_only") or "cells" in item:
@@ -51,6 +53,9 @@ def lines_of(spec):
             if name in ("Branches", "ATM", "Employees"):
                 row_unit = "number"
         else:
+            above = [r for r in heads if r <= row]
+            if above:
+                block, unit = heads[max(above)].get("name", block), heads[max(above)].get("unit") or ""
             fixed = next((b for rows, b in BLOCKS.items() if row in rows), None)
             block_name = fixed or block or "Order book"
             name, row_unit = item.get("name") or item.get("actual") or "", item.get("unit") or ("" if fixed else unit)
@@ -166,7 +171,9 @@ def main():
         for ticker, lines in stocks.items():
             guide = guides["stocks"].get(ticker, {})
             out += [f"### {ticker}", ""]
-            if guide.get("url"):
+            if guide.get("doc") and not guide.get("url"):
+                out.append(f"- Document: {guide['doc']}")
+            elif guide.get("url"):
                 out.append(f"- Document: [{guide['doc']}]({guide['url']})")
             else:
                 out.append("- Document: not looked up yet; values come from the earlier result files.")

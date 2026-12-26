@@ -21,4 +21,12 @@ A discontinued item keeps its row and history, later periods stay blank and the 
 
 Writes the notes on where each parameter is found, by industry with a peer comparison table.
 
+    python parallel_fill.py data.json SOURCE_DIR OUTPUT_DIR [--workers 4]
+
+The same fill, several stocks at a time, each with its own LibreOffice profile.
+
+    python check_lenders.py FILE.xlsx [FILE.xlsx ...]
+
+Checks ModelBFSI: loan mix totals, profit after tax, and years against their quarters.
+
 Needs `openpyxl` and `lxml`. The data file is not in git; its format is described at the top of the script.
