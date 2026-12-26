@@ -29,10 +29,12 @@ import shutil
 import subprocess
 import tempfile
 import zipfile
+from datetime import datetime
 from pathlib import Path
 
 import openpyxl
 from lxml import etree
+from openpyxl.utils.datetime import to_excel
 
 NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -128,6 +130,8 @@ class Sheet:
         cell.attrib.pop("t", None)
         if value is None:
             value = ""
+        if isinstance(value, datetime):
+            value = to_excel(value)  # dates are stored as day numbers
         if not isinstance(value, (int, float, str)):
             raise TypeError(f"{ref}: unexpected result {value!r}")
         if isinstance(value, bool):
