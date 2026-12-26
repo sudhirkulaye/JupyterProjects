@@ -1,4 +1,4 @@
-"""Fill additional data into quarterly result Excels (sheet HistoricalData).
+"""Fill additional data into quarterly result Excels (sheets HistoricalData and ModelBFSI).
 
 Usage:
     python fill_additional_data.py DATA.json SOURCE_DIR OUTPUT_DIR [--soffice PATH]
@@ -11,6 +11,9 @@ Each row is
 "a" is written in the annual row, "q" in the quarterly row q_row. A row with "head": true is a
 block title (column C). Generic name goes in C/D, the company's own name in F, the scope
 note in G and the unit in H. "link": true makes quarterly names formulas, as in the segment rows.
+"names_only": true changes the names of a row and leaves its numbers alone.
+A period with the value null empties that cell.
+"sheet": "ModelBFSI" writes to the lender sheet; names already in the template are left alone there.
 
 The workbook XML is edited directly because openpyxl drops the form controls of the template.
 SOURCE_DIR is only read; the filled copy is written to OUTPUT_DIR under the same file name.
@@ -32,9 +35,10 @@ from lxml import etree
 NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 Q = "{%s}" % NS
-SHEET = "HistoricalData"
 COLS = "JKLMNOPQRSTU"
-ANNUAL_LABEL_ROW, QUARTER_LABEL_ROW = 6, 90
+MAIN_SHEET = "HistoricalData"
+# Rows holding the year and quarter labels of each sheet
+LABEL_ROWS = {MAIN_SHEET: (6, 90), "ModelBFSI": (6, 133)}
 FORMATS = {
     "int": r'_(* #,##0_);_(* \(#,##0\);_(* "-"??_);_(@_)',
     "dec1": r'_(* #,##0.0_);_(* \(#,##0.0\);_(* "-"??_);_(@_)',
@@ -190,21 +194,24 @@ def sheet_paths(parts):
             for s in book.find(Q + "sheets")}
 
 
-def labels(path):
-    sheet = openpyxl.load_workbook(path, data_only=True, read_only=True)[SHEET]
-    found = {}
-    for row in (ANNUAL_LABEL_ROW, QUARTER_LABEL_ROW):
+def labels(path, sheet_name):
+    sheet = openpyxl.load_workbook(path, data_only=True, read_only=True)[sheet_name]
+    found = []
+    for row in LABEL_ROWS[sheet_name]:
         values = next(sheet.iter_rows(min_row=row, max_row=row, min_col=10, max_col=21, values_only=True))
-        found[row] = {v: c for v, c in zip(values, COLS)}
-    return found[ANNUAL_LABEL_ROW], found[QUARTER_LABEL_ROW]
+        found.append({v: c for v, c in zip(values, COLS) if v})
+    return found
 
 
-def fill(sheet, styles, rows, years, quarters):
-    text = sheet.find("D14").get("s")
-    number = sheet.find("J14").get("s")
-    title = sheet.find("C13").get("s")
-    unit_style = sheet.find("H13").get("s")
-    formula = sheet.find("D98").get("s")
+def template_styles(main):
+    """Cell formats of the template, taken from the segment block of HistoricalData."""
+    cells = {"text": "D14", "number": "J14", "title": "C13", "unit": "H13", "formula": "D98"}
+    return {name: main.find(ref).get("s") for name, ref in cells.items()}
+
+
+def fill(sheet, styles, template, rows, years, quarters):
+    text, number, title, unit_style, formula = (
+        template[k] for k in ("text", "number", "title", "unit", "formula"))
 
     def names(row_number, item, linked_to=None):
         name_col = "C" if item.get("head") else "D"
@@ -216,8 +223,9 @@ def fill(sheet, styles, rows, years, quarters):
         if "name" in item:
             sheet.set(f"{name_col}{row_number}", item["name"], title if item.get("head") else text)
         if not item.get("head"):
-            sheet.set(f"F{row_number}", item.get("actual"), text)
-            sheet.set(f"G{row_number}", item.get("note"), text)
+            for col, key in (("F", "actual"), ("G", "note")):
+                if key in item or "name" in item:
+                    sheet.set(f"{col}{row_number}", item.get(key), text)
         if item.get("unit"):
             sheet.set(f"H{row_number}", item["unit"], unit_style)
 
@@ -240,13 +248,14 @@ def fill(sheet, styles, rows, years, quarters):
             names(annual, item)
         if quarterly:
             names(quarterly, item, annual if item.get("link") else None)
-        if item.get("head"):
+        if item.get("head") or item.get("names_only"):
             continue
         if annual:
             values(annual, item.get("a", {}), years, fmt)
         if quarterly:
             values(quarterly, item.get("q", {}), quarters, fmt)
-    sheet.set_widths({5: 28, 6: 28, 7: 24})
+    if any(item.get("actual") for item in rows):
+        sheet.set_widths({5: 28, 6: 28, 7: 24})
 
 
 def write_book(parts, order, path):
@@ -310,10 +319,15 @@ def process(ticker, spec, source_dir, output_dir, soffice):
     with zipfile.ZipFile(source) as book:
         order = book.namelist()
         parts = {n: book.read(n) for n in order}
-    path = sheet_paths(parts)[SHEET]
-    sheet, styles = Sheet(parts[path]), Styles(parts["xl/styles.xml"])
-    fill(sheet, styles, spec["rows"], *labels(source))
-    parts[path], parts["xl/styles.xml"] = sheet.xml(), styles.xml()
+    paths, styles = sheet_paths(parts), Styles(parts["xl/styles.xml"])
+    template = template_styles(Sheet(parts[paths[MAIN_SHEET]]))
+    for name in LABEL_ROWS:
+        rows = [r for r in spec["rows"] if r.get("sheet", MAIN_SHEET) == name]
+        if rows:
+            sheet = Sheet(parts[paths[name]])
+            fill(sheet, styles, template, rows, *labels(source, name))
+            parts[paths[name]] = sheet.xml()
+    parts["xl/styles.xml"] = styles.xml()
     book_xml = etree.fromstring(parts["xl/workbook.xml"])
     book_xml.find(Q + "calcPr").set("fullCalcOnLoad", "1")
     parts["xl/workbook.xml"] = etree.tostring(book_xml, xml_declaration=True, encoding="UTF-8", standalone=True)
