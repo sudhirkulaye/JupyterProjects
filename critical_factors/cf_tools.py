@@ -9,6 +9,7 @@ with openpyxl; it is used here only to read. Needs Python 3.9+ and openpyxl.
   append   WB OUT --sheet ambit|mosl --rows rows.txt --tickers "A,B,C" [--allow-new]
   insertcv WB OUT --add "TICKER|Stock name|AFTER_TICKER" [--add ...]
   retag    WB OUT --sheet ambit|mosl --set 1037=BAJFINANCE [--set ...] [--allow-new]
+  retext   WB OUT --sheet ambit|mosl --rows rows.txt
   audit    WB
 
 rows.txt (UTF-8): one CF per line, "YYYY-MM-DD | Name | Category / Theme | Critical Factors".
@@ -177,6 +178,35 @@ def cmd_retag(a):
     save(a.wb, a.out, {P: x})
 
 
+def cmd_retext(a):
+    """Correct rows already on the sheet: new Category / Theme (D) and Critical Factors (E), found by date and name."""
+    sheet, rows = SHEETS[a.sheet], read_rows(a.rows)
+    _, em = load(a.wb)
+    z, p = parts(a.wb)
+    P = p[sheet]
+    x, done = z.read(P).decode('utf-8'), []
+    for f in rows:
+        hit = [r for r, _, d, n in em[sheet] if (str(d)[:10], n) == (f[0], f[1])]
+        if len(hit) != 1 or hit[0] in done:
+            sys.exit(f'{len(hit)} rows in {sheet} for {f[0]} {f[1]}, expected 1')
+        r = hit[0]
+        row = next(q for q in ROW.findall(x) if re.match(rf'<row [^>]*?r="{r}"', q))
+        new = row
+        for c, v in (('D', f[2]), ('E', f[3])):
+            sty = re.search(rf'<c [^>]*?r="{c}{r}"[^>]*? s="(\d+)"', row)[1]
+            cell = f'<c r="{c}{r}" s="{sty}" t="inlineStr"><is><t xml:space="preserve">{esc(v)}</t></is></c>'
+            new, k = re.subn(rf'<c r="{c}{r}"[^>]*?(?:/>|>.*?</c>)', lambda m: cell, new, count=1, flags=re.S)
+            assert k == 1, (r, c)
+        x = x.replace(row, new, 1)
+        done.append(r)
+    save(a.wb, a.out, {P: x})
+    ws = openpyxl.load_workbook(a.out, read_only=True, data_only=True)[sheet]
+    got = {i: v for i, v in enumerate(ws.iter_rows(min_row=1, max_row=max(done), max_col=5, values_only=True), 1) if i in done}
+    for r, f in zip(done, rows):
+        assert list(got[r][2:5]) == f[1:], r
+        print(f'  {sheet} {r} | {got[r][0]} | {f[1][:60]} | text replaced')
+
+
 def valuation_cache(z):
     """Cached ResultTracker.xlsx 'Valuation' rows: ticker -> {column: (type, value)}."""
     for n in z.namelist():
@@ -339,14 +369,14 @@ def cmd_audit(a):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest='cmd', required=True)
-    for name in ('suggest', 'append', 'insertcv', 'retag', 'audit'):
+    for name in ('suggest', 'append', 'insertcv', 'retag', 'retext', 'audit'):
         q = sp.add_parser(name)
         q.add_argument('wb')
-        if name in ('append', 'insertcv', 'retag'):
+        if name in ('append', 'insertcv', 'retag', 'retext'):
             q.add_argument('out')
-        if name in ('suggest', 'append', 'retag'):
+        if name in ('suggest', 'append', 'retag', 'retext'):
             q.add_argument('--sheet', choices=SHEETS, required=True)
-        if name in ('suggest', 'append'):
+        if name in ('suggest', 'append', 'retext'):
             q.add_argument('--rows', required=True)
         if name == 'append':
             q.add_argument('--tickers', required=True)

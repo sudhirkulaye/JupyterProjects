@@ -8,7 +8,16 @@
                                                           stance and red cells with a positive one. --all: every cell off the rule
 
 Colour rule for columns X and Y (Sudhir, 24-Dec-2026): positive or leaning positive = green; negative or leaning negative = red;
-plain Neutral or Mixed = black. "apply" sets it from the opening words. **word** in the text of an X or Y edit becomes bold.
+plain Neutral or Mixed = black. "apply" sets it from the opening words, then colours the parts: "However" part in the opposite colour
+(red in a green or black story), the key debate red and bold, the rest in the story's colour. In an X or Y edit **phrase** becomes bold;
+[[...]] forces red and {{...}} green for a sentence; {neg-first} at the very start is for a neutral story that opens with the negatives.
+
+Economy and Sector cells take the same marks: **bold**, [[red]], {{green}}; the rest stays in the cell's own colour. A sector story has no
+stance in its opening words, so it starts with {story:green}, {story:red}, {story:black} or {story:neg-first}, which applies the rule above.
+{like:F14} at the very start copies the format of that cell first, for example when a trend word changes from Weakening to Mixed.
+
+Coloured text is written to xl/sharedStrings.xml, as Excel does. The website's reader (POI 3.15) splits a multi-colour cell stored inside the
+sheet (inlineStr) into several cells and shifts the columns, so never store rich text that way.
 
 edits.json:
   {"cells":  {"ConsolidatedView": {"X10": "text", "Z1": "text"}, "Sector": {"C13": "text"}},
@@ -46,7 +55,9 @@ class Book:
         assert list(self.path) == SHEETS, ('sheet names or order changed', list(self.path))
         self.xml = {n: T(p) for n, p in self.path.items()}
         self.ss = re.findall(r'<si>(.*?)</si>|<si/>', T('xl/sharedStrings.xml'), re.S)
+        self.ss_xml = T('xl/sharedStrings.xml')
         self.story = story_styles(T('xl/styles.xml'))                    # colour -> cell style number, for X/Y views
+        self.fonts = cell_fonts(T('xl/styles.xml'))                      # cell style number -> (size, name, own colour) for rich text
 
     def raw(self, attrs, body):
         """inner XML of a text cell (rich-text runs included), or None for numbers, formulas and blanks"""
@@ -116,8 +127,18 @@ def story_styles(styles):
     return out
 
 
+def cell_fonts(styles):
+    part = lambda tag: re.search(r'<%s[ >].*?</%s>' % (tag, tag), styles, re.S).group(0)
+    fonts = re.findall(r'<font>.*?</font>|<font/>', part('fonts'), re.S); out = {}
+    for n, x in enumerate(re.findall(r'<xf [^>]*?/>|<xf .*?</xf>', part('cellXfs'), re.S)):
+        f = fonts[int(re.search(r'fontId="(\d+)"', x).group(1))]; g = lambda tag: (re.findall(r'<%s [^>]*/>' % tag, f) or [''])[0]
+        out[str(n)] = (g('sz'), g('name').replace('<name', '<rFont') + g('family') + g('scheme'), g('color') or RGB['black'])
+    return out
+
+
 def stance(text):
     """green, red or black from the opening words; None if the text does not open with a stance"""
+    if re.match(r"\W*not rated\b", text, re.I): return "black"
     m = re.match(r'\W*((?:cautiously |moderately |broadly )?(mixed|neutral|positive|negative)\b[^:;.,]{0,40})', text, re.I)
     if not m: return None
     h, first = m.group(1).lower(), m.group(2).lower()
@@ -128,54 +149,76 @@ def stance(text):
     return 'green' if first == 'positive' else 'red'
 
 
-def unmark(v):
-    """'a **b** c' -> ('a b c', [(2, 3)])"""
-    out, spans, last = '', [], 0
-    for m in re.finditer(r'\*\*(.+?)\*\*', v):
-        out += v[last:m.start()]; spans.append((len(out), len(out) + len(m.group(1)))); out += m.group(1); last = m.end()
-    out += v[last:]
-    assert '**' not in out, 'unpaired ** in: ' + v[:60]
-    return out, spans
+STORYFONT = ('<sz val="11"/>', '<rFont val="Aptos Narrow"/><family val="2"/><scheme val="minor"/>', RGB['black'])
 
 
-def runs(text, segs, bold):
+def runs(text, segs, bold, font=STORYFONT):
     """rich text: segs = [(end, colour)], bold = [(start, end)]"""
     cuts = sorted({0, len(text)} | {e for e, _ in segs} | {x for s in bold for x in s}); out = ''
     for a, b in zip(cuts, cuts[1:]):
         col = next(c for e, c in segs if a < e); w = any(s <= a < e for s, e in bold)
-        out += '<r><rPr>%s<sz val="11"/>%s<rFont val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></rPr><t xml:space="preserve">%s</t></r>' % ('<b/>' if w else '', RGB[col], esc(text[a:b]))
+        out += '<r><rPr>%s%s%s%s</rPr><t xml:space="preserve">%s</t></r>' % ('<b/>' if w else '', font[0], font[2] if col == 'black' else RGB[col], font[1], esc(text[a:b]))
     return out
 
 
-def two_tone(raw, new):
-    """about 16 column X cells carry Sudhir's own marking inside the text (positives green, negatives and debate red): keep it"""
-    if not ('<r>' in raw and 'FF00B050' in raw and 'FFFF0000' in raw): return None
-    h, d = new.find('However, '), new.find('The key debate is')
-    if h < 0 or d < h: return None
-    m = re.search(r'[.?](?: |$)', new[d:]); end = m.end() + d if m else len(new)
-    lead = re.match(r'[^:;]{0,45}[:;]|', new).end()
-    a, c = ('red', 'green') if stance(new) == 'red' else ('green', 'red')
-    return [(e, k) for e, k in ((lead, 'black'), (h, a), (d, c), (end, 'red'), (len(new), a)) if e]
-
-
-def old_bold(raw, new):
-    """words of 4+ letters that were always bold in the old text"""
-    r = [(plain(x), '<b/>' in x) for x in re.findall(r'<r>(.*?)</r>', raw or '', re.S)]
-    w = {w for t, b in r if b for w in re.findall(r'\w{4,}', t)} - {w for t, b in r if not b for w in re.findall(r'\w{4,}', t)}
-    return [m.span() for m in re.finditer(r'\w{4,}', new) if m.group(0) in w]
+def tones(text, base, neg_first=False):
+    """[(end, colour)] for one view (Sudhir, 24-Dec-2026). Green story: "However" part red. Red story: "However" part green.
+    Black (plain Neutral or Mixed): "However" part red, or with neg_first the opening red and the "However" part green. The key debate is always red."""
+    h, d = text.find('However'), text.find('The key debate is')
+    if d < 0: return [(len(text), base)], None
+    m = re.search(r'[.?](?= |$)', text[d:]); end = m.end() + d if m else len(text)
+    if h < 0 or h > d: h = d
+    a, c = {'green': ('green', 'red'), 'red': ('red', 'green'), 'black': ('red', 'green') if neg_first else ('black', 'red')}[base]
+    return [(e, k) for e, k in ((h, a), (d, c), (end, 'red'), (len(text), base)) if e], (d, end)
 
 
 def story(b, raw, at, v):
-    """(cell attributes, value to write, remark) for a new X or Y text"""
+    """(cell attributes, value to write, remark) for a new X or Y text; the marks are explained at the top"""
     if not v: return at, v, None
-    text, bold = unmark(v); col = stance(text); segs = two_tone(raw or '', text); note = []
-    if segs: bold = bold or old_bold(raw, text); note.append('two-colour marking kept')
-    elif raw and 'FF00B050' in raw and 'FFFF0000' in raw: note.append('two-colour marking LOST (no However / key debate)')
-    if col is None: note.append('no stance in the opening words: colour not set')
-    elif re.search(r'\bs="', at): at = re.sub(r'\bs="\d+"', 's="%s"' % b.story[col], at)
-    else: at += ' s="%s"' % b.story[col]
-    now = col or next((k for k, s in b.story.items() if re.search(r'\bs="%s"' % s, at)), 'black')
-    return at, '\0rich' + runs(text, segs or [(len(text), now)], bold) if segs or bold else text, '; '.join(note)
+    neg = v.startswith('{neg-first}'); text, bold, own = marks(v[11:] if neg else v); col = stance(text); note = None
+    if col is None:
+        s = re.search(r'\bs="(\d+)"', at); col = {x: k for k, x in b.story.items()}.get(s.group(1) if s else None, 'black')
+        note = 'no plain stance in the opening words: colour %s kept' % col
+    at = re.sub(r'\bs="\d+"', 's="%s"' % b.story[col], at) if re.search(r'\bs="', at) else at + ' s="%s"' % b.story[col]
+    segs, debate = tones(text, col, neg)
+    if debate: bold.append(debate)
+    else: note = 'no key debate'
+    return at, '\0rich' + runs(text, override(segs, own), bold), note
+
+
+def marked(b, at, v):
+    """value to write for an Economy or Sector cell; a text without marks is returned as it is"""
+    if not isinstance(v, str) or not re.search(r'\*\*|\[\[|\{\{|^\{story:', v): return v
+    m = re.match(r'\{story:(green|red|black|neg-first)\}', v); text, bold, own = marks(v[m.end():] if m else v)
+    segs = [(len(text), 'black')]
+    if m:
+        segs, debate = tones(text, 'black' if m.group(1) == 'neg-first' else m.group(1), m.group(1) == 'neg-first')
+        assert debate, 'story without "The key debate is": ' + text[:60]
+        bold.append(debate)
+    s = re.search(r'\bs="(\d+)"', at)
+    return '\0rich' + runs(text, override(segs, own), bold, b.fonts[s.group(1)] if s else STORYFONT)
+
+
+def marks(v):
+    """(plain text, bold spans, {(start, end): colour}) of a text with **, [[ ]] and {{ }}"""
+    text, bold, own, start, on = '', [], {}, {}, None
+    for tok in re.split(r'(\*\*|\[\[|\]\]|\{\{|\}\})', v):
+        n = len(text)
+        if tok == '**':
+            if on is None: on = n
+            else: bold.append((on, n)); on = None
+        elif tok in ('[[', '{{'): start[tok] = n
+        elif tok in (']]', '}}'): own[(start.pop({']]': '[[', '}}': '{{'}[tok]), n)] = 'red' if tok == ']]' else 'green'
+        else: text += tok
+    assert on is None and not start, 'unpaired marks in: ' + v[:60]
+    return text, bold, own
+
+
+def override(segs, own):
+    """split the rule's colours where a marked sentence has its own"""
+    if not own: return segs
+    cuts = sorted({e for e, _ in segs} | {x for s in own for x in s} - {0})
+    return [(e, next((k for (s, f), k in own.items() if s < e <= f), next(k for x, k in segs if e <= x))) for e in cuts]
 
 
 def recolour(src, dst, every=False):
@@ -197,11 +240,13 @@ def recolour(src, dst, every=False):
     return done, left
 
 
-def cellxml(ref, style, v):
+def cellxml(ref, style, v, rich):
+    """rich: stores a coloured text and returns its shared-string number"""
     s = ' s="%s"' % style if style else ''
     if v is None or v == '': return '<c r="%s"%s/>' % (ref, s)
     if isinstance(v, int): return '<c r="%s"%s><v>%d</v></c>' % (ref, s, v)
-    return '<c r="%s"%s t="inlineStr"><is>%s</is></c>' % (ref, s, v[5:] if v.startswith('\0rich') else '<t xml:space="preserve">%s</t>' % esc(v))
+    if v.startswith('\0rich'): return '<c r="%s"%s t="s"><v>%d</v></c>' % (ref, s, rich(v[5:]))
+    return '<c r="%s"%s t="inlineStr"><is><t xml:space="preserve">%s</t></is></c>' % (ref, s, esc(v))
 
 
 def height(attrs, vals):
@@ -212,7 +257,10 @@ def height(attrs, vals):
 
 def apply(src, edits, dst):
     b = Book(src); E = json.load(open(edits, encoding='utf-8')) if isinstance(edits, str) else edits
-    new = {}; wb = b.wb; report = []
+    new = {}; wb = b.wb; report = []; added = []
+
+    def rich(x): added.append(x); return len(b.ss) + len(added) - 1
+
     for sheet in {**E.get('cells', {}), **E.get('delete', {}), **E.get('insert', {})}:
         assert sheet in EDITABLE, 'not an editable sheet: ' + sheet
         cells = dict(E.get('cells', {}).get(sheet, {})); gone = set(E.get('delete', {}).get(sheet, [])); ins = E.get('insert', {}).get(sheet, [])
@@ -243,7 +291,7 @@ def apply(src, edits, dst):
             for c, at, body, v in items:
                 at = re.sub(r'\s*r="[^"]*"', '', at); ref = c + str(n)
                 if v is Ellipsis: s += '<c r="%s"%s%s' % (ref, at, '/>' if body is None else '>%s</c>' % body)
-                else: s += cellxml(ref, (re.search(r's="(\d+)"', at) or [0, ''])[1], v)
+                else: s += cellxml(ref, (re.search(r's="(\d+)"', at) or [0, ''])[1], v, rich)
             out.append('<row r="%d"%s>%s</row>' % (n, attrs, s))
 
         def build(attrs, body, change, blank=False):
@@ -258,10 +306,16 @@ def apply(src, edits, dst):
                     if sheet == 'ConsolidatedView' and c in ('X', 'Y'):
                         at, v, said = story(b, raw, at, v)
                         if said: report.append('%s%d %s' % (c, rownum, said))
+                    else:
+                        m = re.match(r'\{like:([A-Z]+)(\d+)\}', v) if isinstance(v, str) else None
+                        if m:                                            # take the cell format of another cell of this sheet
+                            st = next(re.search(r'\bs="\d+"', x).group(0) for c2, _, x, _ in CELL.findall(byrow[int(m.group(2))][1]) if c2 == m.group(1))
+                            at = re.sub(r'\bs="\d+"', '', at) + ' ' + st; v = v[m.end():]
+                        v = marked(b, at, v)
                     res.append((c, at, bd, v))
                 else: res.append((c, at, bd, None if blank else Ellipsis))
             if sheet != 'ConsolidatedView' and change:
-                vals = {c: (v if v is not Ellipsis else b.value(at, bd)) for c, at, bd, v in res}
+                vals = {c: (b.value(at, bd) if v is Ellipsis else plain(v) if str(v).startswith('\0rich') else v) for c, at, bd, v in res}
                 attrs = height(attrs, vals)
             emit(attrs, res)
 
@@ -278,6 +332,10 @@ def apply(src, edits, dst):
             wb = re.sub(sheet + r'!\$A\$1:\$G\$\d+', lambda m: '%s!$A$1:$G$%d' % (sheet, count), wb)
         new[b.path[sheet]] = xml
     if wb != b.wb: new['xl/workbook.xml'] = wb
+    if added:                                                            # old strings keep their numbers; new ones go at the end
+        x = b.ss_xml; i = x.rindex('</sst>'); x = x[:i] + ''.join('<si>%s</si>' % t for t in added) + x[i:]
+        x = re.sub(r'\bcount="(\d+)"', lambda m: 'count="%d"' % (int(m.group(1)) + len(added)), x, count=1)
+        new['xl/sharedStrings.xml'] = re.sub(r'\buniqueCount="\d+"', 'uniqueCount="%d"' % (len(b.ss) + len(added)), x, count=1)
     with zipfile.ZipFile(dst, 'w', zipfile.ZIP_DEFLATED) as o:
         for i in b.z.infolist(): o.writestr(i, new[i.filename].encode('utf-8') if i.filename in new else b.z.read(i.filename))
     return report
@@ -314,7 +372,11 @@ def check(before, after):
     A, B = Book(before), Book(after); bad = []; note = []
     diff = [n for n in A.z.namelist() if A.z.read(n) != B.z.read(n)] if A.z.namelist() == B.z.namelist() else ['part list differs']
     allowed = {B.path[s] for s in EDITABLE} | {'xl/workbook.xml', 'xl/styles.xml'}
+    if B.ss[:len(A.ss)] == A.ss: allowed.add('xl/sharedStrings.xml')     # only additions at the end
     if set(diff) - allowed: bad.append(('unexpected parts changed', diff))
+    for k in SHEETS:
+        n = len(re.findall(r'<is>(?:(?!</is>).)*?<r>', B.xml[k], re.S))
+        if n: bad.append((k, n, 'coloured cells stored inside the sheet: the website would shift their columns'))
     f = lambda b: re.findall(r'<c r="([A-Z]+\d+)"[^>]*><f', b.xml['ConsolidatedView'])
     if f(A) != f(B): bad.append(('ConsolidatedView formulas', len(f(A)), len(f(B))))
     e, s = parse(B, 'Economy'), parse(B, 'Sector'); seq = lambda x: [i[0] for i in x] == list(range(1, len(x) + 1))

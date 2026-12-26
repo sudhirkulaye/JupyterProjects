@@ -1,7 +1,7 @@
 """safe_update.py: the one command for every change to AnalystVeiwInsight.xlsx.
 
   python safe_update.py [--append ambit|mosl ROWS TICKERS] [--insertcv "TICKER|Name|AFTER"] [--retag ambit|mosl ROW=TICKER]
-                        [--edits edits.json] [--recolour opposite|all] [--reco] [--job NAME] [--wb PATH] [--apply]
+                        [--retext ambit|mosl ROWS] [--edits edits.json] [--recolour opposite|all] [--reco] [--job NAME] [--wb PATH] [--apply]
 
 Without --apply it is a trial: everything runs on a copy and the workbook is not touched. With --apply it
   1. stops if Excel has the workbook open
@@ -76,21 +76,22 @@ def tool(*a):
     if r.returncode: raise Stop(f'{a[0]}: ' + ((r.stderr or '').strip().splitlines() or ['a check failed, see above'])[-1] + ' Nothing was changed.')
 
 
-def check_emails(before, after, added, retagged):
-    """old email rows unchanged, new ones only at the bottom, other sheets as they were"""
+def check_emails(before, after, added, retagged, retexted={}):
+    """old email rows unchanged, new ones only at the bottom, other sheets as they were. retexted: {(sheet, date, name): (D, E)}"""
     a, b, tags = aview.Book(before), aview.Book(after), set(retagged)
     rows = lambda book, sheet: [(n, [r.get(c) for c in 'ABCDE']) for n, r in book.rows(sheet)]
     for k, s in EMAIL.items():
         x, y = rows(a, s), rows(b, s)
         if len(y) != len(x) + added.get(k, 0): raise Stop(f'{s}: {len(y) - len(x)} rows added, expected {added.get(k, 0)}')
         for (n, p), (m, q) in zip(x, y):
-            if n != m or p[1:] != q[1:] or (p[0] != q[0] and (k, n) not in tags): raise Stop(f'{s} row {n} changed')
+            want = retexted.get((k, str(p[1]), p[2]))
+            if n != m or p[1:3] != q[1:3] or q[3:] != (list(want) if want else p[3:]) or (p[0] != q[0] and (k, n) not in tags): raise Stop(f'{s} row {n} changed')
     for s in ('Economy', 'Sector'):
         if a.xml[s] != b.xml[s]: raise Stop(f'{s} changed')
     views = lambda book: {r['D'].strip(): [r.get(c) for c in ('C', 'X', 'Y', 'Z', 'AA')] for n, r in book.rows('ConsolidatedView') if n > 8 and r.get('D')}
     x, y = views(a), views(b)
     if any(y.get(t) != v for t, v in x.items()): raise Stop('an existing ConsolidatedView stock changed')
-    print(f'check: old email rows and stock views unchanged; {len(y) - len(x)} stock(s) added to ConsolidatedView')
+    print(f'check: {"all other" if retexted else "old"} email rows and stock views unchanged; {len(y) - len(x)} stock(s) added to ConsolidatedView')
 
 
 def main():
@@ -98,14 +99,15 @@ def main():
     ap.add_argument('--append', nargs=3, action='append', default=[], metavar=('SHEET', 'ROWS', 'TICKERS'))
     ap.add_argument('--insertcv', action='append', default=[])
     ap.add_argument('--retag', nargs=2, action='append', default=[], metavar=('SHEET', 'ROW=TICKER'))
+    ap.add_argument('--retext', nargs=2, action='append', default=[], metavar=('SHEET', 'ROWS'), help='correct the text of rows already there')
     ap.add_argument('--allow-new', action='store_true', help='a deliberate new label or stock in --append / --retag')
     ap.add_argument('--edits'); ap.add_argument('--recolour', choices=('opposite', 'all')); ap.add_argument('--reco', action='store_true')
     ap.add_argument('--tracker', default=str(TRACKER)); ap.add_argument('--job', default=''); ap.add_argument('--wb', default=str(WB))
     ap.add_argument('--backup', action='store_true', help='make a new backup even if there is one from today')
     ap.add_argument('--apply', action='store_true'); ap.add_argument('--keep', help='also save the resulting copy here')
     a = ap.parse_args(); wb = Path(a.wb).resolve()
-    if not (a.append or a.insertcv or a.retag or a.edits or a.recolour or a.reco): ap.error('nothing to do')
-    if any(s not in EMAIL for s, *_ in a.append + a.retag): ap.error('the sheet must be ambit or mosl')
+    if not (a.append or a.insertcv or a.retag or a.retext or a.edits or a.recolour or a.reco): ap.error('nothing to do')
+    if any(s not in EMAIL for s, *_ in a.append + a.retag + a.retext): ap.error('the sheet must be ambit or mosl')
     if a.job and not re.fullmatch(r'\w+', a.job): ap.error('--job: letters, digits and _ only')
     if a.keep and Path(a.keep).exists(): ap.error('--keep: that file already exists')
     if a.insertcv and a.edits:
@@ -132,7 +134,12 @@ def main():
             added[s] = added.get(s, 0) + len(cf_tools.read_rows(r))
         if a.insertcv: step('cf_tools.py', 'insertcv', tail=[x for v in a.insertcv for x in ('--add', v)])
         for s, v in a.retag: step('cf_tools.py', 'retag', tail=('--sheet', s, '--set', v, *new))
-        if cur != first: check_emails(first, cur, added, [(s, int(v.split('=')[0])) for s, v in a.retag])
+        texts = {}
+        for i, (s, r) in enumerate(a.retext):
+            f = rows_file(r, tmp, f'_text{i}'); step('cf_tools.py', 'retext', tail=('--sheet', s, '--rows', f))
+            for d, name, theme, cf in cf_tools.read_rows(f):
+                texts[(s, str((datetime.date.fromisoformat(d) - datetime.date(1899, 12, 30)).days), name)] = (theme, cf)
+        if cur != first: check_emails(first, cur, added, [(s, int(v.split('=')[0])) for s, v in a.retag], texts)
 
         # 2. ConsolidatedView, Economy, Sector
         second = cur
