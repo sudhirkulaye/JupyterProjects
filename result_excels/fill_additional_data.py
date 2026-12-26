@@ -11,6 +11,7 @@ Each row is
 "a" is written in the annual row, "q" in the quarterly row q_row. A row with "head": true is a
 block title (column C). Generic name goes in C/D, the company's own name in F, the scope
 note in G and the unit in H. "link": true makes quarterly names formulas, as in the segment rows.
+Column widths and print settings are never changed: the books are printed.
 "names_only": true changes the names of a row and leaves its numbers alone.
 A period with the value null empties that cell.
 "sheet": "ModelBFSI" writes to the lender sheet; names already in the template are left alone there.
@@ -36,6 +37,8 @@ NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 Q = "{%s}" % NS
 COLS = "JKLMNOPQRSTU"
+# To the right of the printed area (B to V) and the forecast columns (up to AH)
+OWN_NAME_COL, NOTE_COL = "AJ", "AN"
 MAIN_SHEET = "HistoricalData"
 # Rows holding the year and quarter labels of each sheet
 LABEL_ROWS = {MAIN_SHEET: (6, 90), "ModelBFSI": (6, 133)}
@@ -133,22 +136,6 @@ class Sheet:
             cell.set("t", "e" if value.startswith("#") else "str")
         etree.SubElement(cell, Q + "v").text = str(value)
 
-    def set_widths(self, widths):
-        """Set single column widths, splitting the ranges that contain them."""
-        cols = self.root.find(Q + "cols")
-        spans = []
-        for col in cols:
-            for n in range(int(col.get("min")), int(col.get("max")) + 1):
-                spans.append((n, dict(col.attrib)))
-        by_number = dict(spans)
-        for n, width in widths.items():
-            by_number[n] = {"width": str(width), "customWidth": "1"}
-        for col in list(cols):
-            cols.remove(col)
-        for n in sorted(by_number):
-            attrs = dict(by_number[n], min=str(n), max=str(n))
-            etree.SubElement(cols, Q + "col", attrs)
-
     def xml(self):
         return etree.tostring(self.root, xml_declaration=True, encoding="UTF-8", standalone=True)
 
@@ -216,15 +203,15 @@ def fill(sheet, styles, template, rows, years, quarters):
     def names(row_number, item, linked_to=None):
         name_col = "C" if item.get("head") else "D"
         if linked_to:
-            for col in "FG":
+            for col in (OWN_NAME_COL, NOTE_COL):
                 sheet.set(f"{col}{row_number}",
                           f'=IF({col}{linked_to}="","",{col}{linked_to})', formula)
             return
         if "name" in item:
             sheet.set(f"{name_col}{row_number}", item["name"], title if item.get("head") else text)
         if not item.get("head"):
-            for col, key in (("F", "actual"), ("G", "note")):
-                if key in item or "name" in item:
+            for col, key in ((OWN_NAME_COL, "actual"), (NOTE_COL, "note")):
+                if item.get(key):
                     sheet.set(f"{col}{row_number}", item.get(key), text)
         if item.get("unit"):
             sheet.set(f"H{row_number}", item["unit"], unit_style)
@@ -254,8 +241,6 @@ def fill(sheet, styles, template, rows, years, quarters):
             values(annual, item.get("a", {}), years, fmt)
         if quarterly:
             values(quarterly, item.get("q", {}), quarters, fmt)
-    if any(item.get("actual") for item in rows):
-        sheet.set_widths({5: 28, 6: 28, 7: 24})
 
 
 def write_book(parts, order, path):
