@@ -29,4 +29,13 @@ The same fill, several stocks at a time, each with its own LibreOffice profile.
 
 Checks ModelBFSI: loan mix totals, profit after tax, and years against their quarters.
 
+    python annual_lines.py annual.json SOURCE_DIR data.json --quarter FY27Q2
+
+Turns balance sheet and cash flow figures from annual reports into a data file for the fill script.
+Figures already typed in the workbook are kept.
+
+    python check_annual_lines.py FILE.xlsx [FILE.xlsx ...] [--before SOURCE_DIR]
+
+Compares the yearly cash flow, balance sheet and tax with Screener's totals.
+
 Needs `openpyxl` and `lxml`. The data file is not in git; its format is described at the top of the script.
