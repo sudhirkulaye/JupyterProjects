@@ -29,8 +29,11 @@ def lines_of(spec):
     """One entry per parameter: block, generic name, own name, note, unit, last quarter."""
     block, unit = "", ""
     for item in spec["rows"]:
-        if item.get("names_only"):
+        if item.get("names_only") or "cells" in item:
             continue
+        typed = [v for part in ("a", "q") for v in item.get(part, {}).values() if v is not None]
+        if typed and all(isinstance(v, str) and v.startswith("=") for v in typed):
+            continue  # calculated line, no source needed
         row = item.get("row") or item.get("q_row")
         if item.get("head"):
             block, unit = item.get("name", block), item.get("unit") or ""
@@ -44,6 +47,11 @@ def lines_of(spec):
             fixed = next((b for rows, b in BLOCKS.items() if row in rows), None)
             block_name = fixed or block or "Order book"
             name, row_unit = item.get("name") or item.get("actual") or "", item.get("unit") or ("" if fixed else unit)
+        clients = re.match(r"Clients of \$(\d+) million", item.get("actual") or "")
+        if clients:
+            block_name, name, row_unit = "Clients", f"USD {clients.group(1)} mn clients", "number"
+        elif (item.get("actual") or "").startswith("Headcount"):
+            block_name, name, row_unit = "Headcount", "Headcount", "number"
         if not name.strip():
             continue
         quarters = [p for p, v in item.get("q", {}).items() if v is not None]

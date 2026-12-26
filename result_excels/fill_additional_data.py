@@ -15,6 +15,7 @@ Column widths and print settings are never changed: the books are printed.
 "names_only": true changes the names of a row and leaves its numbers alone.
 A period with the value null empties that cell.
 "sheet": "ModelBFSI" writes to the lender sheet; names already in the template are left alone there.
+{"sheet": "Assumptions&Scenario", "cells": {"K43": 10000000}} sets single cells, e.g. the volume unit.
 
 The workbook XML is edited directly because openpyxl drops the form controls of the template.
 SOURCE_DIR is only read; the filled copy is written to OUTPUT_DIR under the same file name.
@@ -206,6 +207,11 @@ def fill(sheet, styles, template, rows, years, quarters):
             for col in (OWN_NAME_COL, NOTE_COL):
                 sheet.set(f"{col}{row_number}",
                           f'=IF({col}{linked_to}="","",{col}{linked_to})', formula)
+            cell = sheet.find(f"{name_col}{row_number}")
+            if name_col == "D" and item.get("name") and (cell is None or len(cell) == 0):
+                sheet.set(f"D{row_number}", f"=D{linked_to}", formula)
+                if item.get("unit"):
+                    sheet.set(f"H{row_number}", item["unit"], unit_style)
             return
         if "name" in item:
             sheet.set(f"{name_col}{row_number}", item["name"], title if item.get("head") else text)
@@ -285,10 +291,13 @@ def refresh_results(parts, source, output, soffice):
     changed = 0
     for name, path in sheet_paths(parts).items():
         old, new = before.get(name, {}), after.get(name, {})
-        refs = [r for r in set(old) | set(new) if different(old.get(r), new.get(r))]
+        refs = {r for r in set(old) | set(new) if different(old.get(r), new.get(r))}
+        sheet = Sheet(parts[path])
+        # Formulas we typed have no stored result yet, even when it equals the earlier value.
+        refs |= {c.get("r") for c in sheet.data.iter(Q + "c")
+                 if c.find(Q + "f") is not None and c.find(Q + "v") is None and new.get(c.get("r")) is not None}
         if not refs:
             continue
-        sheet = Sheet(parts[path])
         for ref in refs:
             sheet.set_result(ref, new.get(ref))
         parts[path] = sheet.xml()
@@ -312,6 +321,12 @@ def process(ticker, spec, source_dir, output_dir, soffice):
             sheet = Sheet(parts[paths[name]])
             fill(sheet, styles, template, rows, *labels(source, name))
             parts[paths[name]] = sheet.xml()
+    for item in spec["rows"]:
+        if "cells" in item:
+            sheet = Sheet(parts[paths[item["sheet"]]])
+            for ref, value in item["cells"].items():
+                sheet.set(ref, value)
+            parts[paths[item["sheet"]]] = sheet.xml()
     parts["xl/styles.xml"] = styles.xml()
     book_xml = etree.fromstring(parts["xl/workbook.xml"])
     book_xml.find(Q + "calcPr").set("fullCalcOnLoad", "1")
